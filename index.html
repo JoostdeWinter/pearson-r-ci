@@ -42,7 +42,8 @@
     /* input beside the figure, so that the effect of a slider is visible while it moves */
     .work { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "figure" "input" "result"; }
     .a-input { grid-area: input; } .a-figure { grid-area: figure; } .a-result { grid-area: result; }
-    .a-figure .in + .in { border-top: 1px solid var(--ink); }
+    .a-figure .two + .two { border-top: 1px solid var(--ink); }
+    .a-figure .next { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
     .a-figure p { margin: 6px 0 0; }
     @media (min-width: 640px) {
       .work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "input figure" "result result"; }
@@ -190,10 +191,19 @@
 
   <div class="col">
   <section class="a-figure">
-  <h2>Figure</h2>
-  <div class="in">
+  <h2><span class="one">Figure</span><span class="two" hidden>Figures</span></h2>
+  <div class="in one">
   <svg id="plot" class="result" role="img" aria-labelledby="caption"></svg>
   <p id="caption" class="result"></p>
+  </div>
+  <div class="in two" hidden>
+  <svg id="plot-1" class="result" role="img" aria-labelledby="caption-r"></svg>
+  <div class="next"><svg id="plot-2" class="result" role="img" aria-labelledby="caption-r"></svg></div>
+  <p id="caption-r" class="result"></p>
+  </div>
+  <div class="in two" hidden>
+  <svg id="plot-d" class="result" role="img" aria-labelledby="caption-d"></svg>
+  <p id="caption-d" class="result"></p>
   </div>
   </section>
 
@@ -271,16 +281,16 @@
     </div>
   </div>
   <div class="two" hidden>
-    <p>Under the null hypothesis, both samples have the same population correlation: <i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = <i>r</i><sub>pop</sub>. The size of the difference between the samples is expressed as:</p>
-    <div class="eq"><math displaystyle="true"><mrow><mi>d</mi><mo>=</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow></math></div>
-    <p>With this expression, the size of the difference takes into account that correlations close to −1 or 1 vary less between samples. For a given <i>r</i><sub>pop</sub>, the probability of a difference at least as large as the observed difference follows from the exact sampling distribution <i>f</i> of both correlations (Hotelling, 1953):</p>
+    <p>The <i>p</i>-value applies to equal population correlations: <i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = <i>r</i><sub>pop</sub>. The size of the difference between the samples is expressed as:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>D</mi><mo>=</mo><mfrac><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><msub><mi>r</mi><mn>2</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mn>1</mn></msub><mspace width="0.15em"/><msub><mi>r</mi><mn>2</mn></msub></mrow></mfrac></mrow></math></div>
+    <p>Correlations close to −1 or 1 vary less between samples. The denominator takes this into account: <i>D</i> is 0.36 for correlations of 0.90 and 0.80, and 0.10 for correlations of 0.20 and 0.10. The distribution of the plain difference <i>r</i><sub>1</sub> − <i>r</i><sub>2</sub> depends strongly on the unknown <i>r</i><sub>pop</sub>. For a given <i>r</i><sub>pop</sub>, the probability of a difference at least as large as the observed difference follows from the exact sampling distribution <i>f</i> of both correlations (Hotelling, 1953):</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mspace width="0.2em"/><mi mathvariant="normal">∬</mi><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
-      <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow></math></div>
+      <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mrow><mo>|</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>y</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>x</mi><mspace width="0.15em"/><mi>y</mi></mrow></mfrac><mo>|</mo></mrow><mo>≥</mo><mo stretchy="false">|</mo><mi>D</mi><mo stretchy="false">|</mo></mrow></math></div>
     <p>The value of <i>r</i><sub>pop</sub> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>r</i><sub>pop</sub>) over all values of <i>r</i><sub>pop</sub>. The largest value always occurs at <i>r</i><sub>pop</sub> = 0, also when the sample sizes differ. The proof is given below.</p>
-    <p>The <i>p</i>-value is exact under the assumptions at the top of this page. With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05. The percentage equals 5% at <i>r</i><sub>pop</sub> = 0 and can be lower at other values of <i>r</i><sub>pop</sub>.</p>
+    <p>The <i>p</i>-value is exact under the assumptions at the top of this page. If the population correlations are equal, at most 5% of the differences are significant at <i>α</i> = 0.05. The percentage equals 5% at <i>r</i><sub>pop</sub> = 0 and is lower at other values of <i>r</i><sub>pop</sub>. For <i>N</i><sub>1</sub> = 80 and <i>N</i><sub>2</sub> = 100, it is 4.9% at <i>r</i><sub>pop</sub> = 0.99.</p>
     <details class="proof">
       <summary>Proof that the largest <i>p</i>(<i>r</i><sub>pop</sub>) occurs at <i>r</i><sub>pop</sub> = 0</summary>
-      <p>Let <i>Z</i> = artanh <i>R</i> for a random sample correlation <i>R</i>. Write <i>ζ</i> = artanh <i>r</i><sub>pop</sub> and <i>U</i> = <i>Z</i> − <i>ζ</i>. Under the null hypothesis, <i>Z</i><sub>1</sub> − <i>Z</i><sub>2</sub> = <i>U</i><sub>1</sub> − <i>U</i><sub>2</sub>. Changing the sign of both correlations preserves the absolute difference, so take 0 ≤ <i>r</i><sub>pop</sub> &lt; 1.</p>
+      <p>The expression <i>D</i> equals tanh <i>d</i>, with <i>d</i> = artanh <i>r</i><sub>1</sub> − artanh <i>r</i><sub>2</sub>. A larger |<i>D</i>| therefore corresponds to a larger |<i>d</i>|, and the proof uses <i>d</i>. Let <i>Z</i> = artanh <i>R</i> for a random sample correlation <i>R</i>. Write <i>ζ</i> = artanh <i>r</i><sub>pop</sub> and <i>U</i> = <i>Z</i> − <i>ζ</i>. For equal population correlations, <i>Z</i><sub>1</sub> − <i>Z</i><sub>2</sub> = <i>U</i><sub>1</sub> − <i>U</i><sub>2</sub>. Changing the sign of both correlations preserves the absolute difference, so take 0 ≤ <i>r</i><sub>pop</sub> &lt; 1.</p>
       <p><strong>1. The density after centering.</strong> Fix either sample size <i>N</i> ≥ 3 and write <i>h</i> for the density of <i>U</i>, and <i>h</i><sub>0</sub> for this density at <i>r</i><sub>pop</sub> = 0. Substituting <i>r</i> = tanh(<i>u</i> + <i>ζ</i>) in Hotelling’s density and multiplying by 1 − <i>r</i>² gives</p>
       <p class="formula"><i>h</i>(<i>u</i>) = <i>C</i><sub>N</sub> sech<sup><i>N</i>−2</sup>(<i>u</i>) <i>H</i>(1 + <i>r</i><sub>pop</sub> tanh <i>u</i>),</p>
       <p>where <i>C</i><sub>N</sub> is independent of <i>u</i> and <i>r</i><sub>pop</sub>. For fixed <i>r</i><sub>pop</sub> put <i>b</i> = (1 − <i>r</i><sub>pop</sub>²)/2. With <i>a</i> = 1 + <i>r</i><sub>pop</sub> tanh <i>u</i>, we have (1 − <i>r</i><sub>pop</sub><i>r</i>)/2 = <i>b</i>/<i>a</i> and</p>
@@ -293,10 +303,10 @@
       <p><strong>A check for sample sizes 3 and 4.</strong> In that order, exp(<i>Z</i><sub>1</sub>) has density 2/[π(1 + <i>x</i>²)] on <i>x</i> &gt; 0 and exp(<i>Z</i><sub>2</sub>) has distribution function <i>x</i>²/(1 + <i>x</i>²) there. Conditioning on the first gives the one-sided probability (2/π) ∫<sub>0</sub><sup>∞</sup> <i>x</i>²/[(1 + <i>x</i>²)(<i>x</i>² + exp(2|<i>d</i>|))] d<i>x</i> = 1/(1 + exp |<i>d</i>|). The calculator uses the resulting two-sided formula 2/(1 + exp |<i>d</i>|) for this pair of sample sizes.</p>
     </details>
     <p>The integral at <i>r</i><sub>pop</sub> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>.</p>
-    <p>In the figure, the vertical lines are the observed correlations. The common <i>r</i><sub>pop</sub> is the average of the two correlations, weighted by <i>N</i> − 2. Both curves are scaled to the same height.</p>
-    <p>The power analysis gives the smallest sample sizes with at least the chosen power, for a fixed <i>N</i><sub>1</sub>, for a fixed <i>N</i><sub>2</sub>, and for <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>. The power is the probability that the difference is significant, if the population correlations <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal the observed <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
+    <p>The figures of <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub> show how the limits of the two confidence intervals are obtained, as described under “One correlation”. The figure of the difference shows the exact distribution of <i>D</i> at <i>r</i><sub>pop</sub> = 0. At other values of <i>r</i><sub>pop</sub>, the distribution is slightly narrower, mainly for small samples. The vertical lines are the observed values. The highest part of a curve can be cut off.</p>
+    <p>The power analysis gives the smallest sample sizes with at least the chosen power, for a fixed <i>N</i><sub>1</sub>, for a fixed <i>N</i><sub>2</sub>, and for <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>. The power is the probability that the difference is significant, if the population correlations <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal the observed <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the size of the difference with an exact <i>p</i>-value of <i>α</i>:</p>
     <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mspace width="0.2em"/><mi mathvariant="normal">∬</mi><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
-      <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mi>c</mi></mrow></math></div>
+      <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mrow><mo>|</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>y</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>x</mi><mspace width="0.15em"/><mi>y</mi></mrow></mfrac><mo>|</mo></mrow><mo>≥</mo><mi>c</mi></mrow></math></div>
     <p>The power was compared with separate code for 100 combinations of the two correlations, the sample sizes, <i>α</i> and power. The largest difference was 1.2 × 10<sup>−11</sup>.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> test compares the following statistic with the standard normal distribution (Fisher, 1921, 1925):</p>
@@ -551,7 +561,12 @@
         }
         return Math.min(1, 2 * total);
       }
-      return { probability };
+      function density(d) {
+        let sum = 0;
+        for (let i = -k; i <= k; i++) sum += weight[Math.abs(i)] * small.g(d + i * h);
+        return sum;
+      }
+      return { probability, density };
     });
 
     const differenceLaw = (n1, n2) => nullPair(Math.max(n1, n2), Math.min(n1, n2));
@@ -717,8 +732,8 @@
     }
 
     // ===== Result =====
-    let counted = false, frame = 0, lastTwo = "", lastOne = "", cutOff = false;
-    const CUT = () => cutOff ? " The highest part is cut off." : "";
+    let counted = false, frame = 0, lastTwo = "", lastOne = "";
+    const CUT = cut => cut ? " The highest part is cut off." : "";
     function update(byUser) {
       if (byUser === true && !counted && window.plausible) { counted = true; plausible("compute_clicked"); }
       if (frame) { cancelAnimationFrame(frame); frame = 0; }
@@ -777,11 +792,10 @@
       $("f-lower").textContent = f ? bound(f.zLower, d) : "—"; $("f-upper").textContent = f ? bound(f.zUpper, d) : "—";
 
       const key = [r, N, alpha, figureWidth()].join(",");
-      if (lastOne !== key) {
-        drawOne({ r, N, ...ci, d: decimals(base - 1, limits) });
-        lastOne = key; lastTwo = "";
-      }
-      $("caption").innerHTML = `Distributions of <i>r</i> if <i>r</i><sub>pop</sub> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "") + CUT();
+      if (lastOne === key) return;
+      lastOne = key; lastTwo = "";
+      const cut = drawCorrelation({ id: "plot", k: "", r, N, ...ci, d: decimals(base - 1, limits) });
+      $("caption").innerHTML = `Distributions of <i>r</i> if <i>r</i><sub>pop</sub> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "") + CUT(cut);
     }
 
     // If ordinary rounding obscures the significance threshold, report extra digits.
@@ -811,34 +825,37 @@
       $("verdict").innerHTML = Math.abs(e.p - alpha) <= 1e-12
         ? `The <i>p</i>-value is at the decision boundary (<i>α</i>&nbsp;=&nbsp;${al}) to numerical precision.`
         : `The difference is ${e.p <= alpha ? "" : "not "}statistically significant at <i>α</i>&nbsp;=&nbsp;${al}.`;
-      const key = [v.r1, v.r2, v.n1, v.n2, pv, figureWidth()].join(",");
+      const key = [v.r1, v.r2, v.n1, v.n2, alpha, figureWidth()].join(",");
       if (lastTwo === key) return;
       lastTwo = key; lastOne = "";
-      const mean = (v.r1 * (v.n1 - 2) + v.r2 * (v.n2 - 2)) / (v.n1 + v.n2 - 4), z0 = Math.atanh(clamp(mean, Math.min(v.r1, v.r2), Math.max(v.r1, v.r2)));
-      drawTwo(v, z0);
-      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = ${bound(z0, 2)}</span>. The vertical lines are the observed correlations.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "") + CUT();
+      const cut = [[v.r1, v.n1, c1, "₁"], [v.r2, v.n2, c2, "₂"]].map(([r, N, c, k], i) =>
+        drawCorrelation({ id: "plot-" + (i + 1), k, r, N, ...c, d: decimals(widthDecimals(c.upper - c.lower) - 1, [c.lower, c.upper]) }));
+      $("caption-r").innerHTML = `Distributions of <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub> if <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + CUT(cut[0] || cut[1]);
+      const cutD = drawDifference(v);
+      $("caption-d").innerHTML = `Distribution of the difference if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub></span>. The shaded area is the exact <i>p</i>-value (${pv}).` + CUT(cutD);
     }
 
     // ===== Figures =====
-    const FS = 16, LH = 22, colors = ["#0a4bff", "#e3000f"];
-    const figureWidth = () => Math.max(240, $("plot").clientWidth || 480);
-    function show(W, H, content, id = "plot") {
+    const FS = 16, LH = 22, colors = ["#0a4bff", "#e3000f"], green = "#00802b";
+    const figureWidth = () => Math.max(240, $(mode === "one" ? "plot" : "plot-1").clientWidth || 480);
+    function show(id, W, H, content) {
       const svg = $(id); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
       svg.innerHTML = `<g font-size="${FS}" fill="#000">${content}</g>`;
     }
     // subscripts: ₁, ₂ and ₚ for "pop"
+    const subText = p => p.replace("ₚ₁", "pop,1").replace("ₚ₂", "pop,2").replace("ₚ", "pop").replace("₁", "1").replace("₂", "2");
     function subscripts(t) {
-      return t.split(/([₁₂ₚ])/).map((p, i) => i % 2 ? `<tspan dy="4" font-size="12">${{ "₁": 1, "₂": 2, "ₚ": "pop" }[p]}</tspan>` : i && p ? `<tspan dy="-4">${p}</tspan>` : p).join("");
+      return t.split(/([₁₂ₚ]+)/).map((p, i) => i % 2 ? `<tspan dy="4" font-size="12">${subText(p)}</tspan>` : i && p ? `<tspan dy="-4">${p}</tspan>` : p).join("");
     }
-    const halfWidth = t => t.replace("ₚ", "pop").length * FS * 0.28 + 4;
+    const halfWidth = t => subText(t).length * FS * 0.28 + 4;
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
     const label = (x, y, t, color = "#000") => `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" stroke="#fff" stroke-width="5" paint-order="stroke">${subscripts(t)}</text>`;
     // horizontal axis, always from -1 to 1
-    function axis(W, y) {
+    function axis(W, y, title) {
       const pad = 26, X = r => pad + (r + 1) / 2 * (W - 2 * pad), n = W < 440 ? 2 : 5;
       let s = `<path d="M${pad} ${y}H${W - pad}" stroke="#000" stroke-width="2"/>`;
       for (let i = -n; i <= n; i++) s += `<path d="M${X(i / n)} ${y}v7" stroke="#000" stroke-width="2"/><text x="${X(i / n)}" y="${y + 8 + LH}" text-anchor="middle">${fixed(i / n, 1)}</text>`;
-      return { X, svg: s + `<text x="${W / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">Correlation</text>` };
+      return { X, svg: s + `<text x="${W / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">${subscripts(title)}</text>` };
     }
     // Density of r. Its height for the vertical scale leaves out |r| > 0.98 if N <= 4, because the highest density is then at -1 or 1.
     const curve = recent((N, z0) => {
@@ -855,10 +872,10 @@
     }, 8);
     const offAxis = p => p[1] > 0.003; // the rest of a curve coincides with the axis
     // Heights above 1 are outside the figure
-    function makePaths(X, y0, plotH) {
+    function makePaths(id, X, y0, plotH) {
       const path = pts => pts.map(([x, v], i) => (i ? "L" : "M") + X(x).toFixed(2) + " " + (y0 - Math.min(v, 1.1) * plotH).toFixed(2)).join("");
       const area = q => q.length > 1 ? path(q) + `L${X(q[q.length - 1][0])} ${y0}L${X(q[0][0])} ${y0}Z` : "";
-      const inside = (W, content) => `<clipPath id="inside"><rect x="0" y="${y0 - plotH - 3}" width="${W}" height="${plotH + 6}"/></clipPath><g clip-path="url(#inside)">${content}</g>`;
+      const inside = (W, content) => `<clipPath id="inside-${id}"><rect x="0" y="${y0 - plotH - 3}" width="${W}" height="${plotH + 6}"/></clipPath><g clip-path="url(#inside-${id})">${content}</g>`;
       return { path, area, inside };
     }
     function pairLabels(W, y, x, text) {
@@ -873,16 +890,15 @@
       return text.map((t, i) => label(pos[i], y, t, colors[i])).join("");
     }
     const needsLine = (W, t) => 2 * (halfWidth(t[0]) + halfWidth(t[1]) + 8) > W;
-    function drawOne(s) {
-      const W = figureWidth();
-      const text = [s.zLower, s.zUpper].map(z => "rₚ = " + bound(z, s.d));
-      const top = 2 * LH + 12 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 170 : 210, y0 = top + plotH;
+    function drawCorrelation(s) {
+      const W = figureWidth(), small = s.k !== "";
+      const text = [s.zLower, s.zUpper].map(z => "rₚ" + s.k + " = " + bound(z, s.d));
+      const top = 2 * LH + 12 + (needsLine(W, text) ? LH : 0), plotH = small ? (W < 420 ? 72 : 84) : W < 420 ? 170 : 210, y0 = top + plotH;
       const curves = [s.zLower, s.zUpper].map(z0 => curve(s.N, z0));
-      const zr = Math.atanh(s.r), obs = s.r, { X, svg } = axis(W, y0);
-      const { path, area, inside } = makePaths(X, y0, plotH);
+      const zr = Math.atanh(s.r), obs = s.r, { X, svg } = axis(W, y0, "Correlation" + (small ? " r" + s.k : ""));
+      const { path, area, inside } = makePaths(s.id, X, y0, plotH);
       // same vertical scale for both curves, and at least a fifth of the height for the lower one
       const heights = curves.map(c => c.peak), peak = Math.min(Math.max(...heights), 5 * Math.min(...heights));
-      cutOff = curves.some(c => c.top > 1.001 * peak);
       let fill = "", lines = "";
       curves.forEach((c, i) => {
         const pts = c.pts.slice();
@@ -893,28 +909,36 @@
         fill += `<path d="${shade}" fill="${colors[i]}" fill-opacity=".45"/>`;
         lines += `<path d="${path(scaled.filter(offAxis))}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
       });
-      const tr = "observed r = " + corr(s.r), xr = X(obs), yr = top - 10; // the label of r stands below the other labels, directly above its line
-      show(W, y0 + 2 * LH + 20, inside(W, fill + lines) + svg +
+      const tr = "observed r" + s.k + " = " + corr(s.r), xr = X(obs), yr = top - 10; // the label of r stands below the other labels, directly above its line
+      show(s.id, W, y0 + 2 * LH + 20, inside(W, fill + lines) + svg +
         `<path d="M${xr} ${yr + 8}V${y0}" stroke="#000" stroke-width="3"/>` +
         label(clamp(xr, halfWidth(tr), W - halfWidth(tr)), yr, tr) +
         pairLabels(W, LH - 4, curves.map(c => X(c.mode)), text));
+      return curves.some(c => c.top > 1.001 * peak);
     }
-    function drawTwo(v, z0) {
-      const W = figureWidth(), r = [v.r1, v.r2], obs = r;
-      const name = W < 440 ? "" : "observed ", text = [name + "r₁ = " + corr(r[0]), name + "r₂ = " + corr(r[1])];
-      const top = LH + 14 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 105 : 130, y0 = top + plotH;
-      const curves = [v.n1, v.n2].map(n => curve(n, z0)), { X, svg } = axis(W, y0);
-      const { path, inside } = makePaths(X, y0, plotH);
-      cutOff = curves.some(c => c.top > 1.001 * c.peak);
-      let lines = "", markers = "";
-      curves.forEach((c, i) => {
-        const pts = c.pts.map(([x,y]) => [x, y / c.peak]);
-        const dash = i && v.n1 === v.n2 ? ' stroke-dasharray="14 14"' : "";
-        lines += `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"${dash}/>`;
-        const dashed = i && obs[0] === obs[1] ? ' stroke-dasharray="7 7"' : "";
-        markers += `<path d="M${X(obs[i])} ${top - 6}V${y0}" stroke="${colors[i]}" stroke-width="3"${dashed}/>`;
-      });
-      show(W, y0 + 2 * LH + 20, inside(W, lines) + svg + markers + pairLabels(W, LH - 4, obs.map(X), text));
+    // Density of (r1 - r2) / (1 - r1 r2) = tanh(artanh r1 - artanh r2) for a common population correlation of 0
+    const differenceCurve = recent((n1, n2) => {
+      const law = differenceLaw(n1, n2), w = Math.sqrt(1 / (n1 - 2) + 1 / (n2 - 2)), n = Math.min(n1, n2);
+      const xy = d => [Math.tanh(d), law.density(d) * Math.cosh(d) ** 2];
+      const pts = [], count = (n < 7 ? 13 : 7) * 22;
+      let top = 0, peak = 0;
+      for (let i = -count; i <= count; i++) {
+        const p = xy(w * i / 22);
+        pts.push(p); top = Math.max(top, p[1]);
+        if (n > 4 || Math.abs(p[0]) < 0.98) peak = Math.max(peak, p[1]);
+      }
+      return { pts, xy, top, peak };
+    });
+    function drawDifference(v) {
+      const W = figureWidth(), top = LH + 12, plotH = W < 420 ? 72 : 84, y0 = top + plotH;
+      const c = differenceCurve(v.n1, v.n2), d = Math.atanh(v.r1) - Math.atanh(v.r2), size = Math.tanh(Math.abs(d));
+      const { X, svg } = axis(W, y0, "Difference (r₁ − r₂) / (1 − r₁r₂)"), { path, area, inside } = makePaths("plot-d", X, y0, plotH);
+      const edge = c.xy(Math.abs(d))[1], pts = [...c.pts, [-size, edge], [size, edge]].sort((a, b) => a[0] - b[0]).map(([x, y]) => [x, y / c.peak]);
+      const shade = d === 0 ? area(pts) : area(pts.filter(([x]) => x <= -size)) + area(pts.filter(([x]) => x >= size));
+      const text = "observed difference = " + bound(d, 3), x = X(Math.tanh(d));
+      show("plot-d", W, y0 + 2 * LH + 20, inside(W, `<path d="${shade}" fill="${green}" fill-opacity=".45"/><path d="${path(pts.filter(offAxis))}" fill="none" stroke="${green}" stroke-width="4" stroke-linejoin="round"/>`) + svg +
+        `<path d="M${x} ${top - 2}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), W - halfWidth(text)), top - 10, text));
+      return c.top > 1.001 * c.peak;
     }
     // ===== Events =====
     for (const m of ["one", "two"]) $("tab-" + m).addEventListener("click", () => { mode = m; layout(); });

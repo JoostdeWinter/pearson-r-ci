@@ -13,8 +13,8 @@ Example: `r = 0.42`, `N = 80`, `95%` → CI = **[0.2192, 0.5832]**.
 ## Two correlations
 For two independent samples, the tool gives an exact two-sided p-value for the null hypothesis that the population correlations are equal.
 
-- **Size of the difference:** d = artanh r1 − artanh r2.
-- **Exact p-value:** for a given common population correlation, the probability of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common population correlation is unknown. The exact p-value is the largest probability over all its values. The largest value always occurs at a population correlation of 0. The proof is on the page, under Method. A true null hypothesis is therefore rejected in at most 5% of cases at α = 0.05.
+- **Size of the difference:** D = (r1 − r2) / (1 − r1 r2), which equals tanh(artanh r1 − artanh r2). The figures show the exact distributions of r1, r2, and D. The shaded area under the distribution of D is the exact p-value.
+- **Exact p-value:** for a given common population correlation, the probability of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common population correlation is unknown. The exact p-value is the largest probability over all its values. The largest value always occurs at a population correlation of 0. The proof is on the page, under Method. If the population correlations are equal, at most 5% of the differences are therefore significant at α = 0.05.
 - **Fisher z test (approximation):** shown in small gray type for comparison.
 
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
