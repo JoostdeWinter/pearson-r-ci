@@ -62,6 +62,13 @@
     .row input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--blue); }
     input[aria-invalid="true"] { outline: 2px solid var(--red); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    /* mark on the slider: the sample size needed for the chosen power */
+    .need { grid-column: 1 / -1; position: relative; height: 26px; --at: calc(12px + var(--need, 0) * (100% - 24px)); }
+    .need span { position: absolute; left: var(--at); transform: translateX(calc(var(--need, 0) * -100%)); white-space: nowrap; }
+    .need > i { position: absolute; z-index: 1; left: var(--at); top: 25px; width: 4px; height: 22px; margin-left: -2px; background: var(--ink); pointer-events: none; }
+    .need.off span { left: auto; right: 0; transform: none; }
+    .need.off > i { display: none; }
+    .row > span { grid-column: 1 / -1; }
     .choices { grid-column: 1 / -1; display: flex; margin-top: 4px; }
     .choices button { flex: 1; height: 36px; padding: 0; border: 1px solid var(--ink); margin-left: -1px; background: #fff; color: var(--ink); cursor: pointer; }
     .choices button:first-child { margin-left: 0; }
@@ -111,7 +118,7 @@
 <body>
 <main>
   <h1>Pearson r — Confidence Intervals</h1>
-  <p>Exact confidence interval of a correlation coefficient, and significance test of the difference between two correlation coefficients.</p>
+  <p>Exact confidence interval of a correlation coefficient, significance test of the difference between two correlation coefficients, and sample size for a given power.</p>
 
   <div class="tabs" role="tablist">
     <button id="tab-one" type="button" role="tab" aria-selected="true"><span>One correlation</span></button>
@@ -120,11 +127,11 @@
 
   <div class="assume one">
     <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution</li><li>Independent observations</li></ul>
+    <ul><li>Bivariate normal distribution</li><li>Independent observations</li><li>For the power: population correlation equal to the entered <i>r</i></li></ul>
   </div>
   <div class="assume two" hidden>
     <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li></ul>
+    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li><li>For the power: population correlations equal to the entered <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub></li></ul>
   </div>
 
   <div class="work">
@@ -134,6 +141,8 @@
   <div id="rows"></div>
   <div class="row" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
+  <div class="row" style="grid-template-rows:38px auto"><span id="power-label">Statistical power at two-sided <i>α</i> = <span id="alpha-text"></span></span>
+    <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <p id="error" role="alert" hidden></p>
   </div>
   </section>
@@ -155,7 +164,7 @@
   <div class="in">
   <div id="result-one" class="one result">
     <table>
-      <caption><span class="level"></span>% confidence interval for <i>ρ</i></caption>
+      <caption><span class="level"></span>% confidence interval for the population correlation</caption>
       <thead><tr><th scope="col">Method</th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
       <tbody>
         <tr class="main" aria-live="polite"><th scope="row">Exact (Hotelling, 1953)</th><td class="num" id="lower"></td><td class="num" id="upper"></td></tr>
@@ -173,7 +182,7 @@
       </tbody>
     </table></div>
     <table>
-      <caption>Two-sided <i>p</i>-value for the null hypothesis <span style="white-space:nowrap"><i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub></span></caption>
+      <caption>Two-sided <i>p</i>-value for equal population correlations</caption>
       <tbody>
         <tr class="main" aria-live="polite"><th scope="row">Exact <i>p</i>-value</th><td class="num" id="p"></td></tr>
         <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i> test (Fisher, 1921, 1925)<span id="stat"></span></th><td class="num" id="p-fisher"></td></tr>
@@ -189,57 +198,67 @@
   <h2>Method</h2>
   <div class="in">
   <div class="one">
-    <p>For a sample of size <i>N</i> from a bivariate normal distribution with population correlation <i>ρ</i>, the probability density of <i>r</i> is (Hotelling, 1953):</p>
+    <p>For a sample of size <i>N</i> from a bivariate normal distribution with population correlation <i>r</i><sub>pop</sub>, the probability density of <i>r</i> is (Hotelling, 1953):</p>
     <div class="eq">
-      <math displaystyle="true"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo></mrow></math>
+      <math displaystyle="true"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo></mrow></math>
       <math displaystyle="true"><mrow>
         <mfrac>
           <mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><mi mathvariant="normal">Γ</mi><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/>
-            <msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></msup><mspace width="0.2em"/>
+            <msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>r</mi><mi mathvariant="normal">pop</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></msup><mspace width="0.2em"/>
             <msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></msup></mrow>
           <mrow><msup><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup><mspace width="0.2em"/><mi mathvariant="normal">Γ</mi><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mspace width="0.2em"/>
-            <msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mi>r</mi><mo stretchy="false">)</mo></mrow><mrow><mi>N</mi><mo>−</mo><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow>
+            <msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mspace width="0.15em"/><mi>r</mi><mo stretchy="false">)</mo></mrow><mrow><mi>N</mi><mo>−</mo><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow>
         </mfrac></mrow></math>
       <math displaystyle="true"><mrow><mmultiscripts><mi>F</mi><mn>1</mn><none/><mprescripts/><mn>2</mn><none/></mmultiscripts>
-        <mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>;</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>;</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mi>r</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math>
+        <mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>;</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>;</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mspace width="0.15em"/><mi>r</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math>
     </div>
-    <p>The limits <i>ρ</i><sub>L</sub> and <i>ρ</i><sub>U</sub> solve the following equations, where <i>r</i> is the observed correlation and <i>α</i> is 0.05 for a 95% interval:</p>
+    <p>The lower limit <i>r</i><sub>L</sub> and the upper limit <i>r</i><sub>U</sub> of the interval solve the following equations, where <i>r</i> is the observed correlation and <i>α</i> is 0.05 for a 95% interval:</p>
     <div class="eq pair">
-      <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>r</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">L</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
-      <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">U</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
+      <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>r</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">L</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
+      <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">U</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
     </div>
     <p>The interval is exact under the assumptions at the top of this page. For other distributions, the actual confidence level can differ from the stated level.</p>
     <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the horizontal axis is stretched according to Fisher <i>z</i>, so that both curves remain visible.</p>
+    <p>The mark on the slider shows the sample size for a new study. It is the smallest <i>N</i> for which a two-sided test of <i>r</i> against zero is significant with at least the chosen power, if the population correlation equals the entered <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
+    <div class="eq pair">
+      <math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>+</mo><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mrow><mo>−</mo><mi>c</mi></mrow></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi></mrow></math>
+      <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mn>0</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
+    </div>
+    <p>The power was compared with separate code for 180 combinations of <i>r</i>, <i>α</i> and power. The largest difference was 2.6 × 10<sup>−12</sup>.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> interval uses a normal distribution of artanh <i>r</i> with standard error (<i>N</i> − 3)<sup>−1/2</sup> (Fisher, 1921). Its limits are:</p>
       <div class="eq"><math displaystyle="true"><mrow><mi>tanh</mi><mo stretchy="false">[</mo><mi>artanh</mi><mspace width="0.2em"/><mi>r</mi><mo>±</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><msup><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math></div>
     </div>
   </div>
   <div class="two" hidden>
-    <p>Under the null hypothesis, both samples have the same population correlation <i>ρ</i>. The difference between the samples is expressed as:</p>
+    <p>Under the null hypothesis, both samples have the same population correlation <i>r</i><sub>pop</sub>. The difference between the samples is expressed as:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>d</mi><mo>=</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow></math></div>
-    <p>For a given <i>ρ</i>, the probability of a difference at least as large as the observed difference follows from the exact sampling distribution <i>f</i> of both correlations (Hotelling, 1953):</p>
-    <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>=</mo><mo largeop="true">∬</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
+    <p>For a given <i>r</i><sub>pop</sub>, the probability of a difference at least as large as the observed difference follows from the exact sampling distribution <i>f</i> of both correlations (Hotelling, 1953):</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo largeop="true">∬</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">pop</mi></msub><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow></math></div>
-    <p>The value of <i>ρ</i> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>ρ</i>) over all values of <i>ρ</i>. The largest value always occurs at <i>ρ</i> = 0, also when the sample sizes differ. The proof is given below.</p>
-    <p>The <i>p</i>-value is exact under the assumptions at the top of this page. With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05. The percentage equals 5% at <i>ρ</i> = 0 and can be lower at other values of <i>ρ</i>.</p>
+    <p>The value of <i>r</i><sub>pop</sub> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>r</i><sub>pop</sub>) over all values of <i>r</i><sub>pop</sub>. The largest value always occurs at <i>r</i><sub>pop</sub> = 0, also when the sample sizes differ. The proof is given below.</p>
+    <p>The <i>p</i>-value is exact under the assumptions at the top of this page. With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05. The percentage equals 5% at <i>r</i><sub>pop</sub> = 0 and can be lower at other values of <i>r</i><sub>pop</sub>.</p>
     <details class="proof">
-      <summary>Proof that the largest <i>p</i>(<i>ρ</i>) occurs at <i>ρ</i> = 0</summary>
-      <p>Let <i>Z</i> = artanh <i>R</i> for a random sample correlation <i>R</i>. Write <i>ζ</i> = artanh <i>ρ</i> and <i>U</i> = <i>Z</i> − <i>ζ</i>. Under the null hypothesis, <i>Z</i><sub>1</sub> − <i>Z</i><sub>2</sub> = <i>U</i><sub>1</sub> − <i>U</i><sub>2</sub>. Changing the sign of both correlations preserves the absolute difference, so take 0 ≤ <i>ρ</i> &lt; 1.</p>
-      <p><strong>1. The density after centering.</strong> Fix either sample size <i>N</i> ≥ 3 and write <i>h</i><sub>ρ</sub> for the density of <i>U</i>. Substituting <i>r</i> = tanh(<i>u</i> + <i>ζ</i>) in Hotelling’s density and multiplying by 1 − <i>r</i>² gives</p>
-      <p class="formula"><i>h</i><sub>ρ</sub>(<i>u</i>) = <i>C</i><sub>N</sub> sech<sup><i>N</i>−2</sup>(<i>u</i>) <i>H</i>(1 + <i>ρ</i> tanh <i>u</i>),</p>
-      <p>where <i>C</i><sub>N</sub> is independent of <i>u</i> and <i>ρ</i>. For fixed <i>ρ</i> put <i>b</i> = (1 − <i>ρ</i>²)/2. With <i>a</i> = 1 + <i>ρ</i> tanh <i>u</i>, we have (1 − <i>ρr</i>)/2 = <i>b</i>/<i>a</i> and</p>
+      <summary>Proof that the largest <i>p</i>(<i>r</i><sub>pop</sub>) occurs at <i>r</i><sub>pop</sub> = 0</summary>
+      <p>Let <i>Z</i> = artanh <i>R</i> for a random sample correlation <i>R</i>. Write <i>ζ</i> = artanh <i>r</i><sub>pop</sub> and <i>U</i> = <i>Z</i> − <i>ζ</i>. Under the null hypothesis, <i>Z</i><sub>1</sub> − <i>Z</i><sub>2</sub> = <i>U</i><sub>1</sub> − <i>U</i><sub>2</sub>. Changing the sign of both correlations preserves the absolute difference, so take 0 ≤ <i>r</i><sub>pop</sub> &lt; 1.</p>
+      <p><strong>1. The density after centering.</strong> Fix either sample size <i>N</i> ≥ 3 and write <i>h</i> for the density of <i>U</i>, and <i>h</i><sub>0</sub> for this density at <i>r</i><sub>pop</sub> = 0. Substituting <i>r</i> = tanh(<i>u</i> + <i>ζ</i>) in Hotelling’s density and multiplying by 1 − <i>r</i>² gives</p>
+      <p class="formula"><i>h</i>(<i>u</i>) = <i>C</i><sub>N</sub> sech<sup><i>N</i>−2</sup>(<i>u</i>) <i>H</i>(1 + <i>r</i><sub>pop</sub> tanh <i>u</i>),</p>
+      <p>where <i>C</i><sub>N</sub> is independent of <i>u</i> and <i>r</i><sub>pop</sub>. For fixed <i>r</i><sub>pop</sub> put <i>b</i> = (1 − <i>r</i><sub>pop</sub>²)/2. With <i>a</i> = 1 + <i>r</i><sub>pop</sub> tanh <i>u</i>, we have (1 − <i>r</i><sub>pop</sub><i>r</i>)/2 = <i>b</i>/<i>a</i> and</p>
       <p class="formula"><i>H</i>(<i>a</i>) = √<i>a</i> · <sub>2</sub>F<sub>1</sub>(½, ½, <i>N</i> − ½, 1 − <i>b</i>/<i>a</i>).</p>
       <p>By <a href="https://dlmf.nist.gov/15.6.E1">Euler’s integral</a>, <i>H</i>(<i>a</i>) is the expectation of <i>a</i>/√[(1 − <i>T</i>)<i>a</i> + <i>bT</i>] for <i>T</i> distributed as Beta(½, <i>N</i> − 1). For <i>A</i> = 1 − <i>T</i> and <i>B</i> = <i>bT</i>, the first derivative of the integrand is (<i>Aa</i>/2 + <i>B</i>)/(<i>Aa</i> + <i>B</i>)<sup>3/2</sup> and the second is −<i>A</i>(<i>Aa</i>/4 + <i>B</i>)/(<i>Aa</i> + <i>B</i>)<sup>5/2</sup>. Thus <i>H</i> is increasing and concave.</p>
-      <p><strong>2. The signs.</strong> Given |<i>U</i>| = <i>u</i> &gt; 0, the positive sign has probability at least ½ because <i>h</i><sub>ρ</sub>(<i>u</i>) ≥ <i>h</i><sub>ρ</sub>(−<i>u</i>). Given both magnitudes, the signs are independent. If their positive probabilities are <i>p</i> and <i>q</i>, the chance of opposite signs is ½ − 2(<i>p</i> − ½)(<i>q</i> − ½) ≤ ½. Opposite signs give the larger absolute difference. Replacing both signs by independent fair signs can therefore only increase the tail probability.</p>
-      <p><strong>3. The magnitudes.</strong> After this replacement the density is <i>s</i><sub>ρ</sub>(<i>u</i>) = [<i>h</i><sub>ρ</sub>(<i>u</i>) + <i>h</i><sub>ρ</sub>(−<i>u</i>)]/2. Its ratio to <i>h</i><sub>0</sub>(<i>u</i>) is proportional to <i>H</i>(1 + <i>v</i>) + <i>H</i>(1 − <i>v</i>), with <i>v</i> = <i>ρ</i> tanh |<i>u</i>|. Concavity makes this ratio nonincreasing in |<i>u</i>|. Both densities integrate to one, so their difference can change sign only from positive to negative on the positive half-line. Thus <i>s</i><sub>ρ</sub> puts at least as much mass in every interval [−<i>t</i>, <i>t</i>] as <i>h</i><sub>0</sub>. Both densities are even and nonincreasing in |<i>u</i>|.</p>
-      <p><strong>4. The difference.</strong> For either such density of <i>Y</i>, the probability that <i>Y</i> lies in [<i>x</i> − <i>t</i>, <i>x</i> + <i>t</i>] decreases as |<i>x</i>| increases. Averaging this probability over an independent <i>X</i> shows that replacing its density <i>s</i><sub>ρ</sub> by <i>h</i><sub>0</sub> can only decrease the chance that |<i>X</i> − <i>Y</i>| ≤ <i>t</i>. Replace each density in turn, using its own sample size. Together with step 2 and continuity, this proves <i>p</i>(<i>ρ</i>) ≤ <i>p</i>(0) for every threshold.</p>
-      <p><strong>Computation.</strong> At <i>ρ</i> = 0 each <i>Z</i> has density sech<sup><i>N</i>−2</sup>(<i>z</i>)/B(½, (<i>N</i> − 2)/2), where B is the beta function. The difference of the two independent variables is symmetric. We integrate one tail against the other sample’s density and double the result.</p>
+      <p><strong>2. The signs.</strong> Given |<i>U</i>| = <i>u</i> &gt; 0, the positive sign has probability at least ½ because <i>h</i>(<i>u</i>) ≥ <i>h</i>(−<i>u</i>). Given both magnitudes, the signs are independent. If their positive probabilities are <i>p</i> and <i>q</i>, the chance of opposite signs is ½ − 2(<i>p</i> − ½)(<i>q</i> − ½) ≤ ½. Opposite signs give the larger absolute difference. Replacing both signs by independent fair signs can therefore only increase the tail probability.</p>
+      <p><strong>3. The magnitudes.</strong> After this replacement the density is <i>s</i>(<i>u</i>) = [<i>h</i>(<i>u</i>) + <i>h</i>(−<i>u</i>)]/2. Its ratio to <i>h</i><sub>0</sub>(<i>u</i>) is proportional to <i>H</i>(1 + <i>v</i>) + <i>H</i>(1 − <i>v</i>), with <i>v</i> = <i>r</i><sub>pop</sub> tanh |<i>u</i>|. Concavity makes this ratio nonincreasing in |<i>u</i>|. Both densities integrate to one, so their difference can change sign only from positive to negative on the positive half-line. Thus <i>s</i> puts at least as much mass in every interval [−<i>t</i>, <i>t</i>] as <i>h</i><sub>0</sub>. These two densities are even and nonincreasing in |<i>u</i>|.</p>
+      <p><strong>4. The difference.</strong> For either such density of <i>Y</i>, the probability that <i>Y</i> lies in [<i>x</i> − <i>t</i>, <i>x</i> + <i>t</i>] decreases as |<i>x</i>| increases. Averaging this probability over an independent <i>X</i> shows that replacing its density <i>s</i> by <i>h</i><sub>0</sub> can only decrease the chance that |<i>X</i> − <i>Y</i>| ≤ <i>t</i>. Replace each density in turn, using its own sample size. Together with step 2 and continuity, this proves <i>p</i>(<i>r</i><sub>pop</sub>) ≤ <i>p</i>(0) for every threshold.</p>
+      <p><strong>Computation.</strong> At <i>r</i><sub>pop</sub> = 0 each <i>Z</i> has density sech<sup><i>N</i>−2</sup>(<i>z</i>)/B(½, (<i>N</i> − 2)/2), where B is the beta function. The difference of the two independent variables is symmetric. We integrate one tail against the other sample’s density and double the result.</p>
       <p><strong>A check for sample sizes 3 and 4.</strong> In that order, exp(<i>Z</i><sub>1</sub>) has density 2/[π(1 + <i>x</i>²)] on <i>x</i> &gt; 0 and exp(<i>Z</i><sub>2</sub>) has distribution function <i>x</i>²/(1 + <i>x</i>²) there. Conditioning on the first gives the one-sided probability (2/π) ∫<sub>0</sub><sup>∞</sup> <i>x</i>²/[(1 + <i>x</i>²)(<i>x</i>² + exp(2|<i>d</i>|))] d<i>x</i> = 1/(1 + exp |<i>d</i>|). The calculator uses the resulting two-sided formula 2/(1 + exp |<i>d</i>|) for this pair of sample sizes.</p>
     </details>
-    <p>The integral at <i>ρ</i> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>.</p>
-    <p>In the first figure, the vertical lines are the observed correlations. The common <i>ρ</i> is the average of the two samples in Fisher <i>z</i>, weighted by <i>N</i> − 2. Both curves are scaled to the same height. In the second figure, <i>ρ</i> = 0 and the vertical lines are a difference as large as the observed one, in both directions.</p>
+    <p>The integral at <i>r</i><sub>pop</sub> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>.</p>
+    <p>In the first figure, the vertical lines are the observed correlations. The common <i>r</i><sub>pop</sub> is the average of the two samples in Fisher <i>z</i>, weighted by <i>N</i> − 2. Both curves are scaled to the same height. In the second figure, <i>r</i><sub>pop</sub> = 0 and the vertical lines are a difference as large as the observed one, in both directions.</p>
+    <p>The mark on the sliders shows the sample size for a new study with the same <i>N</i> in both samples. It is the smallest <i>N</i> for which the difference is significant with at least the chosen power, if the population correlations equal the entered <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mo largeop="true">∬</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
+      <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mi>c</mi></mrow></math></div>
+    <p>The power was compared with separate code for 48 combinations of the two correlations, <i>α</i> and power. The largest difference was 9.3 × 10<sup>−11</sup>.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> test compares the following statistic with the standard normal distribution (Fisher, 1921, 1925):</p>
       <div class="eq"><math displaystyle="true"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></mrow></math></div>
@@ -526,9 +545,53 @@
       return { z, p: pNormal(z) };
     }
 
+    // ===== Sample size for a given power =====
+    // Critical values of the two-sided tests, on the scale of artanh r
+    const criticalZ = (N, alpha) => solveIncreasing(z => Math.log(alpha / 2) - Math.log(nullDistribution(N).upperPositive(z)), invNorm(1 - alpha / 2) / Math.sqrt(N - 2), 1 / Math.sqrt(N - 2));
+    const criticalDifference = (N, alpha) => solveIncreasing(d => Math.log(alpha) - Math.log(differenceLaw(N, N).probability(Math.max(0, d))), invNorm(1 - alpha / 2) * Math.sqrt(2 / (N - 2)), Math.sqrt(2 / (N - 2)));
+
+    // Test of zero correlation, if the population correlation is r
+    function powerOne(r, N, alpha) {
+      const D = samplingDistribution(N, Math.atanh(r)), c = criticalZ(N, alpha);
+      return D.upperTail(c) + D.lowerTail(-c);
+    }
+
+    // Test of equal correlations with N in both samples, if the population correlations are r1 and r2
+    function powerTwo(r1, r2, N, alpha) {
+      const c = criticalDifference(N, alpha), m = N - 2, za = Math.atanh(r1), zb = Math.atanh(r2);
+      const h = Math.min(0.23, 0.45 / Math.sqrt(m)), k = Math.ceil(Math.asinh(Math.sqrt(Math.expm1(92 / m))) / h);
+      const A = samplingDistribution(N, za), B = samplingDistribution(N, zb);
+      function side(P, zeta, Q) { // probability that the first value exceeds the second by at least c
+        let z = zeta - k * h, inner = Q.lowerTail(z - c), total = P.g(z) * inner;
+        for (let i = -k + 1; i <= k; i++) {
+          let part = 0;
+          for (let j = 0; j < 6; j++) part += G6.w[j] * Q.g(z - c + h * G6.x[j]);
+          inner += h * part;
+          z = zeta + i * h;
+          total += P.g(z) * inner;
+        }
+        return h * total;
+      }
+      return side(A, za, B) + side(B, zb, A);
+    }
+
+    // Smallest N from 3 with at least the target power, searched from the Fisher z approximation
+    function smallestSize(powerAt, target, start) {
+      if (!(start < 1e9)) return Infinity;
+      let high = Math.max(3, Math.round(start)), low = high, step = 1;
+      if (powerAt(high) >= target) {
+        while (low > 3 && powerAt(low = Math.max(3, high - step)) >= target) { high = low; step *= 2; }
+        if (high === 3 || low === high) return high;
+      } else do { low = high; high += step; step *= 2; } while (powerAt(high) < target);
+      while (high - low > 1) { const mid = Math.floor((low + high) / 2); if (powerAt(mid) >= target) high = mid; else low = mid; }
+      return high;
+    }
+    const neededOne = recent((r, alpha, target) => smallestSize(N => powerOne(r, N, alpha), target, ((invNorm(1 - alpha / 2) + invNorm(target)) / Math.atanh(r)) ** 2 + 3));
+    const neededTwo = recent((r1, r2, alpha, target) => smallestSize(N => powerTwo(r1, r2, N, alpha), target, 2 * ((invNorm(1 - alpha / 2) + invNorm(target)) / (Math.atanh(r1) - Math.atanh(r2))) ** 2 + 3));
+
     // ===== Input =====
     const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
-    const LEVELS = [90, 95, 99, 99.5, 99.9];
+    const LEVELS = [90, 95, 99, 99.5, 99.9], POWERS = [80, 90, 95, 99];
     // slider positions for N: steps of 1 to 100, of 10 to 1,000, of 100 to 10,000
     const SIZES = [];
     for (let n = 3; n <= 10000; n += n < 100 ? 1 : n < 1000 ? 10 : 100) SIZES.push(n);
@@ -543,13 +606,13 @@
       n2:    { type: "n", value: "100",  label: "Sample size <i>N</i><sub>2</sub>" }
     };
     const RANGE = { r: [-0.99, 0.99, 0.01], n: [0, SIZES.length - 1, 1] };
-    let mode = "one", level = 95;
+    let mode = "one", level = 95, power = 80;
 
     for (const id in FIELDS) {
       const f = FIELDS[id], [min, max, step] = RANGE[f.type], row = document.createElement("div");
       row.className = "row"; row.id = "row-" + id;
       row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
-        `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
+        (f.type === "n" ? '<div class="need result"><span></span><i></i></div>' : "") + `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
       
@@ -572,6 +635,8 @@
     }
     $("levels").innerHTML = LEVELS.map(v => `<button type="button" data-level="${v}">${v}%</button>`).join("");
     for (const b of all("[data-level]")) b.addEventListener("click", () => { level = Number(b.dataset.level); queueUpdate(); });
+    $("powers").innerHTML = POWERS.map(v => `<button type="button" data-power="${v}">${v}%</button>`).join("");
+    for (const b of all("[data-power]")) b.addEventListener("click", () => { power = Number(b.dataset.power); queueUpdate(); });
 
     // Accepts 0.42, 0,42, .42 and a typographic minus sign
     function parseNumber(s) {
@@ -632,10 +697,23 @@
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
       for (const e of all(".level")) e.textContent = lev;
       if (mode === "one") showOne(v.r, v.n, alpha, lev); else showTwo(v, alpha, lev);
+      showNeeded(v, alpha);
     }
     function queueUpdate() {
       if (frame) return;
       frame = requestAnimationFrame(() => { frame = 0; update(true); });
+    }
+
+    // Mark on the slider of N
+    function showNeeded(v, alpha) {
+      const none = mode === "one" ? v.r === 0 : v.r1 === v.r2, target = power / 100;
+      const n = none ? Infinity : mode === "one" ? neededOne(Math.abs(v.r), alpha, target) : neededTwo(v.r1, v.r2, alpha, target);
+      const i = n <= SIZES[SIZES.length - 1] ? sizeIndex(n) : -1, at = i < 0 ? 1 : (i + (n > SIZES[i] ? (n - SIZES[i]) / (SIZES[i + 1] - SIZES[i]) : 0)) / (SIZES.length - 1);
+      const end = `for ${power}% power`, per = mode === "two" ? " per sample" : "";
+      const text = none ? `No <i>N</i> gives ${power}% power` : n === Infinity ? `<i>N</i> &gt; 1,000,000,000 ${end}` : `<i>N</i> = ${n}${per} ${end}`;
+      for (const e of all(".need")) { e.classList.toggle("off", i < 0); e.style.setProperty("--need", at); e.firstElementChild.innerHTML = text; }
+      $("alpha-text").textContent = plain(+alpha.toPrecision(10));
+      for (const b of all("[data-power]")) b.setAttribute("aria-pressed", Number(b.dataset.power) === power);
     }
 
     // Retain meaningful digits at the boundaries, even when tanh(z) rounds to 1.
@@ -657,7 +735,7 @@
       $("f-lower").textContent = f ? bound(f.zLower, d) : "—"; $("f-upper").textContent = f ? bound(f.zUpper, d) : "—";
       const zAxis = useZ(N, Math.max(Math.abs(ci.zLower), Math.abs(ci.zUpper), Math.abs(Math.atanh(r))));
 
-      $("caption").innerHTML = `Sampling distributions of <i>r</i> if <i>ρ</i> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "");
+      $("caption").innerHTML = `Sampling distributions of <i>r</i> if the population correlation equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "");
       const key = [r, N, alpha, figureWidth()].join(",");
       if (lastOne !== key) {
         drawOne({ r, N, ...ci, d: decimals(base - 1, limits), zAxis });
@@ -698,7 +776,7 @@
       lastTwo = key; lastOne = "";
       const z0 = (Math.atanh(v.r1) * (v.n1 - 2) + Math.atanh(v.r2) * (v.n2 - 2)) / (v.n1 + v.n2 - 4);
       const zAxis = useZ(Math.min(v.n1, v.n2), Math.max(Math.abs(z0), Math.abs(Math.atanh(v.r1)), Math.abs(Math.atanh(v.r2))));
-      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span style="white-space:nowrap"><i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub> = ${bound(z0, 2)}</span>.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "");
+      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if both population correlations are ${bound(z0, 2)}.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "");
       drawTwo(v, z0, zAxis);
       drawDifference(v, e, pv);
     }
@@ -794,7 +872,7 @@
     const needsLine = (W, t) => 2 * (halfWidth(t[0]) + halfWidth(t[1]) + 8) > W;
     function drawOne(s) {
       const W = figureWidth(), zAxis = s.zAxis;
-      const text = [s.zLower, s.zUpper].map(z => "ρ = " + bound(z, s.d));
+      const text = [s.zLower, s.zUpper].map((z, i) => (i ? "upper limit " : "lower limit ") + bound(z, s.d));
       const top = 2 * LH + 12 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 170 : 210, y0 = top + plotH;
       const curves = [s.zLower, s.zUpper].map(z0 => curve(s.N, z0, zAxis));
       const zr = Math.atanh(s.r), obs = zAxis ? zr : s.r;
@@ -860,7 +938,7 @@
       }
       show(W, y0 + 2 * LH + 20, shade(pts.filter(([x]) => x <= -d)) + shade(pts.filter(([x]) => x >= d)) +
         `<path d="${path(pts)}" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round"/>` + svg + extra + label(W / 2, LH - 6, heading), "plot2");
-      $("caption2").innerHTML = "Distribution of the difference if <i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub>." + (off ? " The observed difference is outside the figure." : "");
+      $("caption2").innerHTML = "Distribution of the difference if the population correlations are equal." + (off ? " The observed difference is outside the figure." : "");
     }
 
     // ===== Events =====

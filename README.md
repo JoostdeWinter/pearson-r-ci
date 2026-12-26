@@ -2,30 +2,37 @@
 
 [**Live tool**](https://joostdewinter.github.io/pearson-r-ci/)  
 
-Interactive tool to compute the exact confidence interval of a Pearson correlation coefficient *r*, and to test whether two correlation coefficients differ significantly.
+Interactive tool to compute the exact confidence interval of a Pearson correlation coefficient *r*, to test whether two correlation coefficients differ significantly, and to find the sample size for a given statistical power.
 
 ## One correlation
-- **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation ρ for which a sample correlation of *r* or higher has probability α/2. The upper limit is the ρ for which a sample correlation of *r* or lower has probability α/2.
+- **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
 - **Fisher z approximation:** shown for comparison.
 
 Example: `r = 0.42`, `N = 80`, `95%` → CI = **[0.2192, 0.5832]**.
 
 ## Two correlations
-For two independent samples, the tool gives an exact two-sided p-value for the null hypothesis ρ1 = ρ2.
+For two independent samples, the tool gives an exact two-sided p-value for the null hypothesis that the population correlations are equal.
 
 - **Difference:** d = artanh r1 − artanh r2.
-- **Exact p-value:** for a given common ρ, the probability p(ρ) of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common ρ is unknown. The exact p-value is the largest p(ρ) over all values of ρ. The largest value always occurs at ρ = 0. The proof is on the page, under Method. A true null hypothesis is therefore rejected in at most 5% of cases at α = 0.05.
+- **Exact p-value:** for a given common population correlation, the probability of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common population correlation is unknown. The exact p-value is the largest probability over all its values. The largest value always occurs at a population correlation of 0. The proof is on the page, under Method. A true null hypothesis is therefore rejected in at most 5% of cases at α = 0.05.
 - **Fisher z test (approximation):** shown in small gray type for comparison.
 
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
 
+## Sample size for a given power
+A mark on the slider of N shows the smallest sample size that gives 80%, 90%, 95%, or 99% power. The significance level α is 1 minus the confidence level, and the test is two-sided.
+
+- **One correlation:** test against zero, if the population correlation equals the entered *r*. Example: `r = 0.42`, `95%`, 80% power → N = **42**.
+- **Two correlations:** exact test of the difference with the same N in both samples, if the population correlations equal the entered *r1* and *r2*. Example: `r1 = 0.42`, `r2 = 0.20`, `95%`, 80% power → N = **264** per sample.
+
 ## Accuracy
-- **Exact interval:** the tail probabilities at the two limits were compared with a 25-digit evaluation of Hotelling's equation for N = 3 to 1,000,000 and *r* = −0.95 to 0.9999. The largest relative error was 1.1 × 10⁻¹². In simulations with 1,000,000 samples per condition (N = 5, 10, 20, 80 and ρ = 0, 0.5, 0.9), the 95% interval contained ρ in 94.99% to 95.03% of samples.
-- **Exact p-value:** compared with separate code based on the t distribution for about 300 combinations of r1, N1, r2, and N2, with sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10⁻¹². Simulations with 20,000,000 pairs of samples gave the same probabilities for ρ from 0 to 1.00.
+- **Exact interval:** the tail probabilities at the two limits were compared with a 25-digit evaluation of Hotelling's equation for N = 3 to 1,000,000 and *r* = −0.95 to 0.9999. The largest relative error was 1.1 × 10⁻¹². In simulations with 1,000,000 samples per condition (N = 5, 10, 20, 80 and population correlations of 0, 0.5, 0.9), the 95% interval contained the population correlation in 94.99% to 95.03% of samples.
+- **Exact p-value:** compared with separate code based on the t distribution for about 300 combinations of r1, N1, r2, and N2, with sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10⁻¹². Simulations with 20,000,000 pairs of samples gave the same probabilities for population correlations from 0 to 1.00.
+- **Statistical power:** compared with separate code for 228 combinations of correlations, α, and power. The largest difference was 9.3 × 10⁻¹¹.
 
 ## Version history
-- **2.0 (2026):** exact confidence interval, sample sizes up to 1,000,000,000, and an exact p-value for the difference between two correlations.
-- **1.0 (2025):** reported quantiles of the sampling distribution with ρ fixed at the observed *r*. These differ from the exact confidence interval, mainly for small samples. For `r = 0.42`, `N = 80`, version 1.0 gave [0.2232, 0.5875]. For large N, version 1.0 could also give strongly incorrect limits because of its numerical integration. This started at N = 371 for r = 0.98, and at higher N for weaker correlations.
+- **2.0 (2026):** exact confidence interval, sample sizes up to 1,000,000,000, an exact p-value for the difference between two correlations, and the sample size for a given power.
+- **1.0 (2025):** reported quantiles of the sampling distribution with the population correlation fixed at the observed *r*. These differ from the exact confidence interval, mainly for small samples. For `r = 0.42`, `N = 80`, version 1.0 gave [0.2232, 0.5875]. For large N, version 1.0 could also give strongly incorrect limits because of its numerical integration. This started at N = 371 for r = 0.98, and at higher N for weaker correlations.
 
 ## Notes
 - The counter at the bottom of the page shows total page views (hits.sh, free).  
