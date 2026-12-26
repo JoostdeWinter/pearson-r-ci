@@ -55,7 +55,13 @@
 
     .row { display: grid; grid-template-columns: 1fr 100px; grid-template-rows: 38px; gap: 0 20px; align-items: center; margin-bottom: 8px; }
     .row input[type="text"] { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); }
-    .row input[type="range"] { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+    /* slider with its own blue marker, because a phone otherwise draws a white one */
+    .row input[type="range"] { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; touch-action: pan-y;
+      --bar: linear-gradient(to right, var(--blue) calc(12px + var(--part, 0) * (100% - 24px)), #c4c4c4 0); }
+    .row input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--bar); }
+    .row input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--bar); }
+    .row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--blue); }
+    .row input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--blue); }
     input[aria-invalid="true"] { outline: 2px solid var(--red); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .choices { grid-column: 1 / -1; display: flex; margin-top: 4px; }
@@ -551,6 +557,7 @@
       
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
       f.slider.addEventListener("input", () => {
+        fillSlider(f.slider);
         const v = Number(f.slider.value);
         f.input.value = f.type === "r" ? v.toFixed(2) : SIZES[v];
         queueUpdate();
@@ -586,6 +593,8 @@
 
     const visible = () => mode === "one" ? ["r", "n"] : ["r1", "n1", "r2", "n2"];
 
+    // blue part of the slider, up to the marker
+    const fillSlider = s => s.style.setProperty("--part", (s.value - s.min) / (s.max - s.min));
     function read() {
       const v = { level };
       let text = "", bad = [];
@@ -596,6 +605,7 @@
         if (!ok) { bad.push(id); text = text || (f.type === "r" ? "Enter a correlation strictly between −1 and 1." : "Enter the sample size as a whole number from 3 to 1,000,000,000."); }
         else {
           f.slider.value = f.type === "n" ? sizeIndex(x) : x;
+          fillSlider(f.slider);
           if (f.type === "n") f.slider.setAttribute("aria-valuetext", String(SIZES[sizeIndex(x)]));
         }
       }
