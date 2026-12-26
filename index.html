@@ -61,6 +61,11 @@
       .work.cols { display: grid; grid-template-areas: none; grid-template-rows: none; align-items: start; }
       .cols .col { display: flex; flex-direction: column; gap: 20px; }
     }
+    /* the sliders stay beside the graphs while scrolling */
+    @media (min-width: 700px) and (min-height: 700px) {
+      .cols .col:first-child { align-self: stretch; }
+      .cols .a-input { position: sticky; top: 12px; }
+    }
 
     .row { display: grid; grid-template-columns: 1fr 100px; grid-template-rows: 38px; gap: 0 20px; align-items: center; margin-bottom: 8px; }
     .row input[type="text"] { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); }
@@ -85,7 +90,12 @@
     .choices button:first-child { margin-left: 0; }
     .choices button[aria-pressed="true"] { background: var(--ink); color: #fff; }
     .row label { line-height: 1.25; }
-    .a-result .result > :last-child, .a-result.pw table { margin-bottom: 0; }
+    .a-figure table { margin: 12px 0 0; border-bottom: 1px solid var(--line); }
+    .a-figure .pw { border-bottom: 0; }
+    .a-figure .num:not(.wide) { width: 27%; }
+    .a-figure .num.wide { width: 34%; }
+    .a-figure tbody:last-child > tr:last-child > * { padding-bottom: 6px; }
+    .a-figure table + p { margin-top: 12px; }
     #error { margin: 10px 0 0; color: var(--red); }
 
     table { width: 100%; margin: 0 0 18px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -162,81 +172,78 @@
   </div>
   </section>
 
-  <section class="a-result ci">
-  <h2>Result</h2>
-  <div class="in">
-  <div id="result-one" class="one ci result">
-    <table>
-      <caption><span class="level"></span>% confidence interval for the population correlation <i>r</i><sub>pop</sub></caption>
-      <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-      <tbody>
-        <tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num" id="lower"></td><td class="num" id="upper"></td></tr>
-        <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i></th><td class="num" id="f-lower"></td><td class="num" id="f-upper"></td></tr>
-      </tbody>
-    </table>
-    <table>
-      <caption>Two-sided <i>p</i>-value, compared with the reference correlation</caption>
-      <tbody>
-        <tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num" id="p-one"></td></tr>
-        <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat-one"></span></th><td class="num" id="p-one-fisher"></td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div id="result-two" class="two ci result" hidden>
-    <table>
-      <caption>Exact <span class="level"></span>% confidence intervals for the population correlations</caption>
-      <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-      <tbody>
-        <tr class="main"><th scope="row"><i>r</i><sub>pop,1</sub></th><td class="num" id="l1"></td><td class="num" id="u1"></td></tr>
-        <tr class="main"><th scope="row"><i>r</i><sub>pop,2</sub></th><td class="num" id="l2"></td><td class="num" id="u2"></td></tr>
-      </tbody>
-    </table>
-    <table>
-      <caption>Difference between the correlations</caption>
-      <tbody>
-        <tr><th scope="row">Observed difference <i>r</i><sub>1</sub> − <i>r</i><sub>2</sub></th><td class="num" id="raw"></td></tr>
-        <tr class="main" aria-live="polite"><th scope="row">Exact two-sided <i>p</i>-value</th><td class="num" id="p"></td></tr>
-        <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat"></span></th><td class="num" id="p-fisher"></td></tr>
-      </tbody>
-    </table>
-  </div>
-  </div>
-  </section>
   </div>
 
   <div class="col">
-  <section class="a-figure">
-  <h2><span class="ci">Figures</span><span class="pw" hidden>Figure</span></h2>
-  <div class="in one ci">
+  <section class="a-figure one ci">
+  <h2><span class="level"></span>% confidence interval for the population correlation <i>r</i><sub>pop</sub></h2>
+  <div class="in">
   <svg id="plot" class="result" role="img" aria-labelledby="caption"></svg>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num" id="lower"></td><td class="num" id="upper"></td></tr>
+      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i></th><td class="num" id="f-lower"></td><td class="num" id="f-upper"></td></tr>
+    </tbody>
+  </table>
   <p id="caption" class="result"></p>
-  </div>
-  <div class="in one ci">
-  <svg id="plot-ref" class="result" role="img" aria-labelledby="caption-ref"></svg>
-  <p id="caption-ref" class="result"></p>
-  </div>
-  <div class="in two ci" hidden>
-  <svg id="plot-1" class="result" role="img" aria-labelledby="caption-r"></svg>
-  <div class="next"><svg id="plot-2" class="result" role="img" aria-labelledby="caption-r"></svg></div>
-  <p id="caption-r" class="result"></p>
-  </div>
-  <div class="in two ci" hidden>
-  <svg id="plot-d" class="result" role="img" aria-labelledby="caption-d"></svg>
-  <p id="caption-d" class="result"></p>
-  </div>
-  <div class="in pw" hidden>
-  <svg id="plot-p" class="result" role="img" aria-label="Statistical power for each sample size"></svg>
   </div>
   </section>
 
-  <section class="a-result pw" hidden>
-  <h2>Result</h2>
+  <section class="a-figure one ci">
+  <h2>Two-sided <i>p</i>-value, compared with the reference correlation</h2>
   <div class="in">
+  <svg id="plot-ref" class="result" role="img" aria-labelledby="caption-ref"></svg>
+  <table class="result">
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num wide" id="p-one"></td></tr>
+      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat-one"></span></th><td class="num wide" id="p-one-fisher"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-ref" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-figure two ci" hidden>
+  <h2>Exact <span class="level"></span>% confidence intervals for the population correlations</h2>
+  <div class="in">
+  <svg id="plot-1" class="result" role="img" aria-labelledby="caption-r"></svg>
+  <div class="next"><svg id="plot-2" class="result" role="img" aria-labelledby="caption-r"></svg></div>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr class="main"><th scope="row"><i>r</i><sub>pop,1</sub></th><td class="num" id="l1"></td><td class="num" id="u1"></td></tr>
+      <tr class="main"><th scope="row"><i>r</i><sub>pop,2</sub></th><td class="num" id="l2"></td><td class="num" id="u2"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-r" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-figure two ci" hidden>
+  <h2>Difference between the correlations</h2>
+  <div class="in">
+  <svg id="plot-d" class="result" role="img" aria-labelledby="caption-d"></svg>
+  <table class="result">
+    <tbody>
+      <tr><th scope="row">Observed difference <i>r</i><sub>1</sub> − <i>r</i><sub>2</sub></th><td class="num wide" id="raw"></td></tr>
+      <tr><th scope="row">Observed scaled difference</th><td class="num wide" id="scaled"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row">Exact two-sided <i>p</i>-value</th><td class="num wide" id="p"></td></tr>
+      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat"></span></th><td class="num wide" id="p-fisher"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-d" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-figure pw" hidden>
+  <h2>Required sample size</h2>
+  <div class="in">
+  <svg id="plot-p" class="result" role="img" aria-label="Statistical power for each sample size"></svg>
   <table class="one pw result" hidden>
-    <tbody><tr class="main" aria-live="polite"><th scope="row">Required sample size <i>N</i></th><td class="num" id="need-n"></td></tr></tbody>
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>N</i></th><td class="num wide" id="need-n"></td></tr></tbody>
   </table>
   <table class="two pw result" hidden>
-    <caption>Required sample size</caption>
     <tbody>
       <tr><th scope="row"><i>N</i><sub>2</sub>, if <i>N</i><sub>1</sub> is fixed</th><td class="num wide need-num" id="need-2"></td></tr>
       <tr><th scope="row"><i>N</i><sub>1</sub>, if <i>N</i><sub>2</sub> is fixed</th><td class="num wide need-num" id="need-1"></td></tr>
@@ -245,7 +252,6 @@
   </table>
   </div>
   </section>
-
   </div>
   </div>
 
@@ -276,7 +282,7 @@
     <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
     <p>The two-sided <i>p</i>-value compares the observed <i>r</i> with the reference correlation <i>r</i><sub>ref</sub>. It is twice the smaller of the two tail probabilities:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo>=</mo><mn>2</mn><mspace width="0.2em"/><mi>min</mi><mrow><mo>(</mo><msubsup><mo largeop="true">∫</mo><mi>r</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mo>,</mo><mspace width="0.4em"/><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>)</mo></mrow></mrow></math></div>
-    <p>The <i>p</i>-value is below <i>α</i> if <i>r</i><sub>ref</sub> lies outside the confidence interval, and above <i>α</i> if <i>r</i><sub>ref</sub> lies inside it. For <i>r</i><sub>ref</sub> = 0, it equals the <i>p</i>-value of the <i>t</i> test of a correlation. The <i>p</i>-values were compared with separate code for 252 combinations of <i>r</i>, <i>N</i> and <i>r</i><sub>ref</sub>. The largest difference was 1.7 × 10<sup>−13</sup>. For very small <i>p</i>-values, down to 10<sup>−254</sup>, the largest relative difference from a 30-digit calculation was 1.9 × 10<sup>−7</sup>.</p>
+    <p>The <i>p</i>-value is below <i>α</i> if <i>r</i><sub>ref</sub> lies outside the confidence interval, and above <i>α</i> if <i>r</i><sub>ref</sub> lies inside it. For <i>r</i><sub>ref</sub> = 0, it equals the <i>p</i>-value of the <i>t</i> test of a correlation. The <i>p</i>-values were compared with separate code for 252 combinations of <i>r</i>, <i>N</i> and <i>r</i><sub>ref</sub>. The largest difference was 1.7 × 10<sup>−13</sup>. For 60 random cases with <i>p</i>-values down to 10<sup>−235</sup>, the largest relative difference from a 30-digit calculation was 1.6 × 10<sup>−11</sup>.</p>
     <p>The distribution of <i>r</i> is skewed. Its peak and its median therefore differ from <i>r</i><sub>pop</sub>, which is marked with a dashed line. The difference is larger for small samples. For <i>r</i><sub>pop</sub> = 0.219 and <i>N</i> = 80, the median is 0.221 and the peak is at 0.226. The curves of the lower and the upper limit use the same vertical scale.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> interval uses a normal distribution of artanh <i>r</i> with standard error (<i>N</i> − 3)<sup>−1/2</sup> (Fisher, 1921). Its limits are:</p>
@@ -321,7 +327,7 @@
       <p><strong>Computation.</strong> At <i>r</i><sub>pop</sub> = 0 each <i>Z</i> has density sech<sup><i>N</i>−2</sup>(<i>z</i>)/B(½, (<i>N</i> − 2)/2), where B is the beta function. The difference of the two independent variables is symmetric. We integrate one tail against the other sample’s density and double the result.</p>
       <p><strong>A check for sample sizes 3 and 4.</strong> In that order, exp(<i>Z</i><sub>1</sub>) has density 2/[π(1 + <i>x</i>²)] on <i>x</i> &gt; 0 and exp(<i>Z</i><sub>2</sub>) has distribution function <i>x</i>²/(1 + <i>x</i>²) there. Conditioning on the first gives the one-sided probability (2/π) ∫<sub>0</sub><sup>∞</sup> <i>x</i>²/[(1 + <i>x</i>²)(<i>x</i>² + exp(2|<i>d</i>|))] d<i>x</i> = 1/(1 + exp |<i>d</i>|). The calculator uses the resulting two-sided formula 2/(1 + exp |<i>d</i>|) for this pair of sample sizes.</p>
     </details>
-    <p>The integral at <i>r</i><sub>pop</sub> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>. For very small <i>p</i>-values, down to 10<sup>−266</sup>, the largest relative difference from a 30-digit calculation was 2.8 × 10<sup>−6</sup>.</p>
+    <p>The integral at <i>r</i><sub>pop</sub> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>. For 60 random cases with <i>p</i>-values down to 10<sup>−95</sup>, the largest relative difference from a 30-digit calculation was 3.5 × 10<sup>−12</sup>.</p>
     <p>The limits of the two confidence intervals are calculated as described under “One correlation”.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> test compares the following statistic with the standard normal distribution (Fisher, 1921, 1925):</p>
@@ -446,8 +452,9 @@
         return c0 * Math.sqrt(Math.cosh(z)) * Math.exp(-s * lnCosh(u)) * hyper((1 + rho * Math.tanh(z)) / 2);
       }
       function tail(zr, dir) {
-        const h = Math.min(1.3, 2.3 / Math.sqrt(s)), a = dir * (zr - zeta);
+        const a = dir * (zr - zeta);
         if (a < 0) return 1 - tail(zr, -dir); // the part without the peak is the shorter one
+        const h = Math.min(1.3, 2.3 / Math.sqrt(s)) / Math.max(1, Math.ceil(a * Math.sqrt(s) / 8)); // smaller steps far from the peak
         let sum = 0;
         for (let k = 0; k < 100000; k++) {
           const mid = a + (k + 0.5) * h;
@@ -542,7 +549,7 @@
       const m = N - 2, C = 1 / (Math.sqrt(Math.PI) * gammaRatio(m / 2));
       function g(z) { return C * Math.exp(-m * lnCosh(z)); }
       function upperPositive(z) {
-        const h = Math.min(1, 2 / Math.sqrt(m));
+        const h = Math.min(1, 2 / Math.sqrt(m)) / Math.max(1, Math.ceil(z * Math.sqrt(m) / 8));
         let sum = 0;
         for (let k = 0; k < 100; k++) {
           const mid = z + (k + 0.5) * h;
@@ -735,7 +742,7 @@
     };
     // number of decimals: more for narrow intervals, and raised until no value rounds to 1 or -1
     function decimals(d, values) { while (d < 16 && values.some(x => Math.abs(Number(x.toFixed(d))) === 1)) d++; return d; }
-    const widthDecimals = w => Math.min(16, Math.max(4, Math.ceil(-Math.log10(w)) + 2));
+    const widthDecimals = w => Math.min(16, Math.max(6, Math.ceil(-Math.log10(w)) + 2));
 
     const visible = () => ({ ci: { one: ["r", "n", "ref"], two: ["r1", "n1", "r2", "n2"] }, pw: { one: ["pr"], two: ["pr1", "pr2", "pn1", "pn2"] } })[view][mode];
 
@@ -837,7 +844,7 @@
 
       const e = exactAgainst(r, N, ref), z = (Math.atanh(r) - Math.atanh(ref)) * Math.sqrt(N - 3);
       $("p-one").innerHTML = pText(e.p, alpha);
-      $("stat-one").innerHTML = N > 3 ? "&nbsp;=&nbsp;" + fixed(z, 3) : " (requires <i>N</i> above 3)";
+      $("stat-one").innerHTML = N > 3 ? "&nbsp;=&nbsp;" + fixed(z, 6) : " (requires <i>N</i> above 3)";
       $("p-one-fisher").innerHTML = N > 3 ? pText(pNormal(z), alpha) : "—";
 
       if (changed("plot", r, N, alpha)) {
@@ -850,14 +857,14 @@
       }
     }
 
-    // Scientific notation with four digits, and more if rounding would hide on which side of alpha the p-value lies
+    // Six decimals, and scientific notation below 0.001. More decimals if rounding would hide on which side of alpha the p-value lies.
     function pText(p, alpha) {
-      if (p >= 1) return "1";
       if (p < 1e-300) return '<span class="nb">&lt; 10<sup>−300</sup></span>';
-      let k = 3;
-      while (k < 10 && Math.abs(p - alpha) > 1e-12 && (Number(p.toExponential(k)) - alpha) * (p - alpha) <= 0) k++;
-      const [m, e] = p.toExponential(k).split("e");
-      return e === "+0" ? "1" : `<span class="nb">${m} × 10<sup>${minus(e)}</sup></span>`;
+      const write = k => p < 0.001 ? p.toExponential(k) : p.toFixed(k);
+      let k = 6;
+      while (k < 12 && Math.abs(p - alpha) > 1e-12 && (Number(write(k)) - alpha) * (p - alpha) <= 0) k++;
+      const [m, e] = write(k).split("e");
+      return e ? `<span class="nb">${m} × 10<sup>${minus(e)}</sup></span>` : m;
     }
     function showTwo(v, alpha, lev) {
       const c1 = exactCI(v.r1, v.n1, alpha), c2 = exactCI(v.r2, v.n2, alpha), e = exactComparison(v.r1, v.n1, v.r2, v.n2);
@@ -867,10 +874,10 @@
         const k = i + 1; 
         $("l" + k).textContent = bound(c.zLower, d); $("u" + k).textContent = bound(c.zUpper, d);
       });
-      $("raw").textContent = corr(+(v.r1 - v.r2).toPrecision(12));
+      $("raw").textContent = fixed(v.r1 - v.r2, 6); $("scaled").textContent = bound(Math.atanh(v.r1) - Math.atanh(v.r2), 6);
       $("p").innerHTML = pText(e.p, alpha);
       const f = v.n1 > 3 && v.n2 > 3 ? fisherTest(v.r1, v.n1, v.r2, v.n2) : null;
-      $("stat").innerHTML = f ? "&nbsp;=&nbsp;" + fixed(f.z, 3) : " (requires both sample sizes above 3)";
+      $("stat").innerHTML = f ? "&nbsp;=&nbsp;" + fixed(f.z, 6) : " (requires both sample sizes above 3)";
       $("p-fisher").innerHTML = f ? pText(f.p, alpha) : "—";
       if (!changed("plot-1", v.r1, v.r2, v.n1, v.n2, alpha)) return;
       const cut = [[v.r1, v.n1, c1, "₁"], [v.r2, v.n2, c2, "₂"]].map(([r, N, c, k], i) =>
@@ -1000,7 +1007,7 @@
       const { X, svg } = axis(W, y0, "Scaled difference (r₁ − r₂) / (1 − r₁r₂)"), { path, area, inside } = makePaths("plot-d", X, y0, plotH);
       const edge = c.xy(Math.abs(d))[1], pts = [...c.pts, [-size, edge], [size, edge]].sort((a, b) => a[0] - b[0]).map(([x, y]) => [x, y / c.peak]);
       const shade = d === 0 ? area(pts) : area(pts.filter(([x]) => x <= -size)) + area(pts.filter(([x]) => x >= size));
-      const text = (W < 340 ? "" : "observed ") + "scaled difference = " + bound(d, 3), x = X(Math.tanh(d));
+      const text = (W < 340 ? "" : "observed ") + "scaled difference", x = X(Math.tanh(d));
       show("plot-d", W, y0 + 2 * LH + 20, inside(W, `<path d="${shade}" fill="${green}" fill-opacity=".45"/><path d="${path(pts.filter(offAxis))}" fill="none" stroke="${green}" stroke-width="4" stroke-linejoin="round"/>`) + svg +
         `<path d="M${x} ${top - 2}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), W - halfWidth(text)), top - 10, text));
       return c.top > 1.001 * c.peak;
