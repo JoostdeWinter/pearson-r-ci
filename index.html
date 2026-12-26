@@ -63,10 +63,10 @@
     input[aria-invalid="true"] { outline: 2px solid var(--red); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     /* mark on the slider: the sample size needed for the chosen power */
-    .need { grid-column: 1 / -1; position: relative; height: 26px; --at: calc(12px + var(--need, 0) * (100% - 24px)); }
-    .need span { position: absolute; left: var(--at); transform: translateX(calc(var(--need, 0) * -100%)); white-space: nowrap; }
-    .need > i { position: absolute; z-index: 1; left: var(--at); top: 25px; width: 4px; height: 22px; margin-left: -2px; background: var(--ink); pointer-events: none; }
-    .need.off span { left: auto; right: 0; transform: none; }
+    .need { grid-column: 1 / -1; position: relative; padding-bottom: 2px; --at: calc(12px + var(--need, 0) * (100% - 24px)); }
+    .need span { display: block; position: relative; width: fit-content; max-width: calc(100% - 24px); left: var(--at); transform: translateX(calc(var(--need, 0) * -100%)); }
+    .need > i { position: absolute; z-index: 1; left: var(--at); top: calc(100% - 1px); width: 4px; height: 22px; margin-left: -2px; background: var(--ink); pointer-events: none; }
+    .need.off span { left: 0; max-width: 100%; margin-left: auto; transform: none; }
     .need.off > i { display: none; }
     .row > span { grid-column: 1 / -1; }
     .choices { grid-column: 1 / -1; display: flex; margin-top: 4px; }
@@ -141,7 +141,7 @@
   <div id="rows"></div>
   <div class="row" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
-  <div class="row" style="grid-template-rows:38px auto"><span id="power-label">Statistical power at two-sided <i>α</i> = <span id="alpha-text"></span></span>
+  <div class="row" style="grid-template-rows:auto auto;gap:4px 20px;margin-top:16px"><span id="power-label"></span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <p id="error" role="alert" hidden></p>
   </div>
@@ -220,7 +220,7 @@
     <p>The interval is exact under the assumptions at the top of this page. For other distributions, the actual confidence level can differ from the stated level.</p>
     <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the horizontal axis is stretched according to Fisher <i>z</i>, so that both curves remain visible.</p>
-    <p>The mark on the slider shows the sample size for a new study. It is the smallest <i>N</i> for which a two-sided test of <i>r</i> against zero is significant with at least the chosen power, if the population correlation equals the entered <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
+    <p>The mark on the slider shows the sample size for a new study. It is the smallest <i>N</i> with at least the chosen power to detect a correlation. The power is the probability that a two-sided test of <i>r</i> against zero is significant, if the population correlation equals the entered <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
     <div class="eq pair">
       <math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>+</mo><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mrow><mo>−</mo><mi>c</mi></mrow></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi></mrow></math>
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mn>0</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
@@ -255,7 +255,7 @@
     </details>
     <p>The integral at <i>r</i><sub>pop</sub> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>.</p>
     <p>In the first figure, the vertical lines are the observed correlations. The common <i>r</i><sub>pop</sub> is the average of the two samples in Fisher <i>z</i>, weighted by <i>N</i> − 2. Both curves are scaled to the same height. In the second figure, <i>r</i><sub>pop</sub> = 0 and the vertical lines are a difference as large as the observed one, in both directions.</p>
-    <p>The mark on the sliders shows the sample size for a new study with the same <i>N</i> in both samples. It is the smallest <i>N</i> for which the difference is significant with at least the chosen power, if the population correlations equal the entered <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
+    <p>The mark on the sliders shows the sample size for a new study with the same <i>N</i> in both samples. It is the smallest <i>N</i> with at least the chosen power to detect a difference. The power is the probability that the difference is significant, if the population correlations equal the entered <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
     <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mo largeop="true">∬</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mi>c</mi></mrow></math></div>
     <p>The power was compared with separate code for 48 combinations of the two correlations, <i>α</i> and power. The largest difference was 9.3 × 10<sup>−11</sup>.</p>
@@ -709,10 +709,13 @@
       const none = mode === "one" ? v.r === 0 : v.r1 === v.r2, target = power / 100;
       const n = none ? Infinity : mode === "one" ? neededOne(Math.abs(v.r), alpha, target) : neededTwo(v.r1, v.r2, alpha, target);
       const i = n <= SIZES[SIZES.length - 1] ? sizeIndex(n) : -1, at = i < 0 ? 1 : (i + (n > SIZES[i] ? (n - SIZES[i]) / (SIZES[i + 1] - SIZES[i]) : 0)) / (SIZES.length - 1);
-      const end = `for ${power}% power`, per = mode === "two" ? " per sample" : "";
-      const text = none ? `No <i>N</i> gives ${power}% power` : n === Infinity ? `<i>N</i> &gt; 1,000,000,000 ${end}` : `<i>N</i> = ${n}${per} ${end}`;
+      const goal = mode === "one" ? "to detect a correlation" : "to detect a difference", end = `for ${power}% power ${goal}`;
+      const text = none ? (mode === "one" ? "No correlation to detect" : "No difference to detect") : n === Infinity ? `<i>N</i> &gt; 1,000,000,000 ${end}` : `<i>N</i> = ${n} ${end}`;
       for (const e of all(".need")) { e.classList.toggle("off", i < 0); e.style.setProperty("--need", at); e.firstElementChild.innerHTML = text; }
-      $("alpha-text").textContent = plain(+alpha.toPrecision(10));
+      const test = `(two-sided <i>α</i>&nbsp;=&nbsp;${plain(+alpha.toPrecision(10))})`;
+      $("power-label").innerHTML = mode === "one"
+        ? `Power: the probability of a significant correlation ${test}, if the population correlation is ${corr(v.r)}`
+        : `Power: the probability of a significant difference ${test}, if the population correlations are ${corr(v.r1)} and ${corr(v.r2)} and both samples have the same <i>N</i>`;
       for (const b of all("[data-power]")) b.setAttribute("aria-pressed", Number(b.dataset.power) === power);
     }
 
