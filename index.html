@@ -20,34 +20,32 @@
     [hidden] { display: none !important; }
     sub, sup { font-size: 12px; line-height: 0; }
 
-    /* the page is one ruled table: black lines around every cell, gray lines within a cell */
+    /* every part is a separate block: a black border around it, gray lines within it, white space between the blocks */
     .tabs { display: flex; margin-top: 20px; }
     .tabs button { flex: 1; min-height: 44px; margin: 0 0 0 -1px; padding: 0 8px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
     .tabs button:first-child { margin-left: 0; }
     .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 700; }
-    .assume, .work, .box { border: 1px solid var(--ink); border-top: 0; }
-    .apart { margin-top: 28px; border-top: 1px solid var(--ink); }
+    .assume, .work, .box { margin-top: 20px; }
+    .assume, .work > section, .box { border: 1px solid var(--ink); }
     .in { padding: 16px; }
     .in > :last-child, .in > :last-child > :last-child { margin-bottom: 0; }
 
     .assume ul { display: grid; margin: 0; padding: 0; list-style: none; }
-    .assume li { padding: 9px 16px; border-top: 1px solid var(--ink); }
+    .assume li { padding: 9px 16px; border-top: 1px solid var(--line); }
     .assume li:first-child { border-top: 0; }
     @media (min-width: 820px) {
       .assume ul { grid-auto-flow: column; }
-      .assume li { border-top: 0; border-left: 1px solid var(--ink); }
+      .assume li { border-top: 0; border-left: 1px solid var(--line); }
       .assume li:first-child { border-left: 0; }
     }
 
     /* input beside the figure, so that the effect of a slider is visible while it moves */
-    .work { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "figure" "input" "result"; }
-    .a-input { grid-area: input; border-top: 1px solid var(--ink); } .a-figure { grid-area: figure; } .a-result { grid-area: result; border-top: 1px solid var(--ink); }
+    .work { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "figure" "input" "result"; }
+    .a-input { grid-area: input; } .a-figure { grid-area: figure; } .a-result { grid-area: result; }
     .a-figure .in + .in { border-top: 1px solid var(--ink); }
     .a-figure p { margin: 6px 0 0; }
     @media (min-width: 640px) {
       .work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "input figure" "result result"; }
-      .a-input { border-top: 0; }
-      .a-figure { border-left: 1px solid var(--ink); }
     }
     @media (min-width: 820px) {
       .work { grid-template-areas: "input figure" "result figure"; grid-template-rows: auto 1fr; }
@@ -187,7 +185,7 @@
   </section>
   </div>
 
-  <section class="box apart">
+  <section class="box">
   <h2>Method</h2>
   <div class="in">
   <div class="one">
@@ -250,7 +248,7 @@
   </div>
   </section>
 
-  <section class="box apart">
+  <section class="box">
   <h2>References</h2>
   <div class="in">
   <div class="refs">
@@ -261,7 +259,7 @@
   </div>
   </section>
 
-  <section class="box apart">
+  <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
   <p>de Winter, J. C. F. (2026). <i>Pearson r — confidence intervals</i> (Version 2.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
