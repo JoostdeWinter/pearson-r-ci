@@ -26,6 +26,9 @@
     .tabs button[aria-selected="true"] { font-weight: 700; }
     .tabs button[aria-selected="true"] span { border-color: var(--blue); }
 
+    .assume { margin: 16px 0 -4px; }
+    .assume ul { display: flex; flex-wrap: wrap; gap: 2px 34px; margin: 2px 0 0; padding-left: 20px; }
+
     /* input beside the figure, so that the effect of a slider is visible while it moves */
     .work { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "figure" "input" "result"; }
     .a-input { grid-area: input; } .a-figure { grid-area: figure; } .a-result { grid-area: result; }
@@ -104,10 +107,18 @@
     <button id="tab-two" type="button" role="tab" aria-selected="false"><span>Two correlations</span></button>
   </div>
 
+  <div class="assume one">
+    <strong>Assumptions</strong>
+    <ul><li>Bivariate normal distribution</li><li>Independent observations</li></ul>
+  </div>
+  <div class="assume two" hidden>
+    <strong>Assumptions</strong>
+    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li></ul>
+  </div>
+
   <div class="work">
   <section class="a-input">
   <h2>Input</h2>
-  <p class="two" hidden>Two independent samples (different participants).</p>
   <div id="rows"></div>
   <p id="error" role="alert" hidden></p>
   </section>
@@ -177,7 +188,7 @@
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>r</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">L</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">U</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
     </div>
-    <p>The interval is exact for independent observations from a bivariate normal distribution. For other distributions, the actual confidence level can differ from the stated level.</p>
+    <p>The interval is exact under the assumptions at the top of this page. For other distributions, the actual confidence level can differ from the stated level.</p>
     <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the horizontal axis is stretched according to Fisher <i>z</i>, so that both curves remain visible.</p>
     <div class="approx">
@@ -192,7 +203,7 @@
     <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>=</mo><mo largeop="true">∬</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow></math></div>
     <p>The value of <i>ρ</i> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>ρ</i>) over all values of <i>ρ</i>. The largest value always occurs at <i>ρ</i> = 0, also when the sample sizes differ. The proof is given below.</p>
-    <p>The <i>p</i>-value is exact for independent observations from bivariate normal distributions. With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05. The percentage equals 5% at <i>ρ</i> = 0 and can be lower at other values of <i>ρ</i>.</p>
+    <p>The <i>p</i>-value is exact under the assumptions at the top of this page. With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05. The percentage equals 5% at <i>ρ</i> = 0 and can be lower at other values of <i>ρ</i>.</p>
     <details class="proof">
       <summary>Proof that the largest <i>p</i>(<i>ρ</i>) occurs at <i>ρ</i> = 0</summary>
       <p>Let <i>Z</i> = artanh <i>R</i> for a random sample correlation <i>R</i>. Write <i>ζ</i> = artanh <i>ρ</i> and <i>U</i> = <i>Z</i> − <i>ζ</i>. Under the null hypothesis, <i>Z</i><sub>1</sub> − <i>Z</i><sub>2</sub> = <i>U</i><sub>1</sub> − <i>U</i><sub>2</sub>. Changing the sign of both correlations preserves the absolute difference, so take 0 ≤ <i>ρ</i> &lt; 1.</p>
