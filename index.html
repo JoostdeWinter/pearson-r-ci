@@ -56,6 +56,8 @@
     .cols .col { display: contents; }
     .cols .a-figure { order: 1; } .cols .a-input { order: 2; } .cols .a-result { order: 3; } .cols .a-power { order: 4; }
     .a-power table { margin-top: 16px; }
+    .a-power .assumed { margin: 0 0 14px; border-bottom: 1px solid var(--line); }
+    .a-power .assumed tr:last-child > * { padding-bottom: 10px; }
     @media (min-width: 700px) {
       .work.cols { display: grid; grid-template-areas: none; grid-template-rows: none; align-items: start; }
       .cols .col { display: flex; flex-direction: column; gap: 20px; }
@@ -140,11 +142,11 @@
 
   <div class="assume one">
     <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution</li><li>Independent observations</li><li>Power analysis: population correlation <i>r</i><sub>pop</sub> = <i>r</i></li></ul>
+    <ul><li>Bivariate normal distribution</li><li>Independent observations</li><li>Power analysis: population correlation <i>r</i><sub>pop</sub> equal to the observed <i>r</i></li></ul>
   </div>
   <div class="assume two" hidden>
     <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li><li>Power analysis: population correlations <i>r</i><sub>pop,1</sub> = <i>r</i><sub>1</sub> and <i>r</i><sub>pop,2</sub> = <i>r</i><sub>2</sub></li></ul>
+    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li><li>Power analysis: population correlations <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal to the observed <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub></li></ul>
   </div>
 
   <div class="work cols">
@@ -162,7 +164,12 @@
   <section class="a-power">
   <h2>Power analysis</h2>
   <div class="in">
-  <div class="row" style="grid-template-rows:auto auto;gap:4px 20px"><span id="power-label">Statistical power</span>
+  <table class="assumed one result"><tbody><tr><th scope="row">Assumed population correlation <i>r</i><sub>pop</sub></th><td class="num" id="assumed"></td></tr></tbody></table>
+  <table class="assumed two result" hidden><tbody>
+    <tr><th scope="row">Assumed population correlation <i>r</i><sub>pop,1</sub></th><td class="num" id="assumed-1"></td></tr>
+    <tr><th scope="row">Assumed population correlation <i>r</i><sub>pop,2</sub></th><td class="num" id="assumed-2"></td></tr>
+  </tbody></table>
+  <div class="row" style="grid-template-rows:auto auto;gap:4px 20px"><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span></span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <table class="one result">
     <caption>Required sample size <span class="nb">(two-sided <i>α</i> = <span class="alpha"></span>)</span></caption>
@@ -252,7 +259,7 @@
     <p>The interval is exact under the assumptions at the top of this page. For other distributions, the actual confidence level can differ from the stated level.</p>
     <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the highest part of a curve can be cut off, so that both curves remain visible.</p>
-    <p>The power analysis gives the smallest <i>N</i> with at least the chosen power. The power is the probability that a two-sided test of <i>r</i> against zero is significant, if <i>r</i><sub>pop</sub> = <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
+    <p>The power analysis gives the smallest <i>N</i> with at least the chosen power. The power is the probability that a two-sided test of <i>r</i> against zero is significant, if the population correlation <i>r</i><sub>pop</sub> equals the observed <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
     <div class="eq pair">
       <math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>+</mo><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mrow><mo>−</mo><mi>c</mi></mrow></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi></mrow></math>
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mn>0</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
@@ -287,7 +294,7 @@
     </details>
     <p>The integral at <i>r</i><sub>pop</sub> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical lines are the observed correlations. The common <i>r</i><sub>pop</sub> is the average of the two correlations, weighted by <i>N</i> − 2. Both curves are scaled to the same height.</p>
-    <p>The power analysis gives the smallest sample sizes with at least the chosen power, for a fixed <i>N</i><sub>1</sub>, for a fixed <i>N</i><sub>2</sub>, and for <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>. The power is the probability that the difference is significant, if <i>r</i><sub>pop,1</sub> = <i>r</i><sub>1</sub> and <i>r</i><sub>pop,2</sub> = <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
+    <p>The power analysis gives the smallest sample sizes with at least the chosen power, for a fixed <i>N</i><sub>1</sub>, for a fixed <i>N</i><sub>2</sub>, and for <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>. The power is the probability that the difference is significant, if the population correlations <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal the observed <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
     <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mspace width="0.2em"/><mi mathvariant="normal">∬</mi><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mi>c</mi></mrow></math></div>
     <p>The power was compared with separate code for 100 combinations of the two correlations, the sample sizes, <i>α</i> and power. The largest difference was 1.2 × 10<sup>−11</sup>.</p>
@@ -621,11 +628,11 @@
     const sizeIndex = n => { let i = 0; while (i < SIZES.length - 1 && SIZES[i + 1] <= n) i++; return i; };
 
     const FIELDS = {
-      r:     { type: "r", value: "0.42", label: "Correlation <i>r</i>" },
+      r:     { type: "r", value: "0.42", label: "Observed correlation <i>r</i>" },
       n:     { type: "n", value: "80",   label: "Sample size <i>N</i>" },
-      r1:    { type: "r", value: "0.42", label: "Correlation <i>r</i><sub>1</sub>" },
+      r1:    { type: "r", value: "0.42", label: "Observed correlation <i>r</i><sub>1</sub>" },
       n1:    { type: "n", value: "80",   label: "Sample size <i>N</i><sub>1</sub>" },
-      r2:    { type: "r", value: "0.20", label: "Correlation <i>r</i><sub>2</sub>" },
+      r2:    { type: "r", value: "0.20", label: "Observed correlation <i>r</i><sub>2</sub>" },
       n2:    { type: "n", value: "100",  label: "Sample size <i>N</i><sub>2</sub>" }
     };
     const RANGE = { r: [-0.99, 0.99, 0.01], n: [0, SIZES.length - 1, 1] };
@@ -731,7 +738,7 @@
     // Power analysis: the numbers and, for one correlation, a mark on the slider of N
     function showNeeded(v, alpha) {
       const target = power / 100, text = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> 1,000,000,000" : String(n);
-      $("power-label").textContent = "Statistical power for detecting " + (mode === "one" ? `a population correlation of ${corr(v.r)}` : `a difference between population correlations of ${corr(v.r1)} and ${corr(v.r2)}`);
+      $("assumed").textContent = corr(v.r ?? 0); $("assumed-1").textContent = corr(v.r1 ?? 0); $("assumed-2").textContent = corr(v.r2 ?? 0);
       for (const e of all(".alpha")) e.textContent = plain(+alpha.toPrecision(10));
       for (const b of all("[data-power]")) b.setAttribute("aria-pressed", Number(b.dataset.power) === power);
       if (mode === "two") {
@@ -809,7 +816,7 @@
       lastTwo = key; lastOne = "";
       const mean = (v.r1 * (v.n1 - 2) + v.r2 * (v.n2 - 2)) / (v.n1 + v.n2 - 4), z0 = Math.atanh(clamp(mean, Math.min(v.r1, v.r2), Math.max(v.r1, v.r2)));
       drawTwo(v, z0);
-      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = ${bound(z0, 2)}</span>.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "") + CUT();
+      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = ${bound(z0, 2)}</span>. The vertical lines are the observed correlations.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "") + CUT();
     }
 
     // ===== Figures =====
@@ -886,7 +893,7 @@
         fill += `<path d="${shade}" fill="${colors[i]}" fill-opacity=".45"/>`;
         lines += `<path d="${path(scaled.filter(offAxis))}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
       });
-      const tr = "r = " + corr(s.r), xr = X(obs), yr = top - 10; // the label of r stands below the other labels, directly above its line
+      const tr = "observed r = " + corr(s.r), xr = X(obs), yr = top - 10; // the label of r stands below the other labels, directly above its line
       show(W, y0 + 2 * LH + 20, inside(W, fill + lines) + svg +
         `<path d="M${xr} ${yr + 8}V${y0}" stroke="#000" stroke-width="3"/>` +
         label(clamp(xr, halfWidth(tr), W - halfWidth(tr)), yr, tr) +
@@ -894,7 +901,7 @@
     }
     function drawTwo(v, z0) {
       const W = figureWidth(), r = [v.r1, v.r2], obs = r;
-      const text = ["r₁ = " + corr(r[0]), "r₂ = " + corr(r[1])];
+      const name = W < 440 ? "" : "observed ", text = [name + "r₁ = " + corr(r[0]), name + "r₂ = " + corr(r[1])];
       const top = LH + 14 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 105 : 130, y0 = top + plotH;
       const curves = [v.n1, v.n2].map(n => curve(n, z0)), { X, svg } = axis(W, y0);
       const { path, inside } = makePaths(X, y0, plotH);

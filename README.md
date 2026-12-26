@@ -20,7 +20,7 @@ For two independent samples, the tool gives an exact two-sided p-value for the n
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
 
 ## Sample size for a given power
-The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The significance level α is 1 minus the confidence level, and the test is two-sided. The population correlations are assumed to equal the entered correlations.
+The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The significance level α is 1 minus the confidence level, and the test is two-sided. The power analysis assumes that the population correlations equal the observed correlations.
 
 - **One correlation:** the required N, which is also marked on the slider. Example: `r = 0.42`, `95%`, 80% power → N = **42**.
 - **Two correlations:** the required N2 for a fixed N1, the required N1 for a fixed N2, and the required N for equal sample sizes. Example: `r1 = 0.42`, `N1 = 510`, `r2 = 0.18`, `N2 = 520`, `95%`, 80% power → N2 = **146** for N1 = 510, N1 = **143** for N2 = 520, and N1 = N2 = **225**.
