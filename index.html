@@ -120,6 +120,8 @@
   <section class="a-input">
   <h2>Input</h2>
   <div id="rows"></div>
+  <div class="row" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
+    <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
   <p id="error" role="alert" hidden></p>
   </section>
 
@@ -510,25 +512,23 @@
       r1:    { type: "r", value: "0.42", label: "Correlation <i>r</i><sub>1</sub>" },
       n1:    { type: "n", value: "80",   label: "Sample size <i>N</i><sub>1</sub>" },
       r2:    { type: "r", value: "0.20", label: "Correlation <i>r</i><sub>2</sub>" },
-      n2:    { type: "n", value: "100",  label: "Sample size <i>N</i><sub>2</sub>" },
-      level: { type: "level", value: "95", label: "Confidence level (%)" }
+      n2:    { type: "n", value: "100",  label: "Sample size <i>N</i><sub>2</sub>" }
     };
-    const RANGE = { r: [-0.99, 0.99, 0.01], n: [0, SIZES.length - 1, 1], level: [50, 99.9, 0.1] };
-    let mode = "one";
+    const RANGE = { r: [-0.99, 0.99, 0.01], n: [0, SIZES.length - 1, 1] };
+    let mode = "one", level = 95;
 
     for (const id in FIELDS) {
       const f = FIELDS[id], [min, max, step] = RANGE[f.type], row = document.createElement("div");
       row.className = "row"; row.id = "row-" + id;
       row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
-        `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />` +
-        (id === "level" ? `<div class="choices" role="group" aria-label="Common confidence levels">${LEVELS.map(v => `<button type="button" data-level="${v}">${v}%</button>`).join("")}</div>` : "");
+        `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
       
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
       f.slider.addEventListener("input", () => {
         const v = Number(f.slider.value);
-        f.input.value = f.type === "r" ? v.toFixed(2) : f.type === "n" ? SIZES[v] : +v.toFixed(1);
+        f.input.value = f.type === "r" ? v.toFixed(2) : SIZES[v];
         queueUpdate();
       });
       f.input.addEventListener("input", () => queueUpdate());
@@ -537,11 +537,12 @@
         const v = parseNumber(f.input.value);
         if (!Number.isFinite(v)) return;
         e.preventDefault();
-        const next = v + (f.type === "r" ? 0.01 : f.type === "level" && v >= 99 ? 0.1 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1), [lo, hi] = { r: [-0.99, 0.99], n: [3, 1e9], level: [1, 99.9999] }[f.type];
+        const next = v + (f.type === "r" ? 0.01 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1), [lo, hi] = { r: [-0.99, 0.99], n: [3, 1e9] }[f.type];
         if (next >= lo && next <= hi) { f.input.value = String(+next.toFixed(10)); queueUpdate(); }
       });
     }
-    for (const b of all("[data-level]")) b.addEventListener("click", () => { $("level").value = b.dataset.level; queueUpdate(); });
+    $("levels").innerHTML = LEVELS.map(v => `<button type="button" data-level="${v}">${v}%</button>`).join("");
+    for (const b of all("[data-level]")) b.addEventListener("click", () => { level = Number(b.dataset.level); queueUpdate(); });
 
     // Accepts 0.42, 0,42, .42 and a typographic minus sign
     function parseNumber(s) {
@@ -560,23 +561,23 @@
     function decimals(d, values) { while (d < 16 && values.some(x => Math.abs(Number(x.toFixed(d))) === 1)) d++; return d; }
     const widthDecimals = w => Math.min(16, Math.max(4, Math.ceil(-Math.log10(w)) + 2));
 
-    const visible = () => mode === "one" ? ["r", "n", "level"] : ["r1", "n1", "r2", "n2", "level"];
+    const visible = () => mode === "one" ? ["r", "n"] : ["r1", "n1", "r2", "n2"];
 
     function read() {
-      const v = {};
+      const v = { level };
       let text = "", bad = [];
       for (const id of visible()) {
         const f = FIELDS[id], raw = f.input.value.replace(/\s/g, "");
         const x = v[id] = f.type === "n" ? (/^\d+$/.test(raw) ? Number(raw) : NaN) : parseNumber(raw);
-        const ok = f.type === "r" ? Math.abs(x) < 1 : f.type === "n" ? x >= 3 && x <= 1e9 : x >= 1 && x <= 99.9999;
-        if (!ok) { bad.push(id); text = text || (f.type === "r" ? "Enter a correlation strictly between −1 and 1." : f.type === "n" ? "Enter the sample size as a whole number from 3 to 1,000,000,000." : "Enter a confidence level between 1 and 99.9999."); }
+        const ok = f.type === "r" ? Math.abs(x) < 1 : x >= 3 && x <= 1e9;
+        if (!ok) { bad.push(id); text = text || (f.type === "r" ? "Enter a correlation strictly between −1 and 1." : "Enter the sample size as a whole number from 3 to 1,000,000,000."); }
         else {
           f.slider.value = f.type === "n" ? sizeIndex(x) : x;
           if (f.type === "n") f.slider.setAttribute("aria-valuetext", String(SIZES[sizeIndex(x)]));
         }
       }
       for (const id in FIELDS) FIELDS[id].input.setAttribute("aria-invalid", bad.includes(id));
-      for (const b of all("[data-level]")) b.setAttribute("aria-pressed", Number(b.dataset.level) === v.level);
+      for (const b of all("[data-level]")) b.setAttribute("aria-pressed", Number(b.dataset.level) === level);
       $("error").textContent = text; $("error").hidden = !text;
       return bad.length ? null : v;
     }
