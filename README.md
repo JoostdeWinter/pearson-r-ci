@@ -14,7 +14,7 @@ Example: `r = 0.42`, `N = 80`, `95%` → CI = **[0.2192, 0.5832]**.
 For two independent samples, the tool gives an exact two-sided p-value for the null hypothesis ρ1 = ρ2.
 
 - **Difference:** d = artanh r1 − artanh r2.
-- **Exact p-value:** for a given common ρ, the probability p(ρ) of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common ρ is unknown. The exact p-value is the largest p(ρ) over all values of ρ (Berger & Boos, 1994). The largest value always occurs at ρ = 0. The proof is on the page, under Method. A true null hypothesis is therefore rejected in at most 5% of cases at α = 0.05.
+- **Exact p-value:** for a given common ρ, the probability p(ρ) of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common ρ is unknown. The exact p-value is the largest p(ρ) over all values of ρ. The largest value always occurs at ρ = 0. The proof is on the page, under Method. A true null hypothesis is therefore rejected in at most 5% of cases at α = 0.05.
 - **Fisher z test (approximation):** shown in small gray type for comparison.
 
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
@@ -38,10 +38,6 @@ de Winter, J. C. F. (2026). Pearson r — confidence intervals (Version 2.0) [We
 Joost de Winter, j.c.f.dewinter@tudelft.nl
 
 ## References
-Berger, R. L., & Boos, D. D. (1994). P values maximized over a confidence set for the nuisance parameter. _Journal of the American Statistical Association, 89_, 1012–1016. https://doi.org/10.1080/01621459.1994.10476836
-
-de Winter, J. C. F., Gosling, S. D., & Potter, J. (2016). Comparing the Pearson and Spearman correlation coefficients across distributions and sample sizes: A tutorial using simulations and empirical data. _Psychological Methods, 21_, 273–290. https://doi.org/10.1037/met0000079
-
 Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. _Metron, 1_, 3–32. http://hdl.handle.net/2440/15169
 
 Fisher, R. A. (1925). _Statistical methods for research workers_. Oliver and Boyd.

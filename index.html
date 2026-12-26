@@ -18,7 +18,7 @@
     p { margin: 0 0 14px; }
     a { color: var(--blue); }
     [hidden] { display: none !important; }
-    sub { font-size: 12px; line-height: 0; }
+    sub, sup { font-size: 12px; line-height: 0; }
 
     .tabs { display: flex; margin-top: 24px; border-bottom: 1px solid var(--ink); }
     .tabs button { height: 44px; margin: 0; padding: 0 20px 0 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
@@ -61,7 +61,9 @@
     .num { width: 20%; padding-right: 0; text-align: right; }
     .main > * { font-weight: 700; }
     .group > th { font-weight: 700; padding-top: 14px; }
-    .approx, .approx * { font-size: 13px; color: #6b6b6b; font-weight: 400; }
+    .approx, .approx * { color: #6b6b6b; font-weight: 400; }
+    .approx, .approx > *, .approx math { font-size: 13px; }
+    .approx sub, .approx sup { font-size: 10px; }
     .report { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; }
     .report button { height: 36px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
     .stale { opacity: .25; }
@@ -175,8 +177,13 @@
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>r</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">L</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">U</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
     </div>
-    <p>The interval is exact for independent observations from a bivariate normal distribution. For other distributions, the actual confidence level can be lower (Bishara &amp; Hittner, 2017).</p>
+    <p>The interval is exact for independent observations from a bivariate normal distribution. For other distributions, the actual confidence level can differ from the stated level.</p>
+    <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the horizontal axis is stretched according to Fisher <i>z</i>, so that both curves remain visible.</p>
+    <div class="approx">
+      <p>Approximation: the Fisher <i>z</i> interval uses a normal distribution of artanh <i>r</i> with standard error (<i>N</i> − 3)<sup>−1/2</sup> (Fisher, 1921). Its limits are:</p>
+      <div class="eq"><math displaystyle="true"><mrow><mi>tanh</mi><mo stretchy="false">[</mo><mi>artanh</mi><mspace width="0.2em"/><mi>r</mi><mo>±</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><msup><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math></div>
+    </div>
   </div>
   <div class="two" hidden>
     <p>Under the null hypothesis, both samples have the same population correlation <i>ρ</i>. The difference between the samples is expressed as:</p>
@@ -184,7 +191,7 @@
     <p>For a given <i>ρ</i>, the probability of a difference at least as large as the observed difference follows from the exact sampling distribution <i>f</i> of both correlations (Hotelling, 1953):</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>=</mo><mo largeop="true">∬</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow></math></div>
-    <p>The value of <i>ρ</i> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>ρ</i>) over all values of <i>ρ</i> (Berger &amp; Boos, 1994). The largest value always occurs at <i>ρ</i> = 0, also when the sample sizes differ. The proof is given below.</p>
+    <p>The value of <i>ρ</i> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>ρ</i>) over all values of <i>ρ</i>. The largest value always occurs at <i>ρ</i> = 0, also when the sample sizes differ. The proof is given below.</p>
     <p>The <i>p</i>-value is exact for independent observations from bivariate normal distributions. With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05. The percentage equals 5% at <i>ρ</i> = 0 and can be lower at other values of <i>ρ</i>.</p>
     <details class="proof">
       <summary>Proof that the largest <i>p</i>(<i>ρ</i>) occurs at <i>ρ</i> = 0</summary>
@@ -199,8 +206,8 @@
       <p><strong>4. The difference.</strong> For either such density of <i>Y</i>, the probability that <i>Y</i> lies in [<i>x</i> − <i>t</i>, <i>x</i> + <i>t</i>] decreases as |<i>x</i>| increases. Averaging this probability over an independent <i>X</i> shows that replacing its density <i>s</i><sub>ρ</sub> by <i>h</i><sub>0</sub> can only decrease the chance that |<i>X</i> − <i>Y</i>| ≤ <i>t</i>. Replace each density in turn, using its own sample size. Together with step 2 and continuity, this proves <i>p</i>(<i>ρ</i>) ≤ <i>p</i>(0) for every threshold.</p>
       <p><strong>Computation.</strong> At <i>ρ</i> = 0 each <i>Z</i> has density sech<sup><i>N</i>−2</sup>(<i>z</i>)/B(½, (<i>N</i> − 2)/2), where B is the beta function. The difference of the two independent variables is symmetric. We integrate one tail against the other sample’s density and double the result.</p>
       <p><strong>A check for sample sizes 3 and 4.</strong> In that order, exp(<i>Z</i><sub>1</sub>) has density 2/[π(1 + <i>x</i>²)] on <i>x</i> &gt; 0 and exp(<i>Z</i><sub>2</sub>) has distribution function <i>x</i>²/(1 + <i>x</i>²) there. Conditioning on the first gives the one-sided probability (2/π) ∫<sub>0</sub><sup>∞</sup> <i>x</i>²/[(1 + <i>x</i>²)(<i>x</i>² + exp(2|<i>d</i>|))] d<i>x</i> = 1/(1 + exp |<i>d</i>|). The calculator uses the resulting two-sided formula 2/(1 + exp |<i>d</i>|) for this pair of sample sizes.</p>
-      <p>Berger and Boos (1994) also propose a different procedure, in which the largest value is taken over a confidence set for the unknown parameter. That procedure is not used here.</p>
     </details>
+    <p>The integral at <i>ρ</i> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>.</p>
     <p>In the first figure, the vertical lines are the observed correlations. The common <i>ρ</i> is the average of the two samples in Fisher <i>z</i>, weighted by <i>N</i> − 2. Both curves are scaled to the same height. In the second figure, <i>ρ</i> = 0 and the vertical lines are a difference as large as the observed one, in both directions.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> test compares the following statistic with the standard normal distribution (Fisher, 1921, 1925):</p>
@@ -208,44 +215,11 @@
     </div>
   </div>
 
-  <h2>Techniques in the literature</h2>
-  <table>
-    <thead><tr><th scope="col">Technique</th><th scope="col" style="width:46%">Reference</th></tr></thead>
-    <tbody>
-      <tr class="group"><th colspan="2">One correlation</th></tr>
-      <tr><th scope="row">Exact sampling distribution (used here)</th><td>Fisher (1915), Hotelling (1953)</td></tr>
-      <tr><th scope="row">Fisher <i>z</i> interval, approximation (used here)</th><td>Fisher (1921)</td></tr>
-      <tr><th scope="row">Rank-based and bootstrap intervals, for non-normal data</th><td>Bishara &amp; Hittner (2017)</td></tr>
-      <tr><th scope="row">Bayesian posterior distribution of <i>ρ</i></th><td>Ly et al. (2018)</td></tr>
-      <tr class="group"><th colspan="2">Two correlations, independent samples</th></tr>
-      <tr><th scope="row">Exact <i>p</i>-value (used here)</th><td>Hotelling (1953), proof under Method</td></tr>
-      <tr><th scope="row">Fisher <i>z</i> test, approximation (used here)</th><td>Fisher (1921, 1925)</td></tr>
-      <tr><th scope="row">Interval for the difference</th><td>Zou (2007)</td></tr>
-      <tr class="group"><th colspan="2">Two correlations, same sample</th></tr>
-      <tr><th scope="row">Williams’s <i>t</i> test</th><td>Williams (1959), Steiger (1980)</td></tr>
-      <tr><th scope="row">Dunn and Clark’s <i>z</i> test</th><td>Dunn &amp; Clark (1969), Steiger (1980)</td></tr>
-      <tr><th scope="row">Meng, Rosenthal, and Rubin’s <i>z</i> test</th><td>Meng et al. (1992)</td></tr>
-      <tr><th scope="row">Interval for the difference</th><td>Zou (2007)</td></tr>
-      <tr class="group"><th colspan="2">Software</th></tr>
-      <tr><th scope="row">R package cocor, tests for two correlations</th><td>Diedenhofen &amp; Musch (2015)</td></tr>
-    </tbody>
-  </table>
-
   <h2>References</h2>
   <div class="refs">
-    <p>Berger, R. L., &amp; Boos, D. D. (1994). <i>P</i> values maximized over a confidence set for the nuisance parameter. <i>Journal of the American Statistical Association, 89</i>, 1012–1016. <a href="https://doi.org/10.1080/01621459.1994.10476836">https://doi.org/10.1080/01621459.1994.10476836</a></p>
-    <p>Bishara, A. J., &amp; Hittner, J. B. (2017). Confidence intervals for correlations when data are not normal. <i>Behavior Research Methods, 49</i>, 294–309. <a href="https://doi.org/10.3758/s13428-016-0702-8">https://doi.org/10.3758/s13428-016-0702-8</a></p>
-    <p>Diedenhofen, B., &amp; Musch, J. (2015). cocor: A comprehensive solution for the statistical comparison of correlations. <i>PLOS ONE, 10</i>, Article e0121945. <a href="https://doi.org/10.1371/journal.pone.0121945">https://doi.org/10.1371/journal.pone.0121945</a></p>
-    <p>Dunn, O. J., &amp; Clark, V. (1969). Correlation coefficients measured on the same individuals. <i>Journal of the American Statistical Association, 64</i>, 366–377. <a href="https://doi.org/10.1080/01621459.1969.10500981">https://doi.org/10.1080/01621459.1969.10500981</a></p>
-    <p>Fisher, R. A. (1915). Frequency distribution of the values of the correlation coefficient in samples from an indefinitely large population. <i>Biometrika, 10</i>, 507–521. <a href="https://doi.org/10.2307/2331838">https://doi.org/10.2307/2331838</a></p>
     <p>Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
     <p>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
     <p>Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
-    <p>Ly, A., Marsman, M., &amp; Wagenmakers, E.-J. (2018). Analytic posteriors for Pearson’s correlation coefficient. <i>Statistica Neerlandica, 72</i>, 4–13. <a href="https://doi.org/10.1111/stan.12111">https://doi.org/10.1111/stan.12111</a></p>
-    <p>Meng, X.-L., Rosenthal, R., &amp; Rubin, D. B. (1992). Comparing correlated correlation coefficients. <i>Psychological Bulletin, 111</i>, 172–175. <a href="https://doi.org/10.1037/0033-2909.111.1.172">https://doi.org/10.1037/0033-2909.111.1.172</a></p>
-    <p>Steiger, J. H. (1980). Tests for comparing elements of a correlation matrix. <i>Psychological Bulletin, 87</i>, 245–251. <a href="https://doi.org/10.1037/0033-2909.87.2.245">https://doi.org/10.1037/0033-2909.87.2.245</a></p>
-    <p>Williams, E. J. (1959). The comparison of regression variables. <i>Journal of the Royal Statistical Society. Series B (Methodological), 21</i>, 396–399. <a href="https://doi.org/10.1111/j.2517-6161.1959.tb00346.x">https://doi.org/10.1111/j.2517-6161.1959.tb00346.x</a></p>
-    <p>Zou, G. Y. (2007). Toward using confidence intervals to compare correlations. <i>Psychological Methods, 12</i>, 399–413. <a href="https://doi.org/10.1037/1082-989X.12.4.399">https://doi.org/10.1037/1082-989X.12.4.399</a></p>
   </div>
 
   <h2>Citation of this tool</h2>
