@@ -165,12 +165,12 @@
   <div class="row" style="grid-template-rows:auto auto;gap:4px 20px"><span id="power-label">Statistical power</span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <table class="one result">
-    <caption>For a significant correlation <span class="nb">(two-sided <i>α</i> = <span class="alpha"></span>)</span></caption>
-    <tbody><tr class="main" aria-live="polite"><th scope="row">Required <i>N</i></th><td class="num" id="need-n"></td></tr></tbody>
+    <caption>Required sample size <span class="nb">(two-sided <i>α</i> = <span class="alpha"></span>)</span></caption>
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>N</i></th><td class="num" id="need-n"></td></tr></tbody>
   </table>
   <table class="two result" hidden>
-    <caption>For a significant difference <span class="nb">(two-sided <i>α</i> = <span class="alpha"></span>)</span></caption>
-    <thead><tr><th scope="col">Required <i>N</i></th><th scope="col" class="num wide"><i>N</i><sub>1</sub></th><th scope="col" class="num wide"><i>N</i><sub>2</sub></th></tr></thead>
+    <caption>Required sample sizes <span class="nb">(two-sided <i>α</i> = <span class="alpha"></span>)</span></caption>
+    <thead><tr><td></td><th scope="col" class="num wide"><i>N</i><sub>1</sub></th><th scope="col" class="num wide"><i>N</i><sub>2</sub></th></tr></thead>
     <tbody>
       <tr><th scope="row"><i>N</i><sub>1</sub> fixed</th><td class="num" id="fixed-1"></td><td class="num need-num" id="need-2"></td></tr>
       <tr><th scope="row"><i>N</i><sub>2</sub> fixed</th><td class="num need-num" id="need-1"></td><td class="num" id="fixed-2"></td></tr>
@@ -251,7 +251,7 @@
     </div>
     <p>The interval is exact under the assumptions at the top of this page. For other distributions, the actual confidence level can differ from the stated level.</p>
     <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
-    <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the horizontal axis is stretched near −1 and 1, so that both curves remain visible.</p>
+    <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the highest part of a curve can be cut off, so that both curves remain visible.</p>
     <p>The power analysis gives the smallest <i>N</i> with at least the chosen power. The power is the probability that a two-sided test of <i>r</i> against zero is significant, if <i>r</i><sub>pop</sub> = <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
     <div class="eq pair">
       <math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>+</mo><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mrow><mo>−</mo><mi>c</mi></mrow></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi></mrow></math>
@@ -710,7 +710,8 @@
     }
 
     // ===== Result =====
-    let counted = false, frame = 0, lastTwo = "", lastOne = "";
+    let counted = false, frame = 0, lastTwo = "", lastOne = "", cutOff = false;
+    const CUT = () => cutOff ? " The highest part is cut off." : "";
     function update(byUser) {
       if (byUser === true && !counted && window.plausible) { counted = true; plausible("compute_clicked"); }
       if (frame) { cancelAnimationFrame(frame); frame = 0; }
@@ -730,6 +731,7 @@
     // Power analysis: the numbers and, for one correlation, a mark on the slider of N
     function showNeeded(v, alpha) {
       const target = power / 100, text = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> 1,000,000,000" : String(n);
+      $("power-label").textContent = "Statistical power for detecting " + (mode === "one" ? `a population correlation of ${corr(v.r)}` : `a difference between population correlations of ${corr(v.r1)} and ${corr(v.r2)}`);
       for (const e of all(".alpha")) e.textContent = plain(+alpha.toPrecision(10));
       for (const b of all("[data-power]")) b.setAttribute("aria-pressed", Number(b.dataset.power) === power);
       if (mode === "two") {
@@ -766,14 +768,13 @@
       $("lower").textContent = bound(ci.zLower, d); $("upper").textContent = bound(ci.zUpper, d);
       const f = N > 3 ? fisherCI(r, N, alpha) : null;
       $("f-lower").textContent = f ? bound(f.zLower, d) : "—"; $("f-upper").textContent = f ? bound(f.zUpper, d) : "—";
-      const zAxis = useZ(N, Math.max(Math.abs(ci.zLower), Math.abs(ci.zUpper), Math.abs(Math.atanh(r))));
 
-      $("caption").innerHTML = `Distributions of <i>r</i> if <i>r</i><sub>pop</sub> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "");
       const key = [r, N, alpha, figureWidth()].join(",");
       if (lastOne !== key) {
-        drawOne({ r, N, ...ci, d: decimals(base - 1, limits), zAxis });
+        drawOne({ r, N, ...ci, d: decimals(base - 1, limits) });
         lastOne = key; lastTwo = "";
       }
+      $("caption").innerHTML = `Distributions of <i>r</i> if <i>r</i><sub>pop</sub> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "") + CUT();
     }
 
     // If ordinary rounding obscures the significance threshold, report extra digits.
@@ -807,9 +808,8 @@
       if (lastTwo === key) return;
       lastTwo = key; lastOne = "";
       const mean = (v.r1 * (v.n1 - 2) + v.r2 * (v.n2 - 2)) / (v.n1 + v.n2 - 4), z0 = Math.atanh(clamp(mean, Math.min(v.r1, v.r2), Math.max(v.r1, v.r2)));
-      const zAxis = useZ(Math.min(v.n1, v.n2), Math.max(Math.abs(z0), Math.abs(Math.atanh(v.r1)), Math.abs(Math.atanh(v.r2))));
-      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = ${bound(z0, 2)}</span>.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "");
-      drawTwo(v, z0, zAxis);
+      drawTwo(v, z0);
+      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = ${bound(z0, 2)}</span>.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "") + CUT();
     }
 
     // ===== Figures =====
@@ -826,68 +826,33 @@
     const halfWidth = t => t.replace("ₚ", "pop").length * FS * 0.28 + 4;
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
     const label = (x, y, t, color = "#000") => `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" stroke="#fff" stroke-width="5" paint-order="stroke">${subscripts(t)}</text>`;
-    // axis in Fisher z with tick marks at round values of r
-    function stretchedAxis(W, y, z0, z1) {
-      const pad = 34, X = z => pad + (z - z0) / (z1 - z0) * (W - 2 * pad), used = [];
+    // horizontal axis, always from -1 to 1
+    function axis(W, y) {
+      const pad = 26, X = r => pad + (r + 1) / 2 * (W - 2 * pad), n = W < 440 ? 2 : 5;
       let s = `<path d="M${pad} ${y}H${W - pad}" stroke="#000" stroke-width="2"/>`;
-      const order = [0, 0.9, 0.99, 0.999, 0.9999, 0.5, 0.8, 0.95, 0.98, 0.995, 0.998, 0.99999, 0.7, 0.6, 0.4, 0.2, 0.9995, 0.9998];
-      for (const r of order.flatMap(r => r ? [r, -r] : [0])) {
-        const z = Math.atanh(r), x = X(z), t = minus(String(r)), half = t.length * 4.6 + 5;
-        if (z < z0 || z > z1 || used.some(u => Math.abs(u[0] - x) < u[1] + half)) continue;
-        used.push([x, half]);
-        s += `<path d="M${x} ${y}v7" stroke="#000" stroke-width="2"/><text x="${x}" y="${y + 8 + LH}" text-anchor="middle">${t}</text>`;
-      }
-      return { X, svg: s + `<text x="${W / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">Correlation (stretched axis)</text>` };
+      for (let i = -n; i <= n; i++) s += `<path d="M${X(i / n)} ${y}v7" stroke="#000" stroke-width="2"/><text x="${X(i / n)}" y="${y + 8 + LH}" text-anchor="middle">${fixed(i / n, 1)}</text>`;
+      return { X, svg: s + `<text x="${W / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">Correlation</text>` };
     }
-    function axis(W, y, x0, x1, title) {
-      const span = x1 - x0;
-      const maxDigits = Math.max(0, Math.ceil(-Math.log10(span / 5)));
-      const len = maxDigits + (maxDigits ? 1 : 0) + (x0 < 0 ? 1 : 0) + Math.max(1, Math.floor(Math.log10(Math.max(1, Math.abs(x0), Math.abs(x1)))) + 1);
-      const pad = Math.max(26, Math.ceil(len * 5 + 6)), inner = W - 2 * pad;
-      const X = t => pad + (t - x0) / span * inner;
-      const raw = span / Math.max(2, Math.min(6, inner / Math.max(54, 13 + 9 * len)));
-      const p10 = 10 ** Math.floor(Math.log10(raw) + 1e-9);
-      const step = ([1, 2, 5, 10].find(k => k * p10 >= raw * (1 - 1e-9)) || 10) * p10;
-      const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
-      let s = `<path d="M${pad} ${y}H${W - pad}" stroke="#000" stroke-width="2"/>`;
-      const start = Math.ceil(x0 / step - 1e-9);
-      for (let i = 0; i < 16; i++) {
-        const tick = (start + i) * step;
-        if (tick > x1 + 1e-9 * step) break;
-        s += `<path d="M${X(tick)} ${y}v7" stroke="#000" stroke-width="2"/><text x="${X(tick)}" y="${y + 8 + LH}" text-anchor="middle">${fixed(tick, dec)}</text>`;
-      }
-      return { X, svg: s + `<text x="${W / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">${title}</text>` };
-    }
-    // Draw the density with respect to the displayed variable. The Fisher scale
-    // remains finite for N=3 and informative when r is very close to a boundary.
-    function useZ(N, z) { return N <= 4 || z + 3 / Math.sqrt(N - 2) > 2.85; }
-    const curve = recent((N, z0, zAxis) => {
+    // Density of r. Its height for the vertical scale leaves out |r| > 0.98 if N <= 4, because the highest density is then at -1 or 1.
+    const curve = recent((N, z0) => {
       const dist = samplingDistribution(N, z0), w = 1 / Math.sqrt(N - 2);
-      const xy = z => [zAxis ? z : Math.tanh(z), dist.g(z) * (zAxis ? 1 : Math.cosh(z) ** 2)];
-      const reach = N < 7 ? 13 : 7, pts = [];
-      let mode = [0, 0];
-      const count = Math.ceil(reach * 22);
+      const xy = z => [Math.tanh(z), dist.g(z) * Math.cosh(z) ** 2];
+      const pts = [], count = (N < 7 ? 13 : 7) * 22;
+      let mode = [0, 0], peak = 0;
       for (let i = -count; i <= count; i++) {
         const p = xy(z0 + w * i / 22);
         pts.push(p); if (p[1] > mode[1]) mode = p;
+        if ((N > 4 || Math.abs(p[0]) < 0.98) && p[1] > peak) peak = p[1];
       }
-      return { pts, xy, mode: mode[0], peak: mode[1] };
+      return { pts, xy, mode: mode[0], top: mode[1], peak };
     }, 8);
-    function axesFor(W, y0, curves, obs, zAxis) {
-      let x0 = Math.min(...obs), x1 = Math.max(...obs);
-      for (const c of curves) for (const [x, y] of c.pts) if (y > c.peak * 0.0007) {
-        x0 = Math.min(x, x0); x1 = Math.max(x, x1);
-      }
-      const m = 0.025 * (x1 - x0);
-      x0 -= m; x1 += m;
-      if (!zAxis) { x0 = Math.max(-1, x0); x1 = Math.min(1, x1); }
-      const inR = zAxis && Math.min(...obs.map(Math.abs)) < 5.5; // beyond that, r has too many nines for a tick label
-      return { ...(inR ? stretchedAxis(W, y0, x0, x1) : axis(W, y0, x0, x1, zAxis ? "artanh r" : "Correlation")), x0, x1 };
-    }
+    const offAxis = p => p[1] > 0.003; // the rest of a curve coincides with the axis
+    // Heights above 1 are outside the figure
     function makePaths(X, y0, plotH) {
-      const path = pts => pts.map(([x, v], i) => (i ? "L" : "M") + X(x).toFixed(2) + " " + (y0 - v * plotH).toFixed(2)).join("");
+      const path = pts => pts.map(([x, v], i) => (i ? "L" : "M") + X(x).toFixed(2) + " " + (y0 - Math.min(v, 1.1) * plotH).toFixed(2)).join("");
       const area = q => q.length > 1 ? path(q) + `L${X(q[q.length - 1][0])} ${y0}L${X(q[0][0])} ${y0}Z` : "";
-      return { path, area };
+      const inside = (W, content) => `<clipPath id="inside"><rect x="0" y="${y0 - plotH - 3}" width="${W}" height="${plotH + 6}"/></clipPath><g clip-path="url(#inside)">${content}</g>`;
+      return { path, area, inside };
     }
     function pairLabels(W, y, x, text) {
       const half = text.map(halfWidth), a = x[0] <= x[1] ? 0 : 1, b = 1 - a;
@@ -902,46 +867,47 @@
     }
     const needsLine = (W, t) => 2 * (halfWidth(t[0]) + halfWidth(t[1]) + 8) > W;
     function drawOne(s) {
-      const W = figureWidth(), zAxis = s.zAxis;
+      const W = figureWidth();
       const text = [s.zLower, s.zUpper].map(z => "rₚ = " + bound(z, s.d));
       const top = 2 * LH + 12 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 170 : 210, y0 = top + plotH;
-      const curves = [s.zLower, s.zUpper].map(z0 => curve(s.N, z0, zAxis));
-      const zr = Math.atanh(s.r), obs = zAxis ? zr : s.r;
-      const { X, svg, x0, x1 } = axesFor(W, y0, curves, [obs], zAxis);
-      const { path, area } = makePaths(X, y0, plotH);
-      const peak = Math.max(...curves.map(c => c.peak));
+      const curves = [s.zLower, s.zUpper].map(z0 => curve(s.N, z0));
+      const zr = Math.atanh(s.r), obs = s.r, { X, svg } = axis(W, y0);
+      const { path, area, inside } = makePaths(X, y0, plotH);
+      // same vertical scale for both curves, and at least a fifth of the height for the lower one
+      const heights = curves.map(c => c.peak), peak = Math.min(Math.max(...heights), 5 * Math.min(...heights));
+      cutOff = curves.some(c => c.top > 1.001 * peak);
       let fill = "", lines = "";
       curves.forEach((c, i) => {
-        const pts = c.pts.filter(([x]) => x >= x0 && x <= x1);
+        const pts = c.pts.slice();
         pts.push([obs, c.xy(zr)[1]]);
         pts.sort((a,b) => a[0] - b[0]);
         const scaled = pts.map(([x, y]) => [x, y / peak]);
         const shade = area(scaled.filter(([x]) => i ? x <= obs : x >= obs));
         fill += `<path d="${shade}" fill="${colors[i]}" fill-opacity=".45"/>`;
-        lines += `<path d="${path(scaled)}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
+        lines += `<path d="${path(scaled.filter(offAxis))}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
       });
       const tr = "r = " + corr(s.r), xr = X(obs), yr = top - 10; // the label of r stands below the other labels, directly above its line
-      show(W, y0 + 2 * LH + 20, fill + lines + svg +
+      show(W, y0 + 2 * LH + 20, inside(W, fill + lines) + svg +
         `<path d="M${xr} ${yr + 8}V${y0}" stroke="#000" stroke-width="3"/>` +
         label(clamp(xr, halfWidth(tr), W - halfWidth(tr)), yr, tr) +
         pairLabels(W, LH - 4, curves.map(c => X(c.mode)), text));
     }
-    function drawTwo(v, z0, zAxis) {
-      const W = figureWidth(), r = [v.r1, v.r2], obs = zAxis ? r.map(Math.atanh) : r;
+    function drawTwo(v, z0) {
+      const W = figureWidth(), r = [v.r1, v.r2], obs = r;
       const text = ["r₁ = " + corr(r[0]), "r₂ = " + corr(r[1])];
       const top = LH + 14 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 105 : 130, y0 = top + plotH;
-      const curves = [v.n1, v.n2].map(n => curve(n, z0, zAxis));
-      const { X, svg, x0, x1 } = axesFor(W, y0, curves, obs, zAxis);
-      const { path } = makePaths(X, y0, plotH);
+      const curves = [v.n1, v.n2].map(n => curve(n, z0)), { X, svg } = axis(W, y0);
+      const { path, inside } = makePaths(X, y0, plotH);
+      cutOff = curves.some(c => c.top > 1.001 * c.peak);
       let lines = "", markers = "";
       curves.forEach((c, i) => {
-        const pts = c.pts.filter(([x]) => x >= x0 && x <= x1).map(([x,y]) => [x, y / c.peak]);
+        const pts = c.pts.map(([x,y]) => [x, y / c.peak]);
         const dash = i && v.n1 === v.n2 ? ' stroke-dasharray="14 14"' : "";
-        lines += `<path d="${path(pts)}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"${dash}/>`;
+        lines += `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"${dash}/>`;
         const dashed = i && obs[0] === obs[1] ? ' stroke-dasharray="7 7"' : "";
         markers += `<path d="M${X(obs[i])} ${top - 6}V${y0}" stroke="${colors[i]}" stroke-width="3"${dashed}/>`;
       });
-      show(W, y0 + 2 * LH + 20, lines + svg + markers + pairLabels(W, LH - 4, obs.map(X), text));
+      show(W, y0 + 2 * LH + 20, inside(W, lines) + svg + markers + pairLabels(W, LH - 4, obs.map(X), text));
     }
     // ===== Events =====
     for (const m of ["one", "two"]) $("tab-" + m).addEventListener("click", () => { mode = m; layout(); });
