@@ -26,7 +26,7 @@
     .tabs button:first-child { margin-left: 0; }
     .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 700; }
     .assume, .work, .box { margin-top: 20px; }
-    .assume, .work > section, .box { border: 1px solid var(--ink); }
+    .assume, .work section, .box { border: 1px solid var(--ink); }
     .in { padding: 16px; }
     .in > :last-child, .in > :last-child > :last-child { margin-bottom: 0; }
 
@@ -49,8 +49,16 @@
     }
     @media (min-width: 820px) {
       .work { grid-template-areas: "input figure" "result figure"; grid-template-rows: auto 1fr; }
-      .work.under { grid-template-areas: "input figure" "input result"; }
-      .work.under .a-input { align-self: start; }
+    }
+
+    /* two separate columns on a wide screen, one column in the given order on a narrow screen */
+    .work.cols { display: flex; flex-direction: column; }
+    .cols .col { display: contents; }
+    .cols .a-figure { order: 1; } .cols .a-input { order: 2; } .cols .a-result { order: 3; } .cols .a-power { order: 4; }
+    .a-power table { margin-top: 16px; }
+    @media (min-width: 700px) {
+      .work.cols { display: grid; grid-template-areas: none; grid-template-rows: none; align-items: start; }
+      .cols .col { display: flex; flex-direction: column; gap: 20px; }
     }
 
     .row { display: grid; grid-template-columns: 1fr 100px; grid-template-rows: 38px; gap: 0 20px; align-items: center; margin-bottom: 8px; }
@@ -64,13 +72,15 @@
     .row input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--blue); }
     input[aria-invalid="true"] { outline: 2px solid var(--red); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-    /* mark on the slider: the sample size needed for the chosen power */
-    .need { grid-column: 1 / -1; position: relative; padding-bottom: 2px; --at: calc(12px + var(--need, 0) * (100% - 24px)); }
+    /* mark below the slider: the required sample size */
+    .need { grid-column: 1 / -1; position: relative; }
     .need > span { display: block; position: relative; width: fit-content; max-width: 100%; left: calc(var(--need, 0) * 100%); transform: translateX(calc(var(--need, 0) * -100%)); }
+    .need > i { position: absolute; z-index: 1; left: calc(12px + var(--need, 0) * (100% - 24px)); top: -24px; width: 4px; height: 25px; margin-left: -2px; background: var(--ink); pointer-events: none; }
     .nb { white-space: nowrap; }
-    .need > i { position: absolute; z-index: 1; left: var(--at); top: calc(100% - 1px); width: 4px; height: 22px; margin-left: -2px; background: var(--ink); pointer-events: none; }
-    .need.off > span { left: 0; max-width: 100%; margin-left: auto; transform: none; }
-    .need.off > i { display: none; }
+    /* a line between the settings, so that each number is seen with its own slider */
+    #rows .row { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .num.wide { width: 34%; }
+    .need-num { font-weight: 700; }
     .row > span { grid-column: 1 / -1; }
     .choices { grid-column: 1 / -1; display: flex; margin-top: 4px; }
     .choices button { flex: 1; height: 36px; padding: 0; border: 1px solid var(--ink); margin-left: -1px; background: #fff; color: var(--ink); cursor: pointer; }
@@ -130,26 +140,48 @@
 
   <div class="assume one">
     <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution</li><li>Independent observations</li><li>Power analysis: population correlation <i>r</i><sub>pop</sub> equal to the entered <i>r</i></li></ul>
+    <ul><li>Bivariate normal distribution</li><li>Independent observations</li><li>Power analysis: population correlation <i>r</i><sub>pop</sub> = <i>r</i></li></ul>
   </div>
   <div class="assume two" hidden>
     <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li><li>Power analysis: population correlations <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal to the entered <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>, and equal sample sizes</li></ul>
+    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li><li>Power analysis: population correlations <i>r</i><sub>pop,1</sub> = <i>r</i><sub>1</sub> and <i>r</i><sub>pop,2</sub> = <i>r</i><sub>2</sub></li></ul>
   </div>
 
-  <div class="work under">
+  <div class="work cols">
+  <div class="col">
   <section class="a-input">
   <h2>Input</h2>
   <div class="in">
   <div id="rows"></div>
   <div class="row" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
-  <div class="row" style="grid-template-rows:auto auto;gap:4px 20px;margin-top:16px"><span id="power-label"></span>
-    <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <p id="error" role="alert" hidden></p>
   </div>
   </section>
 
+  <section class="a-power">
+  <h2>Power analysis</h2>
+  <div class="in">
+  <div class="row" style="grid-template-rows:auto auto;gap:4px 20px"><span id="power-label">Statistical power</span>
+    <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
+  <table class="one result">
+    <caption>For a significant correlation <span class="nb">(two-sided <i>α</i> = <span class="alpha"></span>)</span></caption>
+    <tbody><tr class="main" aria-live="polite"><th scope="row">Required <i>N</i></th><td class="num" id="need-n"></td></tr></tbody>
+  </table>
+  <table class="two result" hidden>
+    <caption>For a significant difference <span class="nb">(two-sided <i>α</i> = <span class="alpha"></span>)</span></caption>
+    <thead><tr><th scope="col">Required <i>N</i></th><th scope="col" class="num wide"><i>N</i><sub>1</sub></th><th scope="col" class="num wide"><i>N</i><sub>2</sub></th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><i>N</i><sub>1</sub> fixed</th><td class="num" id="fixed-1"></td><td class="num need-num" id="need-2"></td></tr>
+      <tr><th scope="row"><i>N</i><sub>2</sub> fixed</th><td class="num need-num" id="need-1"></td><td class="num" id="fixed-2"></td></tr>
+      <tr><th scope="row"><i>N</i><sub>1</sub> = <i>N</i><sub>2</sub></th><td class="num need-num" id="equal-1"></td><td class="num need-num" id="equal-2"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  </div>
+
+  <div class="col">
   <section class="a-figure">
   <h2>Figure</h2>
   <div class="in">
@@ -173,7 +205,7 @@
   </div>
   <div id="result-two" class="two result" hidden>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Sample correlations and intervals"><table>
-      <caption>Sample correlations, with exact <span class="level"></span>% confidence intervals for <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub></caption>
+      <caption>Exact <span class="level"></span>% confidence intervals for <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub></caption>
       <thead><tr><th scope="col">Sample</th><th scope="col" class="num"><i>r</i></th><th scope="col" class="num"><i>N</i></th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
       <tbody>
         <tr><th scope="row">1</th><td class="num" id="e1"></td><td class="num" id="m1"></td><td class="num" id="l1"></td><td class="num" id="u1"></td></tr>
@@ -191,6 +223,7 @@
   </div>
   </div>
   </section>
+  </div>
   </div>
 
   <section class="box">
@@ -219,7 +252,7 @@
     <p>The interval is exact under the assumptions at the top of this page. For other distributions, the actual confidence level can differ from the stated level.</p>
     <p>The two equations have no closed-form solution and are solved numerically. The integrals are calculated with 16-point Gauss–Legendre integration on the scale of artanh <i>r</i>, and the limits with Brent’s root-finding method. The tail probabilities at the limits were compared with a 25-digit evaluation of Hotelling’s equation for <i>N</i> = 3 to 1,000,000. The largest relative error was 1.1 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the horizontal axis is stretched near −1 and 1, so that both curves remain visible.</p>
-    <p>The mark on the slider shows the required sample size for a new study. It is the smallest <i>N</i> with at least the chosen power. The power is the probability that a two-sided test of <i>r</i> against zero is significant, if <i>r</i><sub>pop</sub> equals the entered <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
+    <p>The power analysis gives the smallest <i>N</i> with at least the chosen power. The power is the probability that a two-sided test of <i>r</i> against zero is significant, if <i>r</i><sub>pop</sub> = <i>r</i>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the critical correlation:</p>
     <div class="eq pair">
       <math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>+</mo><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mrow><mo>−</mo><mi>c</mi></mrow></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>r</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi></mrow></math>
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mi>c</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mn>0</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
@@ -254,10 +287,10 @@
     </details>
     <p>The integral at <i>r</i><sub>pop</sub> = 0 is calculated numerically with the trapezoidal rule and Gauss–Legendre integration. The <i>p</i>-values were compared with separate code based on the <i>t</i> distribution for about 300 combinations of correlations and sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10<sup>−12</sup>.</p>
     <p>In the figure, the vertical lines are the observed correlations. The common <i>r</i><sub>pop</sub> is the average of the two correlations, weighted by <i>N</i> − 2. Both curves are scaled to the same height.</p>
-    <p>The mark on the sliders shows the required sample size for a new study with equal sample sizes, <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub> = <i>N</i>. It is the smallest <i>N</i> with at least the chosen power. The power is the probability that the difference is significant in the two-sided test described above, if <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal the entered <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
-    <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mspace width="0.2em"/><mi mathvariant="normal">∬</mi><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
+    <p>The power analysis gives the smallest sample sizes with at least the chosen power, for a fixed <i>N</i><sub>1</sub>, for a fixed <i>N</i><sub>2</sub>, and for <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>. The power is the probability that the difference is significant, if <i>r</i><sub>pop,1</sub> = <i>r</i><sub>1</sub> and <i>r</i><sub>pop,2</sub> = <i>r</i><sub>2</sub>. The significance level <i>α</i> is 1 minus the confidence level, and <i>c</i> is the difference with an exact <i>p</i>-value of <i>α</i>:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mspace width="0.2em"/><mi mathvariant="normal">∬</mi><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mi>c</mi></mrow></math></div>
-    <p>The power was compared with separate code for 48 combinations of the two correlations, <i>α</i> and power. The largest difference was 9.3 × 10<sup>−11</sup>.</p>
+    <p>The power was compared with separate code for 100 combinations of the two correlations, the sample sizes, <i>α</i> and power. The largest difference was 1.2 × 10<sup>−11</sup>.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> test compares the following statistic with the standard normal distribution (Fisher, 1921, 1925):</p>
       <div class="eq"><math displaystyle="true"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></mrow></math></div>
@@ -529,7 +562,7 @@
     // ===== Sample size for a given power =====
     // Critical values of the two-sided tests, on the scale of artanh r
     const criticalZ = (N, alpha) => solveIncreasing(z => Math.log(alpha / 2) - Math.log(nullDistribution(N).upperPositive(z)), invNorm(1 - alpha / 2) / Math.sqrt(N - 2), 1 / Math.sqrt(N - 2));
-    const criticalDifference = (N, alpha) => solveIncreasing(d => Math.log(alpha) - Math.log(differenceLaw(N, N).probability(Math.max(0, d))), invNorm(1 - alpha / 2) * Math.sqrt(2 / (N - 2)), Math.sqrt(2 / (N - 2)));
+    const criticalDifference = (N1, N2, alpha) => { const se = Math.sqrt(1 / (N1 - 2) + 1 / (N2 - 2)); return solveIncreasing(d => Math.log(alpha) - Math.log(differenceLaw(N1, N2).probability(Math.max(0, d))), invNorm(1 - alpha / 2) * se, se); };
 
     // Test of zero correlation, if the population correlation is r
     function powerOne(r, N, alpha) {
@@ -537,23 +570,24 @@
       return D.upperTail(c) + D.lowerTail(-c);
     }
 
-    // Test of equal correlations with N in both samples, if the population correlations are r1 and r2
-    function powerTwo(r1, r2, N, alpha) {
-      const c = criticalDifference(N, alpha), m = N - 2, za = Math.atanh(r1), zb = Math.atanh(r2);
+    // Test of equal correlations, if the population correlations are r1 and r2
+    function powerTwo(r1, N1, r2, N2, alpha) {
+      const [rl, L, rs, S] = N1 >= N2 ? [r1, N1, r2, N2] : [r2, N2, r1, N1], c = criticalDifference(N1, N2, alpha), m = L - 2, z0 = Math.atanh(rl);
+      // outer integral over the larger sample, which has the narrower density
       const h = Math.min(0.23, 0.45 / Math.sqrt(m)), k = Math.ceil(Math.asinh(Math.sqrt(Math.expm1(92 / m))) / h);
-      const A = samplingDistribution(N, za), B = samplingDistribution(N, zb);
-      function side(P, zeta, Q) { // probability that the first value exceeds the second by at least c
-        let z = zeta - k * h, inner = Q.lowerTail(z - c), total = P.g(z) * inner;
-        for (let i = -k + 1; i <= k; i++) {
+      const large = samplingDistribution(L, z0), small = samplingDistribution(S, Math.atanh(rs));
+      function side(dir) { // probability that the smaller sample lies beyond the larger one by at least c, in one direction
+        let z = z0 + dir * k * h + dir * c, tail = dir > 0 ? small.upperTail(z) : small.lowerTail(z), total = large.g(z0 + dir * k * h) * tail;
+        for (let i = k - 1; i >= -k; i--) {
+          z = z0 + dir * i * h + dir * c;
           let part = 0;
-          for (let j = 0; j < 6; j++) part += G6.w[j] * Q.g(z - c + h * G6.x[j]);
-          inner += h * part;
-          z = zeta + i * h;
-          total += P.g(z) * inner;
+          for (let j = 0; j < 6; j++) part += G6.w[j] * small.g(z + dir * h * G6.x[j]);
+          tail += h * part;
+          total += large.g(z0 + dir * i * h) * tail;
         }
         return h * total;
       }
-      return side(A, za, B) + side(B, zb, A);
+      return side(1) + side(-1);
     }
 
     // Smallest N from 3 with at least the target power, searched from the Fisher z approximation
@@ -568,7 +602,15 @@
       return high;
     }
     const neededOne = recent((r, alpha, target) => smallestSize(N => powerOne(r, N, alpha), target, ((invNorm(1 - alpha / 2) + invNorm(target)) / Math.atanh(r)) ** 2 + 3));
-    const neededTwo = recent((r1, r2, alpha, target) => smallestSize(N => powerTwo(r1, r2, N, alpha), target, 2 * ((invNorm(1 - alpha / 2) + invNorm(target)) / (Math.atanh(r1) - Math.atanh(r2))) ** 2 + 3));
+    const variance = (r1, r2, alpha, target) => ((Math.atanh(r1) - Math.atanh(r2)) / (invNorm(1 - alpha / 2) + invNorm(target))) ** 2; // of the difference, at the target power
+    const neededEqual = recent((r1, r2, alpha, target) => smallestSize(N => powerTwo(r1, N, r2, N, alpha), target, 2 / variance(r1, r2, alpha, target) + 3));
+    // Size of the second sample for a fixed first sample, or NaN if no size gives the target power
+    const neededSecond = recent((r1, N1, r2, alpha, target) => {
+      const powerAt = N => powerTwo(r1, N1, r2, N, alpha);
+      if (powerAt(1e9) < target) return NaN;
+      const rest = variance(r1, r2, alpha, target) - (N1 > 3 ? 1 / (N1 - 3) : 1);
+      return smallestSize(powerAt, target, rest > 1e-8 ? 1 / rest + 3 : 1e6);
+    });
 
     // ===== Input =====
     const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
@@ -593,7 +635,7 @@
       const f = FIELDS[id], [min, max, step] = RANGE[f.type], row = document.createElement("div");
       row.className = "row"; row.id = "row-" + id;
       row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
-        (f.type === "n" ? '<div class="need result"><span></span><i></i></div>' : "") + `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
+        `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />` + (id === "n" ? '<div class="need result" id="need-mark"><span></span><i></i></div>' : "");
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
       
@@ -685,19 +727,26 @@
       frame = requestAnimationFrame(() => { frame = 0; update(true); });
     }
 
-    // Mark on the slider of N
+    // Power analysis: the numbers and, for one correlation, a mark on the slider of N
     function showNeeded(v, alpha) {
-      const none = mode === "one" ? v.r === 0 : v.r1 === v.r2, target = power / 100;
-      const n = none ? Infinity : mode === "one" ? neededOne(Math.abs(v.r), alpha, target) : neededTwo(v.r1, v.r2, alpha, target);
-      const i = n <= SIZES[SIZES.length - 1] ? sizeIndex(n) : -1, at = i < 0 ? 1 : (i + (n > SIZES[i] ? (n - SIZES[i]) / (SIZES[i + 1] - SIZES[i]) : 0)) / (SIZES.length - 1);
-      const size = mode === "one" ? "<i>N</i>" : "<i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>", end = `for a significant ${mode === "one" ? "correlation" : "difference"} <span class="nb">(${power}% power)</span>`;
-      const text = none ? `No required <i>N</i>, because ${mode === "one" ? "<i>r</i><sub>pop</sub> = 0" : "<i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub>"}` : `${size} ${n === Infinity ? "&gt; 1,000,000,000" : "= " + n} ${end}`;
-      for (const e of all(".need")) { e.classList.toggle("off", i < 0); e.style.setProperty("--need", at); e.firstElementChild.innerHTML = text; }
-      const test = `(two-sided <i>α</i>&nbsp;=&nbsp;${plain(+alpha.toPrecision(10))})`;
-      $("power-label").innerHTML = mode === "one"
-        ? `Statistical power: probability of a significant correlation ${test}, if <span class="nb"><i>r</i><sub>pop</sub> = ${corr(v.r)}</span>`
-        : `Statistical power: probability of a significant difference ${test}, if <span class="nb"><i>r</i><sub>pop,1</sub> = ${corr(v.r1)}</span>, <span class="nb"><i>r</i><sub>pop,2</sub> = ${corr(v.r2)}</span> and <span class="nb"><i>N</i><sub>1</sub> = <i>N</i><sub>2</sub></span>`;
+      const target = power / 100, text = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> 1,000,000,000" : String(n);
+      for (const e of all(".alpha")) e.textContent = plain(+alpha.toPrecision(10));
       for (const b of all("[data-power]")) b.setAttribute("aria-pressed", Number(b.dataset.power) === power);
+      if (mode === "two") {
+        const same = v.r1 === v.r2, equal = same ? NaN : neededEqual(v.r1, v.r2, alpha, target);
+        $("fixed-1").textContent = v.n1; $("fixed-2").textContent = v.n2;
+        $("need-2").textContent = text(same ? NaN : neededSecond(v.r1, v.n1, v.r2, alpha, target));
+        $("need-1").textContent = text(same ? NaN : neededSecond(v.r2, v.n2, v.r1, alpha, target));
+        $("equal-1").textContent = $("equal-2").textContent = text(equal);
+        return;
+      }
+      const n = v.r === 0 ? NaN : neededOne(Math.abs(v.r), alpha, target), e = $("need-mark");
+      $("need-n").textContent = text(n);
+      e.hidden = !(n <= SIZES[SIZES.length - 1]); // beyond the slider: only the number in the table
+      if (e.hidden) return;
+      const i = sizeIndex(n);
+      e.style.setProperty("--need", (i + (n > SIZES[i] ? (n - SIZES[i]) / (SIZES[i + 1] - SIZES[i]) : 0)) / (SIZES.length - 1));
+      e.firstElementChild.innerHTML = `<i>N</i> = ${n} (${power}% power)`;
     }
 
     // Retain meaningful digits at the boundaries, even when tanh(z) rounds to 1.
@@ -719,7 +768,7 @@
       $("f-lower").textContent = f ? bound(f.zLower, d) : "—"; $("f-upper").textContent = f ? bound(f.zUpper, d) : "—";
       const zAxis = useZ(N, Math.max(Math.abs(ci.zLower), Math.abs(ci.zUpper), Math.abs(Math.atanh(r))));
 
-      $("caption").innerHTML = `Sampling distributions of <i>r</i> for two values of <i>r</i><sub>pop</sub>: the lower limit (blue) and the upper limit (red) of the ${lev}% confidence interval. Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "");
+      $("caption").innerHTML = `Distributions of <i>r</i> if <i>r</i><sub>pop</sub> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "");
       const key = [r, N, alpha, figureWidth()].join(",");
       if (lastOne !== key) {
         drawOne({ r, N, ...ci, d: decimals(base - 1, limits), zAxis });

@@ -20,15 +20,15 @@ For two independent samples, the tool gives an exact two-sided p-value for the n
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
 
 ## Sample size for a given power
-A mark on the slider of N shows the smallest sample size that gives 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The significance level α is 1 minus the confidence level, and the test is two-sided.
+The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The significance level α is 1 minus the confidence level, and the test is two-sided. The population correlations are assumed to equal the entered correlations.
 
-- **One correlation:** probability that *r* is significantly different from zero, if the population correlation equals the entered *r*. Example: `r = 0.42`, `95%`, 80% power → N = **42**.
-- **Two correlations:** probability that *r1* and *r2* are significantly different, if the population correlations equal the entered *r1* and *r2*. This N applies to equal sample sizes (N1 = N2). Example: `r1 = 0.42`, `r2 = 0.20`, `95%`, 80% power → N1 = N2 = **264**.
+- **One correlation:** the required N, which is also marked on the slider. Example: `r = 0.42`, `95%`, 80% power → N = **42**.
+- **Two correlations:** the required N2 for a fixed N1, the required N1 for a fixed N2, and the required N for equal sample sizes. Example: `r1 = 0.42`, `N1 = 510`, `r2 = 0.18`, `N2 = 520`, `95%`, 80% power → N2 = **146** for N1 = 510, N1 = **143** for N2 = 520, and N1 = N2 = **225**.
 
 ## Accuracy
 - **Exact interval:** the tail probabilities at the two limits were compared with a 25-digit evaluation of Hotelling's equation for N = 3 to 1,000,000 and *r* = −0.95 to 0.9999. The largest relative error was 1.1 × 10⁻¹². In simulations with 1,000,000 samples per condition (N = 5, 10, 20, 80 and population correlations of 0, 0.5, 0.9), the 95% interval contained the population correlation in 94.99% to 95.03% of samples.
 - **Exact p-value:** compared with separate code based on the t distribution for about 300 combinations of r1, N1, r2, and N2, with sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10⁻¹². Simulations with 20,000,000 pairs of samples gave the same probabilities for population correlations from 0 to 1.00.
-- **Statistical power:** compared with separate code for 228 combinations of correlations, α, and power. The largest difference was 9.3 × 10⁻¹¹.
+- **Statistical power:** compared with separate code for 280 combinations of correlations, sample sizes, α, and power. The largest difference was 1.2 × 10⁻¹¹.
 
 ## Version history
 - **2.0 (2026):** exact confidence interval, sample sizes up to 1,000,000,000, an exact p-value for the difference between two correlations, and the sample size for a given power.
