@@ -13,14 +13,14 @@ Example: `r = 0.42`, `N = 80`, `95%` → CI = **[0.2192, 0.5832]**.
 ## Two correlations
 For two independent samples, the tool gives an exact two-sided p-value for the null hypothesis that the population correlations are equal.
 
-- **Size of the difference:** D = (r1 − r2) / (1 − r1 r2), which equals tanh(artanh r1 − artanh r2). The figures show the exact distributions of r1, r2, and D. The shaded area under the distribution of D is the exact p-value.
+- **Size of the difference:** D = (r1 − r2) / (1 − r1 r2), which equals tanh(artanh r1 − artanh r2). The figures show the exact distributions of r1, r2, and D. D is shown for population correlations of 0, which give the largest p-value. The shaded area is this p-value.
 - **Exact p-value:** for a given common population correlation, the probability of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common population correlation is unknown. The exact p-value is the largest probability over all its values. The largest value always occurs at a population correlation of 0. The proof is on the page, under Method. If the population correlations are equal, at most 5% of the differences are therefore significant at α = 0.05.
 - **Fisher z test (approximation):** shown in small gray type for comparison.
 
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
 
 ## Sample size for a given power
-The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The significance level α is 1 minus the confidence level, and the test is two-sided. The power analysis assumes that the population correlations equal the observed correlations.
+The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The significance level α is 1 minus the confidence level, and the test is two-sided. The power analysis assumes that the population correlations equal the observed correlations. A graph shows the exact power for sample sizes from 3 to 10,000.
 
 - **One correlation:** the required N, which is also marked on the slider. Example: `r = 0.42`, `95%`, 80% power → N = **42**.
 - **Two correlations:** the required N2 for a fixed N1, the required N1 for a fixed N2, and the required N for equal sample sizes. Example: `r1 = 0.42`, `N1 = 510`, `r2 = 0.18`, `N2 = 520`, `95%`, 80% power → N2 = **146** for N1 = 510, N1 = **143** for N2 = 520, and N1 = N2 = **225**.
