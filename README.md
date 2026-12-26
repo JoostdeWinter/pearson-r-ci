@@ -14,14 +14,14 @@ Example: `r = 0.42`, `N = 80`, `95%` → CI = **[0.2192, 0.5832]**.
 For two independent samples, the tool gives an exact two-sided p-value for the null hypothesis ρ1 = ρ2.
 
 - **Difference:** d = artanh r1 − artanh r2.
-- **Exact p-value:** for a given common ρ, the probability p(ρ) of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common ρ is unknown. The exact p-value is the largest p(ρ) over all values of ρ (Berger & Boos, 1994). A true null hypothesis is therefore rejected in at most 5% of cases at α = 0.05.
+- **Exact p-value:** for a given common ρ, the probability p(ρ) of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common ρ is unknown. The exact p-value is the largest p(ρ) over all values of ρ (Berger & Boos, 1994). The largest value always occurs at ρ = 0. The proof is on the page, under Method. A true null hypothesis is therefore rejected in at most 5% of cases at α = 0.05.
 - **Fisher z test (approximation):** shown in small gray type for comparison.
 
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
 
 ## Accuracy
 - **Exact interval:** the tail probabilities at the two limits were compared with a 25-digit evaluation of Hotelling's equation for N = 3 to 1,000,000 and *r* = −0.95 to 0.9999. The largest relative error was 1.1 × 10⁻¹². In simulations with 1,000,000 samples per condition (N = 5, 10, 20, 80 and ρ = 0, 0.5, 0.9), the 95% interval contained ρ in 94.99% to 95.03% of samples.
-- **Exact p-value:** p(ρ) at ρ = 0 was compared with separate code based on the t distribution for eight combinations of N1 and N2 between 4 and 1,000. The largest relative difference was 4.4 × 10⁻¹³. Simulations with 20,000,000 pairs of samples gave the same values for ρ from 0 to 1.00. In 6,000 random combinations of N1, N2, and d, the largest p(ρ) always occurred at ρ = 0.
+- **Exact p-value:** compared with separate code based on the t distribution for about 300 combinations of r1, N1, r2, and N2, with sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10⁻¹². Simulations with 20,000,000 pairs of samples gave the same probabilities for ρ from 0 to 1.00.
 
 ## Version history
 - **2.0 (2026):** exact confidence interval, sample sizes up to 1,000,000,000, and an exact p-value for the difference between two correlations.

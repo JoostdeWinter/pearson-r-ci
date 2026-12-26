@@ -70,6 +70,23 @@
     .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 6px; margin: 14px 0 18px; overflow-x: auto; }
     .eq.pair { gap: 12px 48px; }
     .refs p { padding-left: 28px; text-indent: -28px; overflow-wrap: anywhere; }
+    .proof { margin: 0 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--blue); }
+    .formula { padding-left: 18px; }
+    .formula { line-height: 1.8; }
+    .proof, .num, #apa, .refs, .a-figure p { overflow-wrap: anywhere; }
+    .proof sup { font-size: .78em; line-height: 0; }
+    .row input[type="text"] { font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; }
+    .table-wrap table { margin-bottom: 12px; }
+    #result-two .table-wrap td { width: auto; min-width: 62px; white-space: nowrap; padding-left: 6px; }
+    #result-two .table-wrap th:first-child { padding-right: 4px; }
+    #result-two .table-wrap th { width: auto; }
+    .report button:disabled { color: #777; }
+    @media (max-width: 400px) {
+      main { padding: 18px 12px 40px; }
+      .tabs button { padding-right: 12px; }
+    }
   </style>
 
   <!-- (Optional) analytics; safe to remove if you don't use it -->
@@ -88,7 +105,7 @@
   <div class="work">
   <section class="a-input">
   <h2>Input</h2>
-  <p class="two" hidden>Two independent samples.</p>
+  <p class="two" hidden>Two independent samples (different participants).</p>
   <div id="rows"></div>
   <p id="error" role="alert" hidden></p>
   </section>
@@ -116,14 +133,14 @@
     </table>
   </div>
   <div id="result-two" class="two result" hidden>
-    <table>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Sample correlations and intervals"><table>
       <caption>Correlations, with exact <span class="level"></span>% confidence intervals</caption>
       <thead><tr><th scope="col">Sample</th><th scope="col" class="num"><i>r</i></th><th scope="col" class="num"><i>N</i></th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
       <tbody>
         <tr><th scope="row">1</th><td class="num" id="e1"></td><td class="num" id="m1"></td><td class="num" id="l1"></td><td class="num" id="u1"></td></tr>
         <tr><th scope="row">2</th><td class="num" id="e2"></td><td class="num" id="m2"></td><td class="num" id="l2"></td><td class="num" id="u2"></td></tr>
       </tbody>
-    </table>
+    </table></div>
     <table>
       <caption>Two-sided <i>p</i>-value for the null hypothesis <span style="white-space:nowrap"><i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub></span></caption>
       <tbody>
@@ -159,7 +176,7 @@
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">U</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
     </div>
     <p>The interval is exact for independent observations from a bivariate normal distribution. For other distributions, the actual confidence level can be lower (Bishara &amp; Hittner, 2017).</p>
-    <p>In the figure, the vertical line is the observed <i>r</i>. Both curves are scaled to the same height.</p>
+    <p>In the figure, the vertical line is the observed <i>r</i>. Both curves use the same vertical scale. For small samples and for correlations close to −1 or 1, the horizontal axis is stretched according to Fisher <i>z</i>, so that both curves remain visible.</p>
   </div>
   <div class="two" hidden>
     <p>Under the null hypothesis, both samples have the same population correlation <i>ρ</i>. The difference between the samples is expressed as:</p>
@@ -167,9 +184,24 @@
     <p>For a given <i>ρ</i>, the probability of a difference at least as large as the observed difference follows from the exact sampling distribution <i>f</i> of both correlations (Hotelling, 1953):</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>=</mo><mo largeop="true">∬</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><mi>ρ</mi><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow></math></div>
-    <p>The value of <i>ρ</i> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>ρ</i>) over all values of <i>ρ</i> (Berger &amp; Boos, 1994). <span id="range"></span> With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05.</p>
-    <p>The <i>p</i>-value is exact for independent observations from bivariate normal distributions.</p>
-    <p>In the first figure, the vertical lines are the observed correlations. The common <i>ρ</i> is the average of the two samples in Fisher <i>z</i>, weighted by <i>N</i> − 2. Both curves are scaled to the same height. In the second figure, the vertical lines are a difference as large as the observed one, in both directions.</p>
+    <p>The value of <i>ρ</i> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>ρ</i>) over all values of <i>ρ</i> (Berger &amp; Boos, 1994). The largest value always occurs at <i>ρ</i> = 0, also when the sample sizes differ. The proof is given below.</p>
+    <p>The <i>p</i>-value is exact for independent observations from bivariate normal distributions. With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05. The percentage equals 5% at <i>ρ</i> = 0 and can be lower at other values of <i>ρ</i>.</p>
+    <details class="proof">
+      <summary>Proof that the largest <i>p</i>(<i>ρ</i>) occurs at <i>ρ</i> = 0</summary>
+      <p>Let <i>Z</i> = artanh <i>R</i> for a random sample correlation <i>R</i>. Write <i>ζ</i> = artanh <i>ρ</i> and <i>U</i> = <i>Z</i> − <i>ζ</i>. Under the null hypothesis, <i>Z</i><sub>1</sub> − <i>Z</i><sub>2</sub> = <i>U</i><sub>1</sub> − <i>U</i><sub>2</sub>. Changing the sign of both correlations preserves the absolute difference, so take 0 ≤ <i>ρ</i> &lt; 1.</p>
+      <p><strong>1. The density after centering.</strong> Fix either sample size <i>N</i> ≥ 3 and write <i>h</i><sub>ρ</sub> for the density of <i>U</i>. Substituting <i>r</i> = tanh(<i>u</i> + <i>ζ</i>) in Hotelling’s density and multiplying by 1 − <i>r</i>² gives</p>
+      <p class="formula"><i>h</i><sub>ρ</sub>(<i>u</i>) = <i>C</i><sub>N</sub> sech<sup><i>N</i>−2</sup>(<i>u</i>) <i>H</i>(1 + <i>ρ</i> tanh <i>u</i>),</p>
+      <p>where <i>C</i><sub>N</sub> is independent of <i>u</i> and <i>ρ</i>. For fixed <i>ρ</i> put <i>b</i> = (1 − <i>ρ</i>²)/2. With <i>a</i> = 1 + <i>ρ</i> tanh <i>u</i>, we have (1 − <i>ρr</i>)/2 = <i>b</i>/<i>a</i> and</p>
+      <p class="formula"><i>H</i>(<i>a</i>) = √<i>a</i> · <sub>2</sub>F<sub>1</sub>(½, ½, <i>N</i> − ½, 1 − <i>b</i>/<i>a</i>).</p>
+      <p>By <a href="https://dlmf.nist.gov/15.6.E1">Euler’s integral</a>, <i>H</i>(<i>a</i>) is the expectation of <i>a</i>/√[(1 − <i>T</i>)<i>a</i> + <i>bT</i>] for <i>T</i> distributed as Beta(½, <i>N</i> − 1). For <i>A</i> = 1 − <i>T</i> and <i>B</i> = <i>bT</i>, the first derivative of the integrand is (<i>Aa</i>/2 + <i>B</i>)/(<i>Aa</i> + <i>B</i>)<sup>3/2</sup> and the second is −<i>A</i>(<i>Aa</i>/4 + <i>B</i>)/(<i>Aa</i> + <i>B</i>)<sup>5/2</sup>. Thus <i>H</i> is increasing and concave.</p>
+      <p><strong>2. The signs.</strong> Given |<i>U</i>| = <i>u</i> &gt; 0, the positive sign has probability at least ½ because <i>h</i><sub>ρ</sub>(<i>u</i>) ≥ <i>h</i><sub>ρ</sub>(−<i>u</i>). Given both magnitudes, the signs are independent. If their positive probabilities are <i>p</i> and <i>q</i>, the chance of opposite signs is ½ − 2(<i>p</i> − ½)(<i>q</i> − ½) ≤ ½. Opposite signs give the larger absolute difference. Replacing both signs by independent fair signs can therefore only increase the tail probability.</p>
+      <p><strong>3. The magnitudes.</strong> After this replacement the density is <i>s</i><sub>ρ</sub>(<i>u</i>) = [<i>h</i><sub>ρ</sub>(<i>u</i>) + <i>h</i><sub>ρ</sub>(−<i>u</i>)]/2. Its ratio to <i>h</i><sub>0</sub>(<i>u</i>) is proportional to <i>H</i>(1 + <i>v</i>) + <i>H</i>(1 − <i>v</i>), with <i>v</i> = <i>ρ</i> tanh |<i>u</i>|. Concavity makes this ratio nonincreasing in |<i>u</i>|. Both densities integrate to one, so their difference can change sign only from positive to negative on the positive half-line. Thus <i>s</i><sub>ρ</sub> puts at least as much mass in every interval [−<i>t</i>, <i>t</i>] as <i>h</i><sub>0</sub>. Both densities are even and nonincreasing in |<i>u</i>|.</p>
+      <p><strong>4. The difference.</strong> For either such density of <i>Y</i>, the probability that <i>Y</i> lies in [<i>x</i> − <i>t</i>, <i>x</i> + <i>t</i>] decreases as |<i>x</i>| increases. Averaging this probability over an independent <i>X</i> shows that replacing its density <i>s</i><sub>ρ</sub> by <i>h</i><sub>0</sub> can only decrease the chance that |<i>X</i> − <i>Y</i>| ≤ <i>t</i>. Replace each density in turn, using its own sample size. Together with step 2 and continuity, this proves <i>p</i>(<i>ρ</i>) ≤ <i>p</i>(0) for every threshold.</p>
+      <p><strong>Computation.</strong> At <i>ρ</i> = 0 each <i>Z</i> has density sech<sup><i>N</i>−2</sup>(<i>z</i>)/B(½, (<i>N</i> − 2)/2), where B is the beta function. The difference of the two independent variables is symmetric. We integrate one tail against the other sample’s density and double the result.</p>
+      <p><strong>A check for sample sizes 3 and 4.</strong> In that order, exp(<i>Z</i><sub>1</sub>) has density 2/[π(1 + <i>x</i>²)] on <i>x</i> &gt; 0 and exp(<i>Z</i><sub>2</sub>) has distribution function <i>x</i>²/(1 + <i>x</i>²) there. Conditioning on the first gives the one-sided probability (2/π) ∫<sub>0</sub><sup>∞</sup> <i>x</i>²/[(1 + <i>x</i>²)(<i>x</i>² + exp(2|<i>d</i>|))] d<i>x</i> = 1/(1 + exp |<i>d</i>|). The calculator uses the resulting two-sided formula 2/(1 + exp |<i>d</i>|) for this pair of sample sizes.</p>
+      <p>Berger and Boos (1994) also propose a different procedure, in which the largest value is taken over a confidence set for the unknown parameter. That procedure is not used here.</p>
+    </details>
+    <p>In the first figure, the vertical lines are the observed correlations. The common <i>ρ</i> is the average of the two samples in Fisher <i>z</i>, weighted by <i>N</i> − 2. Both curves are scaled to the same height. In the second figure, <i>ρ</i> = 0 and the vertical lines are a difference as large as the observed one, in both directions.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> test compares the following statistic with the standard normal distribution (Fisher, 1921, 1925):</p>
       <div class="eq"><math displaystyle="true"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></mrow></math></div>
@@ -186,7 +218,7 @@
       <tr><th scope="row">Rank-based and bootstrap intervals, for non-normal data</th><td>Bishara &amp; Hittner (2017)</td></tr>
       <tr><th scope="row">Bayesian posterior distribution of <i>ρ</i></th><td>Ly et al. (2018)</td></tr>
       <tr class="group"><th colspan="2">Two correlations, independent samples</th></tr>
-      <tr><th scope="row">Exact <i>p</i>-value (used here)</th><td>Hotelling (1953), Berger &amp; Boos (1994)</td></tr>
+      <tr><th scope="row">Exact <i>p</i>-value (used here)</th><td>Hotelling (1953), proof under Method</td></tr>
       <tr><th scope="row">Fisher <i>z</i> test, approximation (used here)</th><td>Fisher (1921, 1925)</td></tr>
       <tr><th scope="row">Interval for the difference</th><td>Zou (2007)</td></tr>
       <tr class="group"><th colspan="2">Two correlations, same sample</th></tr>
@@ -245,17 +277,6 @@
       return f / (Math.sqrt(x) * s);
     }
 
-    // Power series of 2F1(1/2, 1/2; c; x)
-    function series2F1(c, x) {
-      let term = 1, sum = 1;
-      for (let k = 0; k < 5000; k++) {
-        term *= (k + 0.5) * (k + 0.5) / ((c + k) * (k + 1)) * x;
-        sum += term;
-        if (Math.abs(term) < 1e-17 * Math.abs(sum)) break;
-      }
-      return sum;
-    }
-
     // 16-point Gauss-Legendre rule on [-1, 1]
     const GL = (function (n) {
       const x = [], w = [];
@@ -274,41 +295,71 @@
       return { x, w };
     })(16);
 
-    // Returns { density(t), upperTail(zr), lowerTail(zr) } for sample size N and rho = tanh(zeta)
-    function samplingDistribution(N, zeta) {
-      const c = N - 0.5, s = N - 1.5;
-      const ratio = gammaRatio(N - 1);
-      const lnConst = Math.log((N - 2) * ratio / Math.sqrt(2 * Math.PI)) - 0.5 * lnCosh(zeta);
-      const A1 = 1 / (ratio * ratio * s), sign = N % 2 ? 1 : -1;
-
-      function hyper(z) {
-        const y = 0.5 * Math.exp(lnCosh(z - zeta) - lnCosh(z) - lnCosh(zeta)); // (1 - rho t) / 2
-        const x = 1 - y;                                                       // (1 + rho t) / 2
-        if (N <= 12 && x > 0.5) // same function, written in 1 - x so that the series converges fast
-          return A1 * series2F1(1 - s, y) + sign * Math.pow(y / x, s) * series2F1(c, y);
-        return series2F1(c, x);
-      }
-      function g(z) {
-        return Math.exp(lnConst + 0.5 * lnCosh(z) - s * lnCosh(z - zeta)) * hyper(z);
-      }
-      // Integral of g from zr to infinity (dir = 1) or from minus infinity to zr (dir = -1)
-      function tail(zr, dir) {
-        const h = Math.min(1, 2 / Math.sqrt(s));
-        let sum = 0, a = zr;
-        for (let k = 0; k < 100000; k++) {
-          let part = 0;
-          for (let i = 0; i < 16; i++) part += GL.w[i] * g(a + dir * h * (1 + GL.x[i]) / 2);
-          part *= h / 2; sum += part; a += dir * h;
-          if (dir * (a - zeta) > 0 && part <= 1e-17 * sum) break;
-        }
-        return sum;
-      }
-      return {
-        g,
-        density: t => { const z = Math.atanh(t); return g(z) * Math.exp(2 * lnCosh(z)); },
-        upperTail: zr => tail(zr, 1),
-        lowerTail: zr => tail(zr, -1)
+    // Keep only a few recent inputs. Entries depend on numeric values, never on a DOM node.
+    function recent(fn, capacity = 4) {
+      const cache = new Map();
+      return function (...args) {
+        const key = args.join(",");
+        if (cache.has(key)) return cache.get(key);
+        const value = fn(...args);
+        if (cache.size >= capacity) cache.delete(cache.keys().next().value);
+        cache.set(key, value);
+        return value;
       };
+    }
+
+    // Precompute coefficients once per N. For N <= 12, evaluate on [0,1/2]
+    // using the continuation in 1-x on the other half of the interval.
+    function hyperPolynomial(c, limit) {
+      const coef = [1];
+      let b = 1, power = 1;
+      for (let k = 0; k < 5000; k++) {
+        b *= (k + 0.5) ** 2 / ((c + k) * (k + 1));
+        power *= limit;
+        coef.push(b);
+        if (k > -2 * c + 4 && Math.abs(b) * power < (limit === 1 ? 1e-20 : 2e-18)) break;
+      }
+      return x => {
+        let v = coef[coef.length - 1];
+        for (let j = coef.length - 2; j >= 0; j--) v = coef[j] + x * v;
+        return v;
+      };
+    }
+
+    const samplingConstants = recent(N => {
+      const s = N - 1.5, ratio = gammaRatio(N - 1);
+      const direct = hyperPolynomial(N - 0.5, N <= 12 ? 0.5 : 1);
+      const alt = N <= 12 ? hyperPolynomial(1 - s, 0.5) : null;
+      const A = 1 / (ratio * ratio * s), sign = N % 2 ? 1 : -1;
+      function hyper(x) {
+        if (!alt || x <= 0.5) return direct(x);
+        const y = 1 - x;
+        return A * alt(y) + sign * Math.pow(y / x, s) * direct(y);
+      }
+      return { hyper, C: (N - 2) * ratio / Math.sqrt(2 * Math.PI) };
+    }, 8);
+
+    // In the integrals, advance the offset u from zeta to keep small steps accurate.
+    function samplingDistribution(N, zeta) {
+      const s = N - 1.5, rho = Math.tanh(zeta);
+      const { hyper, C } = samplingConstants(N), c0 = C / Math.sqrt(Math.cosh(zeta));
+      function shifted(u) {
+        const z = zeta + u;
+        return c0 * Math.sqrt(Math.cosh(z)) * Math.exp(-s * lnCosh(u)) * hyper((1 + rho * Math.tanh(z)) / 2);
+      }
+      function tail(zr, dir) {
+        const h = Math.min(1.3, 2.3 / Math.sqrt(s)), a = dir * (zr - zeta);
+        let sum = 0;
+        for (let k = 0; k < 100000; k++) {
+          const mid = a + (k + 0.5) * h;
+          let part = 0;
+          for (let i = 0; i < GL.x.length; i++) part += GL.w[i] * shifted(dir * (mid + 0.5 * h * GL.x[i]));
+          sum += part;
+          if (mid > 0 && part <= 2e-16 * sum) break;
+        }
+        return sum * h / 2;
+      }
+      return { g: z => shifted(z - zeta), upperTail: z => tail(z, 1), lowerTail: z => tail(z, -1) };
     }
 
     // Root of an increasing function: expand a bracket around x0, then Brent's method
@@ -339,17 +390,17 @@
     }
 
     // Exact equal-tailed interval: P(R >= r | lower) = alpha/2 and P(R <= r | upper) = alpha/2
-    function exactCI(r, N, alpha) {
+    const exactCI = recent((r, N, alpha) => {
       const zr = Math.atanh(r), se = 1 / Math.sqrt(N - 2), q = Math.log(alpha / 2), k = invNorm(1 - alpha / 2);
       const zLower = solveIncreasing(x =>  Math.log(samplingDistribution(N, x).upperTail(zr)) - q, zr - k * se, se);
       const zUpper = solveIncreasing(x => -Math.log(samplingDistribution(N, x).lowerTail(zr)) + q, zr + k * se, se);
       return { lower: Math.tanh(zLower), upper: Math.tanh(zUpper), zLower, zUpper };
-    }
+    }, 8);
 
     // Fisher z approximation, for comparison (needs N > 3)
     function fisherCI(r, N, alpha) {
       const z = Math.atanh(r), d = invNorm(1 - alpha / 2) / Math.sqrt(N - 3);
-      return { lower: Math.tanh(z - d), upper: Math.tanh(z + d) };
+      return { lower: Math.tanh(z - d), upper: Math.tanh(z + d), zLower: z - d, zUpper: z + d };
     }
 
     // Standard normal quantile (Acklam's approximation)
@@ -380,64 +431,79 @@
       return Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + f);
     }
 
-    // ===== Exact test of rho1 = rho2, two independent samples =====
-    // D = artanh r1 - artanh r2. For a common rho = tanh(zeta), P(|D| >= d) follows from the exact
-    // sampling distributions of r1 and r2. The exact p-value is the largest P over all values of rho.
-
     // 6-point Gauss-Legendre rule on [0, 1]
     const G6 = { x: [0.033765242898424, 0.169395306766868, 0.380690406958402, 0.619309593041598, 0.830604693233132, 0.966234757101576],
                  w: [0.085662246189585, 0.180380786524069, 0.233956967286346, 0.233956967286346, 0.180380786524069, 0.085662246189585] };
 
-    // Grid for the integral over the sample with the larger N, relative to zeta: from -reach to shift + reach
-    function differenceGrid(Nlarge, Nsmall, d) {
-      const s = Nlarge - 1.5, unit = 1 / Math.sqrt(s), h = Math.min(0.25, 0.5 * unit);
-      let reach = unit;
-      while (s * lnCosh(reach) - reach / 2 < 38) reach *= 1.1;
-      const shift = Math.min(40 * unit, d * (Nsmall - 1.5) / (Nlarge + Nsmall - 3)); // where the integrand peaks for a large d
-      return { h, n: Math.ceil((shift + 2 * reach) / h), start: -reach };
-    }
-
-    // P(|D| >= d) for a common rho = tanh(zeta)
-    function pCommon(N1, N2, d, zeta) {
-      const L = Math.max(N1, N2), S = Math.min(N1, N2), big = samplingDistribution(L, zeta), small = samplingDistribution(S, zeta);
-      const { h, n, start } = differenceGrid(L, S, d);
-      let total = 0;
-      for (const side of [1, -1]) { // side 1: small sample above the large one by d or more. side -1: below
-        let outer = null, sum = 0;
-        for (let i = n; i >= 0; i--) {
-          const v = zeta + side * (start + i * h), a = v + side * d;
-          if (outer === null) outer = side > 0 ? small.upperTail(a) : small.lowerTail(a);
-          else for (let k = 0; k < 6; k++) outer += h * G6.w[k] * small.g(a + side * h * G6.x[k]);
-          sum += big.g(v) * outer;
+    // ===== Two independent samples =====
+    // See the proof on the page. For |atanh(R1)-atanh(R2)|, the largest
+    // two-sided tail probability occurs at common rho=0 for every N1,N2 >= 3.
+    // The corresponding Fisher z density is sech(z)^(N-2) / B(1/2,(N-2)/2).
+    const nullDistribution = recent(N => {
+      const m = N - 2, C = 1 / (Math.sqrt(Math.PI) * gammaRatio(m / 2));
+      function g(z) { return C * Math.exp(-m * lnCosh(z)); }
+      function upperPositive(z) {
+        const h = Math.min(1, 2 / Math.sqrt(m));
+        let sum = 0;
+        for (let k = 0; k < 100; k++) {
+          const mid = z + (k + 0.5) * h;
+          let part = 0;
+          for (let j = 0; j < GL.x.length; j++) part += GL.w[j] * g(mid + h * GL.x[j] / 2);
+          sum += part;
+          if (part <= 1e-16 * sum) break;
         }
-        total += h * sum;
+        return h * sum / 2;
       }
-      return Math.min(1, total);
-    }
+      return { g, upperPositive };
+    });
 
-    // Largest (and smallest) P(|D| >= d) over all rho. P is the same for rho and -rho, so zeta >= 0 suffices
-    function exactComparison(r1, N1, r2, N2) {
+    // Moving from x to x-h adds the area under the broader density on one panel.
+    // The trapezoidal rule for the outer integral uses the narrower density.
+    // The outer grid ends where the density is less than exp(-46) times its peak.
+    const nullPair = recent((L, S) => {
+      const large = nullDistribution(L), small = nullDistribution(S), m = L - 2;
+      const h = Math.min(0.23, 0.45 / Math.sqrt(m));
+      const k = Math.ceil(Math.asinh(Math.sqrt(Math.expm1(92 / m))) / h);
+      const weight = Float64Array.from({ length: k + 1 }, (_, i) => h * large.g(i * h));
+      function probability(d) {
+        if (d === 0) return 1;
+        if (L === 4 && S === 3) return 2 / (1 + Math.exp(d));
+        let outer = small.upperPositive(d + k * h), total = weight[k] * outer;
+        for (let i = k - 1; i >= -k; i--) {
+          const a = d + i * h;
+          let part = 0;
+          for (let j = 0; j < 6; j++) part += G6.w[j] * small.g(a + h * G6.x[j]);
+          outer += h * part;
+          total += weight[Math.abs(i)] * outer;
+        }
+        return Math.min(1, 2 * total);
+      }
+      function density(x) {
+        let sum = weight[0] * small.g(x);
+        for (let i = 1; i <= k && weight[i] > 1e-17; i++)
+          sum += weight[i] * (small.g(x - i*h) + small.g(x + i*h));
+        return sum;
+      }
+      return { probability, density };
+    });
+
+    const differenceLaw = (n1, n2) => nullPair(Math.max(n1, n2), Math.min(n1, n2));
+    const exactComparison = recent((r1, N1, r2, N2) => {
       const d = Math.abs(Math.atanh(r1) - Math.atanh(r2));
-      if (d === 0) return { p: 1, low: 1, zeta: 0 };
-      const grid = [0, 0.2, 0.4, 0.6, 0.8, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 12], P = grid.map(z => pCommon(N1, N2, d, z));
-      let k = P.indexOf(Math.max(...P)), best = { p: P[k], zeta: grid[k] };
-      let a = grid[Math.max(0, k - 1)], b = grid[Math.min(grid.length - 1, k + 1)];
-      if (k > 0 && k < grid.length - 1) for (let i = 0; i < 14; i++) { // golden-section search around the largest value
-        const g = 0.381966, x = a + g * (b - a), y = b - g * (b - a), px = pCommon(N1, N2, d, x), py = pCommon(N1, N2, d, y);
-        if (px > best.p) best = { p: px, zeta: x };
-        if (py > best.p) best = { p: py, zeta: y };
-        if (px > py) b = y; else a = x;
-      }
-      return { ...best, low: Math.min(...P) };
-    }
+      return { p: differenceLaw(N1, N2).probability(d), d, zeta: 0 };
+    });
 
-    // Density of artanh r1 - artanh r2 for a common rho = tanh(zeta), at the values xs
-    function differenceDensity(N1, N2, zeta, xs) {
-      const first = N1 >= N2, big = samplingDistribution(Math.max(N1, N2), zeta), small = samplingDistribution(Math.min(N1, N2), zeta);
-      const { h, n, start } = differenceGrid(Math.max(N1, N2), Math.min(N1, N2), 0), v = [], w = [];
-      for (let i = 0; i <= n; i++) { v.push(zeta + start + i * h); w.push(h * big.g(v[i])); }
-      return xs.map(x => { let s = 0; for (let i = 0; i <= n; i++) if (w[i] > 1e-14) s += w[i] * small.g(v[i] + (first ? -x : x)); return s; });
-    }
+    // One half of the symmetric density suffices. Reuse it for every pair of r values.
+    const differenceCurve = recent((L, S) => {
+      const { density } = nullPair(L, S), peak = density(0);
+      const dx = Math.sqrt(1 / (L - 2) + 1 / (S - 2)) / 24, points = [[0, 1]];
+      for (let i = 1; i <= 420; i++) {
+        const x = i * dx, y = density(x) / peak;
+        points.push([x, y]);
+        if (y < 0.00005) break;
+      }
+      return { points, peak, end: points[points.length - 1][0] };
+    });
 
     // Fisher z test, an approximation (needs N > 3)
     function fisherTest(r1, N1, r2, N2) {
@@ -473,24 +539,24 @@
         (id === "level" ? `<div class="choices" role="group" aria-label="Common confidence levels">${LEVELS.map(v => `<button type="button" data-level="${v}">${v}%</button>`).join("")}</div>` : "");
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
-      f.slider.setAttribute("aria-labelledby", "");
+      
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
       f.slider.addEventListener("input", () => {
         const v = Number(f.slider.value);
         f.input.value = f.type === "r" ? v.toFixed(2) : f.type === "n" ? SIZES[v] : +v.toFixed(1);
-        update(true);
+        queueUpdate();
       });
-      f.input.addEventListener("input", () => update(true));
+      f.input.addEventListener("input", () => queueUpdate());
       f.input.addEventListener("keydown", e => { // arrow keys step the value
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
         const v = parseNumber(f.input.value);
         if (!Number.isFinite(v)) return;
         e.preventDefault();
-        const next = v + (f.type === "r" ? 0.01 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1), [lo, hi] = { r: [-0.99, 0.99], n: [3, 1e9], level: [1, 99] }[f.type];
-        if (next >= lo && next <= hi) { f.input.value = String(+next.toFixed(10)); update(true); }
+        const next = v + (f.type === "r" ? 0.01 : f.type === "level" && v >= 99 ? 0.1 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1), [lo, hi] = { r: [-0.99, 0.99], n: [3, 1e9], level: [1, 99.9999] }[f.type];
+        if (next >= lo && next <= hi) { f.input.value = String(+next.toFixed(10)); queueUpdate(); }
       });
     }
-    for (const b of all("[data-level]")) b.addEventListener("click", () => { $("level").value = b.dataset.level; update(true); });
+    for (const b of all("[data-level]")) b.addEventListener("click", () => { $("level").value = b.dataset.level; queueUpdate(); });
 
     // Accepts 0.42, 0,42, .42 and a typographic minus sign
     function parseNumber(s) {
@@ -500,11 +566,14 @@
     const minus = s => s.replace("-", "−");
     const fixed = (x, d) => minus((Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d));
     const plain = x => minus(String(+x.toPrecision(10)));
-    const corr = x => { const t = plain(x); return /\.\d\d/.test(t) ? t : fixed(x, 2); }; // at least two decimals
+    const corr = x => {
+      const t = String(x);
+      return /e/.test(t) || /\.\d\d/.test(t) ? minus(t) : fixed(x, 2);
+    };
     const apaNumber = (x, d) => fixed(x, d).replace(/^(−?)0\./, "$1.");
     // number of decimals: more for narrow intervals, and raised until no value rounds to 1 or -1
-    function decimals(d, values) { while (d < 12 && values.some(x => Math.abs(Number(x.toFixed(d))) === 1)) d++; return d; }
-    const widthDecimals = w => Math.min(12, Math.max(4, Math.ceil(-Math.log10(w)) + 2));
+    function decimals(d, values) { while (d < 16 && values.some(x => Math.abs(Number(x.toFixed(d))) === 1)) d++; return d; }
+    const widthDecimals = w => Math.min(16, Math.max(4, Math.ceil(-Math.log10(w)) + 2));
 
     const visible = () => mode === "one" ? ["r", "n", "level"] : ["r1", "n1", "r2", "n2", "level"];
 
@@ -515,8 +584,11 @@
         const f = FIELDS[id], raw = f.input.value.replace(/\s/g, "");
         const x = v[id] = f.type === "n" ? (/^\d+$/.test(raw) ? Number(raw) : NaN) : parseNumber(raw);
         const ok = f.type === "r" ? Math.abs(x) < 1 : f.type === "n" ? x >= 3 && x <= 1e9 : x >= 1 && x <= 99.9999;
-        if (!ok) { bad.push(id); text = text || (f.type === "r" ? "Enter a correlation between −1 and 1." : f.type === "n" ? "Enter the sample size as a whole number from 3 to 1,000,000,000." : "Enter a confidence level between 1 and 99.9999."); }
-        else f.slider.value = f.type === "n" ? sizeIndex(x) : x;
+        if (!ok) { bad.push(id); text = text || (f.type === "r" ? "Enter a correlation strictly between −1 and 1." : f.type === "n" ? "Enter the sample size as a whole number from 3 to 1,000,000,000." : "Enter a confidence level between 1 and 99.9999."); }
+        else {
+          f.slider.value = f.type === "n" ? sizeIndex(x) : x;
+          if (f.type === "n") f.slider.setAttribute("aria-valuetext", String(SIZES[sizeIndex(x)]));
+        }
       }
       for (const id in FIELDS) FIELDS[id].input.setAttribute("aria-invalid", bad.includes(id));
       for (const b of all("[data-level]")) b.setAttribute("aria-pressed", Number(b.dataset.level) === v.level);
@@ -533,136 +605,258 @@
     }
 
     // ===== Result =====
-    let counted = false;
+    let counted = false, frame = 0, lastTwo = "", lastOne = "";
     function update(byUser) {
-      if (byUser === true && !counted && window.plausible) { counted = true; plausible("compute_clicked"); } // optional analytics
+      if (byUser === true && !counted && window.plausible) { counted = true; plausible("compute_clicked"); }
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
       const v = read();
       for (const e of all(".result")) e.classList.toggle("stale", !v);
       $("copy").disabled = !v;
       if (!v) return;
-      const alpha = 1 - v.level / 100, lev = plain(v.level);
+      const alpha = (100 - v.level) / 100, lev = plain(v.level);
       for (const e of all(".level")) e.textContent = lev;
       if (mode === "one") showOne(v.r, v.n, alpha, lev); else showTwo(v, alpha, lev);
+    }
+    function queueUpdate() {
+      if (frame) return;
+      $("copy").disabled = true;
+      frame = requestAnimationFrame(() => { frame = 0; update(true); });
+    }
+
+    // Retain meaningful digits at the boundaries, even when tanh(z) rounds to 1.
+    const shortExp = (v, d) => v.toExponential(d).replace(/\.?0+e/, "e").replaceAll("-", "−");
+    function bound(z, d, apa = false) {
+      const t = Math.tanh(z);
+      if (Math.abs(z) > 14 || (d >= 16 && Math.abs(z) > 9) || (Math.abs(Number(t.toFixed(d))) === 1 && d >= 16)) {
+        const gap = 2 / (Math.exp(2 * Math.abs(z)) + 1);
+        return (z < 0 ? "−1 + " : "1 − ") + shortExp(gap, 8);
+      }
+      const digits = decimals(d, [t]);
+      return apa ? apaNumber(t, digits) : fixed(t, digits);
+    }
+    function observed(x, d) {
+      if (Math.abs(x) > 0.9999999999 || (x && Math.abs(x) < 1e-10)) return corr(x);
+      return apaNumber(x, d);
     }
 
     function showOne(r, N, alpha, lev) {
       const ci = exactCI(r, N, alpha), limits = [ci.lower, ci.upper], base = widthDecimals(ci.upper - ci.lower);
       const d = decimals(base, limits), da = decimals(base - 2, [r, ...limits]);
-      $("lower").textContent = fixed(ci.lower, d); $("upper").textContent = fixed(ci.upper, d);
+      $("lower").textContent = bound(ci.zLower, d); $("upper").textContent = bound(ci.zUpper, d);
       const f = N > 3 ? fisherCI(r, N, alpha) : null;
-      $("f-lower").textContent = f ? fixed(f.lower, d) : "undefined"; $("f-upper").textContent = f ? fixed(f.upper, d) : "undefined";
-      $("apa").innerHTML = `<i>r</i>(${N - 2}) = ${apaNumber(r, da)}, ${lev}% CI [${apaNumber(ci.lower, da)}, ${apaNumber(ci.upper, da)}]`;
-      $("caption").innerHTML = `Sampling distributions of <i>r</i> if <i>ρ</i> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(6))}%.`;
-      drawOne({ r, N, ...ci, d: decimals(base - 1, limits) });
+      $("f-lower").textContent = f ? bound(f.zLower, d) : "—"; $("f-upper").textContent = f ? bound(f.zUpper, d) : "—";
+      $("apa").innerHTML = `<i>r</i>(${N - 2}) = ${observed(r, da)}, ${lev}% CI [${bound(ci.zLower, da, true)}, ${bound(ci.zUpper, da, true)}]`;
+      const zAxis = useZ(N, Math.max(Math.abs(ci.zLower), Math.abs(ci.zUpper), Math.abs(Math.atanh(r))));
+
+      $("caption").innerHTML = `Sampling distributions of <i>r</i> if <i>ρ</i> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "");
+      const key = [r, N, alpha, figureWidth()].join(",");
+      if (lastOne !== key) {
+        drawOne({ r, N, ...ci, d: decimals(base - 1, limits), zAxis });
+        lastOne = key; lastTwo = "";
+      }
     }
 
-    const pText = p => p < 0.0001 ? "< 0.0001" : p.toFixed(4);
+    // If ordinary rounding obscures the significance threshold, report extra digits.
+    function pText(p, alpha, apa = false) {
+      const digits = apa ? 3 : 4;
+      const limit = Math.min(10 ** -digits, 10 ** Math.floor(Math.log10(Math.max(alpha, 1e-7)) + 1e-9));
+      const fmt = (v, k) => apa ? apaNumber(v, k) : fixed(v, k);
+      if (p < limit * (1 - 1e-10)) return "< " + fmt(limit, Math.round(-Math.log10(limit)));
+      if (p < 1 && p > 1 - 0.5 * 10 ** -digits) return "> " + fmt(1 - 10 ** -digits, digits);
+      let k = Math.max(digits, Math.ceil(-Math.log10(Math.max(p, 1e-10)) - 1e-10));
+      while (k < 10 && Math.abs(p - alpha) > 1e-12 && (Number(p.toFixed(k)) - alpha) * (p - alpha) <= 1e-17) k++;
+      return (apa ? "= " : "") + fmt(p, k);
+    }
+    const escaped = t => t.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     function showTwo(v, alpha, lev) {
       const c1 = exactCI(v.r1, v.n1, alpha), c2 = exactCI(v.r2, v.n2, alpha), e = exactComparison(v.r1, v.n1, v.r2, v.n2);
-      const d = decimals(Math.max(widthDecimals(c1.upper - c1.lower), widthDecimals(c2.upper - c2.lower)), [c1.lower, c1.upper, c2.lower, c2.upper]);
+      const base = Math.max(widthDecimals(c1.upper - c1.lower), widthDecimals(c2.upper - c2.lower));
+      const d = decimals(base, [c1.lower, c1.upper, c2.lower, c2.upper]);
       [[v.r1, v.n1, c1], [v.r2, v.n2, c2]].forEach(([r, n, c], i) => {
-        const k = i + 1; $("e" + k).textContent = corr(r); $("m" + k).textContent = n; $("l" + k).textContent = fixed(c.lower, d); $("u" + k).textContent = fixed(c.upper, d);
+        const k = i + 1; $("e" + k).textContent = corr(r); $("m" + k).textContent = n;
+        $("l" + k).textContent = bound(c.zLower, d); $("u" + k).textContent = bound(c.zUpper, d);
       });
-      $("p").textContent = pText(e.p);
+      const pv = pText(e.p, alpha);
+      $("p").textContent = pv;
       const f = v.n1 > 3 && v.n2 > 3 ? fisherTest(v.r1, v.n1, v.r2, v.n2) : null;
-      $("stat").innerHTML = f ? ", <i>z</i>&nbsp;=&nbsp;" + fixed(f.z, 3) : ""; $("p-fisher").textContent = f ? pText(f.p) : "undefined";
-      $("verdict").innerHTML = `The difference is ${e.p <= alpha ? "" : "not "}statistically significant at <i>α</i>&nbsp;=&nbsp;${plain(+alpha.toPrecision(6))}.`;
-      $("range").innerHTML = e.p < 0.0001 ? "For the present input, all values of <i>p</i>(<i>ρ</i>) are below 0.0001." : e.p === 1 ? "" : `For the present input, <i>p</i>(<i>ρ</i>) lies between ${e.low.toFixed(4)} and ${e.p.toFixed(4)}. The largest value occurs at <i>ρ</i>&nbsp;=&nbsp;${fixed(Math.tanh(e.zeta), 2)}.`;
-      const da = decimals(2, [v.r1, v.r2]);
-      $("apa").innerHTML = `<i>r</i><sub>1</sub>(${v.n1 - 2}) = ${apaNumber(v.r1, da)}, <i>r</i><sub>2</sub>(${v.n2 - 2}) = ${apaNumber(v.r2, da)}, <i>p</i>&nbsp;${e.p < 0.001 ? "<&nbsp;.001" : "=&nbsp;" + apaNumber(e.p, 3)}`;
-      // common correlation for the first figure: average in Fisher z, weighted by N - 2
+      $("stat").innerHTML = f ? ", <i>z</i>&nbsp;=&nbsp;" + fixed(f.z, 3) : " (requires both sample sizes above 3)";
+      $("p-fisher").textContent = f ? pText(f.p, alpha) : "—";
+      const al = plain(+alpha.toPrecision(10));
+      $("verdict").innerHTML = Math.abs(e.p - alpha) <= 1e-12
+        ? `The <i>p</i>-value is at the decision boundary (<i>α</i>&nbsp;=&nbsp;${al}) to numerical precision.`
+        : `The difference is ${e.p <= alpha ? "" : "not "}statistically significant at <i>α</i>&nbsp;=&nbsp;${al}.`;
+      let da = decimals(Math.max(2, base - 2), [v.r1, v.r2]);
+      while (da < 16 && v.r1 !== v.r2 && observed(v.r1, da) === observed(v.r2, da)) da++;
+      const obs = x => da === 16 ? corr(x) : observed(x, da);
+      $("apa").innerHTML = `<i>r</i><sub>1</sub>(${v.n1 - 2}) = ${obs(v.r1)}, <i>r</i><sub>2</sub>(${v.n2 - 2}) = ${obs(v.r2)}, <i>p</i>&nbsp;${escaped(pText(e.p, alpha, true))}`;
+      const key = [v.r1, v.r2, v.n1, v.n2, pv, figureWidth()].join(",");
+      if (lastTwo === key) return;
+      lastTwo = key; lastOne = "";
       const z0 = (Math.atanh(v.r1) * (v.n1 - 2) + Math.atanh(v.r2) * (v.n2 - 2)) / (v.n1 + v.n2 - 4);
-      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span style="white-space:nowrap"><i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub> = ${fixed(Math.tanh(z0), decimals(2, [Math.tanh(z0)]))}</span>${v.n1 === v.n2 ? ". The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "."}`;
-      $("caption2").innerHTML = "Distribution of the difference if <i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub>.";
-      drawTwo(v, z0); drawDifference(v, e);
+      const zAxis = useZ(Math.min(v.n1, v.n2), Math.max(Math.abs(z0), Math.abs(Math.atanh(v.r1)), Math.abs(Math.atanh(v.r2))));
+      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span style="white-space:nowrap"><i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub> = ${bound(z0, 2)}</span>.` + (v.n1 === v.n2 ? " The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "");
+      drawTwo(v, z0, zAxis);
+      drawDifference(v, e, pv);
     }
 
-    // ===== Figure =====
-    const FS = 16, LH = 22;
-    // horizontal axis from x0 to x1: returns the position function and the svg of the axis
-    function axis(W, padL, padR, y, x0, x1, title) {
-      const X = t => padL + (t - x0) / (x1 - x0) * (W - padL - padR);
-      const raw = (x1 - x0) / (W < 560 ? 5.4 : 7), p10 = 10 ** Math.floor(Math.log10(raw) + 1e-9), k0 = [1, 2, 5, 10].find(k => k * p10 >= raw * (1 - 1e-9)), step = k0 * p10;
-      const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
-      let s = `<path d="M${padL} ${y}H${W - padR}" stroke="#000" stroke-width="2"/>`;
-      for (let k = Math.ceil(x0 / step - 1e-9); k * step <= x1 + 1e-9 * step; k++)
-        s += `<path d="M${X(k * step)} ${y}v7" stroke="#000" stroke-width="2"/><text x="${X(k * step)}" y="${y + 8 + LH}" text-anchor="middle">${fixed(k * step, dec)}</text>`;
-      return { X, svg: s + `<text x="${(padL + W - padR) / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">${title}</text>` };
-    }
+    // ===== Figures =====
+    const FS = 16, LH = 22, colors = ["#0a4bff", "#e3000f"];
+    const figureWidth = () => Math.max(240, $("plot").clientWidth || 480);
     function show(W, H, content, id = "plot") {
       const svg = $(id); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
       svg.innerHTML = `<g font-size="${FS}" fill="#000">${content}</g>`;
     }
-    const figureWidth = () => Math.max(240, $("plot").clientWidth || 480);
-
-    // sampling distribution of r on a grid that is even in Fisher z, scaled to height 1
-    function curve(N, z0, extra) {
-      const dist = samplingDistribution(N, z0), w = 1 / Math.sqrt(N - 2), pts = [];
-      for (let i = -300; i <= 300; i++) { const t = Math.tanh(z0 + 9 * w * i / 300); if (Math.abs(t) < 1 - 1e-9) pts.push([t, dist.density(t)]); }
-      pts.push([extra, dist.density(extra)]); pts.sort((a, b) => a[0] - b[0]);
-      let peak = [0, 0];
-      for (const p of pts) if ((Math.abs(p[0]) < 0.985 || N > 4) && p[1] > peak[1]) peak = p;
-      return { pts: pts.map(p => [p[0], p[1] / peak[1]]), mode: peak[0] };
+    // r₁ and r₂ as r with a lowered digit
+    function subscripts(t) {
+      return t.split(/([₁₂])/).map((p, i) => i % 2 ? `<tspan dy="4" font-size="12">${p === "₁" ? 1 : 2}</tspan>` : i && p ? `<tspan dy="-4">${p}</tspan>` : p).join("");
     }
-    const label = (x, y, t, color) => `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" stroke="#fff" stroke-width="5" paint-order="stroke">${t}</text>`;
-    const halfWidth = t => t.length * FS * 0.27 + 4;
-
+    const halfWidth = t => t.length * FS * 0.28 + 4;
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const label = (x, y, t, color = "#000") => `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" stroke="#fff" stroke-width="5" paint-order="stroke">${subscripts(t)}</text>`;
+    // axis in Fisher z with tick marks at round values of r
+    function stretchedAxis(W, y, z0, z1) {
+      const pad = 34, X = z => pad + (z - z0) / (z1 - z0) * (W - 2 * pad), used = [];
+      let s = `<path d="M${pad} ${y}H${W - pad}" stroke="#000" stroke-width="2"/>`;
+      const order = [0, 0.9, 0.99, 0.999, 0.9999, 0.5, 0.8, 0.95, 0.98, 0.995, 0.998, 0.99999, 0.7, 0.6, 0.4, 0.2, 0.9995, 0.9998];
+      for (const r of order.flatMap(r => r ? [r, -r] : [0])) {
+        const z = Math.atanh(r), x = X(z), t = minus(String(r)), half = t.length * 4.6 + 5;
+        if (z < z0 || z > z1 || used.some(u => Math.abs(u[0] - x) < u[1] + half)) continue;
+        used.push([x, half]);
+        s += `<path d="M${x} ${y}v7" stroke="#000" stroke-width="2"/><text x="${x}" y="${y + 8 + LH}" text-anchor="middle">${t}</text>`;
+      }
+      return { X, svg: s + `<text x="${W / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">Correlation (stretched axis)</text>` };
+    }
+    function axis(W, y, x0, x1, title) {
+      const span = x1 - x0;
+      const maxDigits = Math.max(0, Math.ceil(-Math.log10(span / 5)));
+      const len = maxDigits + (maxDigits ? 1 : 0) + (x0 < 0 ? 1 : 0) + Math.max(1, Math.floor(Math.log10(Math.max(1, Math.abs(x0), Math.abs(x1)))) + 1);
+      const pad = Math.max(26, Math.ceil(len * 5 + 6)), inner = W - 2 * pad;
+      const X = t => pad + (t - x0) / span * inner;
+      const raw = span / Math.max(2, Math.min(6, inner / Math.max(54, 13 + 9 * len)));
+      const p10 = 10 ** Math.floor(Math.log10(raw) + 1e-9);
+      const step = ([1, 2, 5, 10].find(k => k * p10 >= raw * (1 - 1e-9)) || 10) * p10;
+      const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+      let s = `<path d="M${pad} ${y}H${W - pad}" stroke="#000" stroke-width="2"/>`;
+      const start = Math.ceil(x0 / step - 1e-9);
+      for (let i = 0; i < 16; i++) {
+        const tick = (start + i) * step;
+        if (tick > x1 + 1e-9 * step) break;
+        s += `<path d="M${X(tick)} ${y}v7" stroke="#000" stroke-width="2"/><text x="${X(tick)}" y="${y + 8 + LH}" text-anchor="middle">${fixed(tick, dec)}</text>`;
+      }
+      return { X, svg: s + `<text x="${W / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">${title}</text>` };
+    }
+    // Draw the density with respect to the displayed variable. The Fisher scale
+    // remains finite for N=3 and informative when r is very close to a boundary.
+    function useZ(N, z) { return N <= 4 || z + 3 / Math.sqrt(N - 2) > 2.85; }
+    const curve = recent((N, z0, zAxis) => {
+      const dist = samplingDistribution(N, z0), w = 1 / Math.sqrt(N - 2);
+      const xy = z => [zAxis ? z : Math.tanh(z), dist.g(z) * (zAxis ? 1 : Math.cosh(z) ** 2)];
+      const reach = N < 7 ? 13 : 7, pts = [];
+      let mode = [0, 0];
+      const count = Math.ceil(reach * 22);
+      for (let i = -count; i <= count; i++) {
+        const p = xy(z0 + w * i / 22);
+        pts.push(p); if (p[1] > mode[1]) mode = p;
+      }
+      return { pts, xy, mode: mode[0], peak: mode[1] };
+    }, 8);
+    function axesFor(W, y0, curves, obs, zAxis) {
+      let x0 = Math.min(...obs), x1 = Math.max(...obs);
+      for (const c of curves) for (const [x, y] of c.pts) if (y > c.peak * 0.0007) {
+        x0 = Math.min(x, x0); x1 = Math.max(x, x1);
+      }
+      const m = 0.025 * (x1 - x0);
+      x0 -= m; x1 += m;
+      if (!zAxis) { x0 = Math.max(-1, x0); x1 = Math.min(1, x1); }
+      const inR = zAxis && Math.min(...obs.map(Math.abs)) < 5.5; // beyond that, r has too many nines for a tick label
+      return { ...(inR ? stretchedAxis(W, y0, x0, x1) : axis(W, y0, x0, x1, zAxis ? "Fisher z = artanh r" : "Correlation")), x0, x1 };
+    }
+    function makePaths(X, y0, plotH) {
+      const path = pts => pts.map(([x, v], i) => (i ? "L" : "M") + X(x).toFixed(2) + " " + (y0 - v * plotH).toFixed(2)).join("");
+      const area = q => q.length > 1 ? path(q) + `L${X(q[q.length - 1][0])} ${y0}L${X(q[0][0])} ${y0}Z` : "";
+      return { path, area };
+    }
+    function pairLabels(W, y, x, text) {
+      const half = text.map(halfWidth), a = x[0] <= x[1] ? 0 : 1, b = 1 - a;
+      const pos = x.map((p, i) => clamp(p, half[i], W - half[i]));
+      const gap = half[0] + half[1] + 8;
+      if (2 * gap > W) return text.map((t, i) => label(W / 2, y + i * LH, t, colors[i])).join("");
+      if (pos[b] - pos[a] < gap) {
+        pos[a] = clamp((pos[a] + pos[b] - gap) / 2, half[a], W - half[b] - gap);
+        pos[b] = pos[a] + gap;
+      }
+      return text.map((t, i) => label(pos[i], y, t, colors[i])).join("");
+    }
+    const needsLine = (W, t) => 2 * (halfWidth(t[0]) + halfWidth(t[1]) + 8) > W;
     function drawOne(s) {
-      const W = figureWidth(), pad = 36, top = 2 * LH + 12, plotH = W < 420 ? 170 : 210, y0 = top + plotH;
-      const curves = [s.zLower, s.zUpper].map(z0 => curve(s.N, z0, s.r));
-      const xs = curves.flatMap(c => c.pts.filter(p => p[1] > 0.004).map(p => p[0]));
-      let x0 = Math.min(...xs), x1 = Math.max(...xs);
-      if (x0 < -0.9) x0 = -1;
-      if (x1 > 0.9 && 1 - x1 < 0.25 * (x1 - x0)) x1 = 1;
-      const { X, svg } = axis(W, pad, pad, y0, x0, x1, "Correlation");
-      const path = pts => pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(2) + " " + (y0 - Math.min(p[1], 1) * plotH).toFixed(2)).join("");
-      const area = pts => pts.length > 1 ? path(pts) + `L${X(pts[pts.length - 1][0])} ${y0}L${X(pts[0][0])} ${y0}Z` : "";
-      const [lo, up] = curves.map(c => c.pts.filter(p => p[0] >= x0 - 1e-12 && p[0] <= x1 + 1e-12)), xr = X(s.r);
-      // names above the peaks, on either side of the line of the observed r
-      const text1 = "ρ = " + fixed(s.lower, s.d), text2 = "ρ = " + fixed(s.upper, s.d), half = t => t.length * FS * 0.27 + 4;
-      let c1 = Math.max(half(text1), Math.min(X(curves[0].mode), xr - half(text1) - 6)), c2 = Math.min(W - half(text2), Math.max(X(curves[1].mode), xr + half(text2) + 6));
-      const gap = half(text1) + half(text2) + 6; // keep the two names apart
-      if (c2 - c1 < gap) { if (c2 > W / 2) c1 = c2 - gap; else c2 = c1 + gap; }
-      const name = (x, y, t, color) => `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" stroke="#fff" stroke-width="5" paint-order="stroke">${t}</text>`;
-      const tr = "r = " + corr(s.r), xt = Math.min(W - half(tr), Math.max(half(tr), xr));
-      show(W, y0 + 2 * LH + 20, `
-        <path d="${area(lo.filter(p => p[0] >= s.r))}" fill="#0a4bff" fill-opacity=".45"/><path d="${area(up.filter(p => p[0] <= s.r))}" fill="#e3000f" fill-opacity=".45"/>
-        <path d="${path(lo)}" fill="none" stroke="#0a4bff" stroke-width="4" stroke-linejoin="round"/><path d="${path(up)}" fill="none" stroke="#e3000f" stroke-width="4" stroke-linejoin="round"/>
-        ${svg}<path d="M${xr} ${LH + 4}V${y0}" stroke="#000" stroke-width="3"/>
-        ${name(xt, LH - 4, tr, "#000")}${name(c1, 2 * LH + 2, text1, "#0a4bff")}${name(c2, 2 * LH + 2, text2, "#e3000f")}`);
+      const W = figureWidth(), zAxis = s.zAxis;
+      const text = [s.zLower, s.zUpper].map(z => "ρ = " + bound(z, s.d));
+      const top = 2 * LH + 12 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 170 : 210, y0 = top + plotH;
+      const curves = [s.zLower, s.zUpper].map(z0 => curve(s.N, z0, zAxis));
+      const zr = Math.atanh(s.r), obs = zAxis ? zr : s.r;
+      const { X, svg, x0, x1 } = axesFor(W, y0, curves, [obs], zAxis);
+      const { path, area } = makePaths(X, y0, plotH);
+      const peak = Math.max(...curves.map(c => c.peak));
+      let fill = "", lines = "";
+      curves.forEach((c, i) => {
+        const pts = c.pts.filter(([x]) => x >= x0 && x <= x1);
+        pts.push([obs, c.xy(zr)[1]]);
+        pts.sort((a,b) => a[0] - b[0]);
+        const scaled = pts.map(([x, y]) => [x, y / peak]);
+        const shade = area(scaled.filter(([x]) => i ? x <= obs : x >= obs));
+        fill += `<path d="${shade}" fill="${colors[i]}" fill-opacity=".45"/>`;
+        lines += `<path d="${path(scaled)}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
+      });
+      const tr = "r = " + corr(s.r), xr = X(obs);
+      show(W, y0 + 2 * LH + 20, fill + lines + svg +
+        `<path d="M${xr} ${LH + 4}V${y0}" stroke="#000" stroke-width="3"/>` +
+        label(clamp(xr, halfWidth(tr), W - halfWidth(tr)), LH - 4, tr) +
+        pairLabels(W, 2 * LH + 2, curves.map(c => X(c.mode)), text));
     }
-
-    // both sampling distributions for the same population correlation tanh(z0), with the observed correlations
-    function drawTwo(v, z0) {
-      const W = figureWidth(), pad = 36, top = LH + 14, plotH = W < 420 ? 105 : 130, y0 = top + plotH;
-      const c = [curve(v.n1, z0, v.r1), curve(v.n2, z0, v.r2)], xs = [v.r1, v.r2, ...c.flatMap(k => k.pts.filter(p => p[1] > 0.004).map(p => p[0]))];
-      let x0 = Math.min(...xs), x1 = Math.max(...xs); const m = 0.03 * (x1 - x0);
-      x0 = x0 - m < -0.95 ? -1 : x0 - m; x1 = x1 + m > 0.95 && 1 - x1 < 0.25 * (x1 - x0) ? 1 : Math.min(1, x1 + m);
-      const { X, svg } = axis(W, pad, pad, y0, x0, x1, "Correlation");
-      const path = k => k.pts.filter(p => p[0] >= x0 && p[0] <= x1).map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(2) + " " + (y0 - Math.min(p[1], 1) * plotH).toFixed(2)).join("");
-      const col = ["#0a4bff", "#e3000f"], r = [v.r1, v.r2], text = r.map((x, i) => `r<tspan dy="4" font-size="12">${i + 1}</tspan><tspan dy="-4">&nbsp;= ${corr(x)}</tspan>`), half = r.map(x => halfWidth("r1 = " + corr(x)));
-      const pos = r.map((x, i) => Math.min(W - half[i], Math.max(half[i], X(x)))), a = r[0] <= r[1] ? 0 : 1, b = 1 - a, need = half[0] + half[1] + 4 - (pos[b] - pos[a]);
-      if (need > 0) { pos[a] -= need / 2; pos[b] += need / 2; const low = Math.max(0, half[a] - pos[a]), high = Math.max(0, pos[b] - (W - half[b])); pos[a] += low - high; pos[b] += low - high; }
-      show(W, y0 + 2 * LH + 20, [0, 1].map(i => `<path d="${path(c[i])}" fill="none" stroke="${col[i]}" stroke-width="4" stroke-linejoin="round"${i && v.n1 === v.n2 ? ' stroke-dasharray="16 16"' : ""}/>`).join("") + svg +
-        [0, 1].map(i => `<path d="M${X(r[i])} ${top - 6}V${y0}" stroke="${col[i]}" stroke-width="3"/>` + label(pos[i], LH - 4, text[i], col[i])).join(""));
+    function drawTwo(v, z0, zAxis) {
+      const W = figureWidth(), r = [v.r1, v.r2], obs = zAxis ? r.map(Math.atanh) : r;
+      const text = ["r₁ = " + corr(r[0]), "r₂ = " + corr(r[1])];
+      const top = LH + 14 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 105 : 130, y0 = top + plotH;
+      const curves = [v.n1, v.n2].map(n => curve(n, z0, zAxis));
+      const { X, svg, x0, x1 } = axesFor(W, y0, curves, obs, zAxis);
+      const { path } = makePaths(X, y0, plotH);
+      let lines = "", markers = "";
+      curves.forEach((c, i) => {
+        const pts = c.pts.filter(([x]) => x >= x0 && x <= x1).map(([x,y]) => [x, y / c.peak]);
+        const dash = i && v.n1 === v.n2 ? ' stroke-dasharray="14 14"' : "";
+        lines += `<path d="${path(pts)}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"${dash}/>`;
+        const dashed = i && obs[0] === obs[1] ? ' stroke-dasharray="7 7"' : "";
+        markers += `<path d="M${X(obs[i])} ${top - 6}V${y0}" stroke="${colors[i]}" stroke-width="3"${dashed}/>`;
+      });
+      show(W, y0 + 2 * LH + 20, lines + svg + markers + pairLabels(W, LH - 4, obs.map(X), text));
     }
-
-    // distribution of artanh r1 - artanh r2 under the null hypothesis. The shaded area is the exact p-value
-    function drawDifference(v, e) {
-      const W = figureWidth(), pad = 28, top = 2 * LH + 14, plotH = W < 420 ? 105 : 130, y0 = top + plotH;
-      const d = Math.abs(Math.atanh(v.r1) - Math.atanh(v.r2)), sd = Math.sqrt(1 / (v.n1 - 2) + 1 / (v.n2 - 2));
-      const far = []; for (let i = 0; i <= 60; i++) far.push(12 * sd * i / 60);
-      const h = differenceDensity(v.n1, v.n2, e.zeta, far), end = far.find((x, i) => h[i] < 0.004 * h[0]) || 12 * sd, x1 = Math.max(end, 1.12 * d);
-      const xs = [-d, d]; for (let i = -90; i <= 90; i++) xs.push(end * i / 90);
-      xs.sort((a, b) => a - b);
-      const y = differenceDensity(v.n1, v.n2, e.zeta, xs), peak = Math.max(...y), pts = xs.map((x, i) => [x, y[i] / peak]);
-      const { X, svg } = axis(W, pad, pad, y0, -x1, x1, 'artanh r<tspan dy="4" font-size="12">1</tspan><tspan dy="-4"> − artanh r</tspan><tspan dy="4" font-size="12">2</tspan>');
-      const path = q => q.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(2) + " " + (y0 - p[1] * plotH).toFixed(2)).join("");
-      const area = q => q.length > 1 ? `<path d="${path(q)}L${X(q[q.length - 1][0])} ${y0}L${X(q[0][0])} ${y0}Z" fill="#000" fill-opacity=".35"/>` : "";
-      const line = x => `<path d="M${X(x)} ${top - 6}V${y0}" stroke="#000" stroke-width="3"/>`, t = fixed(d, 3), apart = X(d) - X(-d) > 2 * halfWidth("−" + t);
-      const title = "shaded area = exact p-value " + (e.p < 0.0001 ? "< 0.0001" : "= " + e.p.toFixed(4)), tw = halfWidth(title) * 1.0;
-      show(W, y0 + 2 * LH + 20, area(pts.filter(p => p[0] <= -d)) + area(pts.filter(p => p[0] >= d)) + `<path d="${path(pts)}" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round"/>` + svg + line(-d) + line(d) +
-        label(W / 2, LH - 6, title, "#000") + (apart ? label(X(-d), 2 * LH, "−" + t, "#000") + label(X(d), 2 * LH, t, "#000") : label(X(0), 2 * LH, "±" + t, "#000")), "plot2");
+    function drawDifference(v, e, pv) {
+      const W = figureWidth(), top = 2 * LH + 14, plotH = W < 420 ? 105 : 130, y0 = top + plotH;
+      const { points, end, peak } = differenceCurve(Math.max(v.n1,v.n2), Math.min(v.n1,v.n2));
+      const d = e.d, off = d > 1.5 * end, extent = off ? end : Math.max(end, 1.2 * d);
+      const { X, svg } = axis(W, y0, -extent, extent, subscripts("artanh r₁ − artanh r₂"));
+      const { path, area } = makePaths(X, y0, plotH);
+      const positive = points.slice();
+      if (!off && d > 0) {
+        positive.push([d, differenceLaw(v.n1,v.n2).density(d) / peak]);
+        positive.sort((a,b) => a[0] - b[0]);
+      }
+      const pts = [...positive.slice(1).reverse().map(([x,y]) => [-x,y]), ...positive];
+      const shade = q => `<path d="${area(q)}" fill="#000" fill-opacity=".35"/>`;
+      const line = x => `<path d="M${X(x)} ${top - 6}V${y0}" stroke="#000" stroke-width="3"/>`;
+      const t = d > 0 && d < 0.001 ? shortExp(d, 3) : fixed(d, 3);
+      const apart = X(d) - X(-d) > 2 * halfWidth("−" + t) && W - X(d) > halfWidth("−" + t);
+      const heading = "shaded area = exact p-value " + (/^[<>]/.test(pv) ? "" : "= ") + escaped(pv);
+      let extra = "";
+      if (off) extra = label(W / 2, 2 * LH, "±" + t + " (outside)");
+      else {
+        extra = line(d) + (d === 0 ? "" : line(-d));
+        if (apart) extra += label(X(-d), 2 * LH, "−" + t) + label(X(d), 2 * LH, t);
+        else extra += label(X(0), 2 * LH, d === 0 ? "0" : "±" + t);
+      }
+      show(W, y0 + 2 * LH + 20, shade(pts.filter(([x]) => x <= -d)) + shade(pts.filter(([x]) => x >= d)) +
+        `<path d="${path(pts)}" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round"/>` + svg + extra + label(W / 2, LH - 6, heading), "plot2");
+      $("caption2").innerHTML = "Distribution of the difference if <i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub>." + (off ? " The observed difference is outside the figure." : "");
     }
 
     // ===== Events =====
@@ -672,8 +866,8 @@
       catch (e) { getSelection().selectAllChildren($("apa")); $("copy").textContent = "Selected"; }
       setTimeout(() => { $("copy").textContent = "Copy"; }, 1500);
     });
-    addEventListener("resize", () => update());
-    addEventListener("pageshow", () => layout());
+    addEventListener("resize", () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
+    addEventListener("pageshow", e => { if (e.persisted) layout(); });
     layout();
 </script>
 </body>
