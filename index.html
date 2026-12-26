@@ -11,7 +11,7 @@
     * { box-sizing: border-box; min-width: 0; }
     body, h1, h2, table, input, button, math { font: 16px/1.5 Arial, Helvetica, sans-serif; }
     body { margin: 0; background: #fff; color: var(--ink); }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
     h1, h2, th, caption { font-weight: 700; text-align: left; }
     h1 { margin: 0 0 6px; }
     h2 { margin: 36px 0 14px; padding-top: 10px; border-top: 1px solid var(--ink); }
@@ -26,12 +26,27 @@
     .tabs button[aria-selected="true"] { font-weight: 700; }
     .tabs button[aria-selected="true"] span { border-color: var(--blue); }
 
-    .row { display: grid; grid-template-columns: 190px 100px 1fr; grid-template-rows: 48px; gap: 0 20px; align-items: center; }
+    /* input beside the figure, so that the effect of a slider is visible while it moves */
+    .work { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "figure" "input" "result"; }
+    .a-input { grid-area: input; } .a-figure { grid-area: figure; } .a-result { grid-area: result; }
+    .a-figure h2 { border-top: 0; margin-top: 14px; }
+    .a-figure p { margin: 6px 0 14px; }
+    @media (min-width: 640px) {
+      .work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 36px; grid-template-areas: "input figure" "result result"; }
+      .a-input h2 { border-top: 0; margin-top: 14px; }
+    }
+    @media (min-width: 900px) {
+      .work { grid-template-areas: "input figure" "result figure"; grid-template-rows: auto 1fr; }
+      .a-figure { position: sticky; top: 8px; align-self: start; }
+      .a-result h2 { margin-top: 24px; }
+    }
+
+    .row { display: grid; grid-template-columns: 1fr 100px; grid-template-rows: 38px; gap: 0 20px; align-items: center; margin-bottom: 8px; }
     .row input[type="text"] { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); }
-    .row input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+    .row input[type="range"] { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: var(--blue); cursor: pointer; }
     input[aria-invalid="true"] { outline: 2px solid var(--red); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-    .choices { grid-column: 3; display: flex; }
+    .choices { grid-column: 1 / -1; display: flex; margin-top: 4px; }
     .choices button { flex: 1; height: 36px; padding: 0; border: 1px solid var(--ink); margin-left: -1px; background: #fff; color: var(--ink); cursor: pointer; }
     .choices button:first-child { margin-left: 0; }
     .choices button[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -43,7 +58,7 @@
     thead th { border-top: 1px solid var(--ink); font-weight: 400; }
     tbody tr:first-child > * { border-top: 1px solid var(--ink); }
     tbody th { font-weight: 400; }
-    .num { width: 17%; padding-right: 0; text-align: right; }
+    .num { width: 20%; padding-right: 0; text-align: right; }
     .main > * { font-weight: 700; }
     .group > th { font-weight: 700; padding-top: 14px; }
     .approx, .approx * { font-size: 13px; color: #6b6b6b; font-weight: 400; }
@@ -55,11 +70,6 @@
     .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 6px; margin: 14px 0 18px; overflow-x: auto; }
     .eq.pair { gap: 12px 48px; }
     .refs p { padding-left: 28px; text-indent: -28px; overflow-wrap: anywhere; }
-    @media (max-width: 600px) {
-      .row { grid-template-columns: 1fr 100px; grid-template-rows: 40px; padding: 6px 0; }
-      .row input[type="range"], .choices { grid-column: 1 / -1; }
-      .num { width: 21%; }
-    }
   </style>
 
   <!-- (Optional) analytics; safe to remove if you don't use it -->
@@ -75,11 +85,25 @@
     <button id="tab-two" type="button" role="tab" aria-selected="false"><span>Two correlations</span></button>
   </div>
 
-  <h2 style="border:0; margin-top:14px">Input</h2>
-  <p class="two" hidden>The two correlations come from two independent samples.</p>
+  <div class="work">
+  <section class="a-input">
+  <h2>Input</h2>
+  <p class="two" hidden>Two independent samples.</p>
   <div id="rows"></div>
   <p id="error" role="alert" hidden></p>
+  </section>
 
+  <section class="a-figure">
+  <h2>Figure<span class="two" hidden>s</span></h2>
+  <svg id="plot" class="result" role="img" aria-labelledby="caption"></svg>
+  <p id="caption" class="result"></p>
+  <div class="two" hidden>
+    <svg id="plot2" class="result" role="img" aria-labelledby="caption2"></svg>
+    <p id="caption2" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-result">
   <h2>Result</h2>
   <div id="result-one" class="one result">
     <table>
@@ -110,13 +134,7 @@
     <p id="verdict"></p>
   </div>
   <p class="report result"><span id="apa" aria-live="polite"></span> <button id="copy" type="button">Copy</button></p>
-
-  <h2>Figure<span class="two" hidden>s</span></h2>
-  <svg id="plot" class="result" role="img" aria-labelledby="caption"></svg>
-  <p id="caption" class="result" style="margin-top:12px"></p>
-  <div class="two" hidden>
-    <svg id="plot2" class="result" role="img" aria-labelledby="caption2" style="margin-top:28px"></svg>
-    <p id="caption2" class="result" style="margin-top:12px"></p>
+  </section>
   </div>
 
   <h2>Method</h2>
@@ -141,6 +159,7 @@
       <math displaystyle="true"><mrow><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>ρ</mi><mi mathvariant="normal">U</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math>
     </div>
     <p>The interval is exact for independent observations from a bivariate normal distribution. For other distributions, the actual confidence level can be lower (Bishara &amp; Hittner, 2017).</p>
+    <p>In the figure, the vertical line is the observed <i>r</i>. Both curves are scaled to the same height.</p>
   </div>
   <div class="two" hidden>
     <p>Under the null hypothesis, both samples have the same population correlation <i>ρ</i>. The difference between the samples is expressed as:</p>
@@ -150,6 +169,7 @@
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mo stretchy="false">|</mo><mi>artanh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><mi>y</mi><mo stretchy="false">|</mo><mo>≥</mo><mo stretchy="false">|</mo><mi>d</mi><mo stretchy="false">|</mo></mrow></math></div>
     <p>The value of <i>ρ</i> is unknown. The exact <i>p</i>-value is therefore the largest <i>p</i>(<i>ρ</i>) over all values of <i>ρ</i> (Berger &amp; Boos, 1994). <span id="range"></span> With this <i>p</i>-value, a true null hypothesis is rejected in at most 5% of cases at <i>α</i> = 0.05.</p>
     <p>The <i>p</i>-value is exact for independent observations from bivariate normal distributions.</p>
+    <p>In the first figure, the vertical lines are the observed correlations. The common <i>ρ</i> is the average of the two samples in Fisher <i>z</i>, weighted by <i>N</i> − 2. Both curves are scaled to the same height. In the second figure, the vertical lines are a difference as large as the observed one, in both directions.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> test compares the following statistic with the standard normal distribution (Fisher, 1921, 1925):</p>
       <div class="eq"><math displaystyle="true"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></mrow></math></div>
@@ -532,7 +552,7 @@
       const f = N > 3 ? fisherCI(r, N, alpha) : null;
       $("f-lower").textContent = f ? fixed(f.lower, d) : "undefined"; $("f-upper").textContent = f ? fixed(f.upper, d) : "undefined";
       $("apa").innerHTML = `<i>r</i>(${N - 2}) = ${apaNumber(r, da)}, ${lev}% CI [${apaNumber(ci.lower, da)}, ${apaNumber(ci.upper, da)}]`;
-      $("caption").innerHTML = `Sampling distribution of <i>r</i> for <i>ρ</i> equal to the lower limit (blue) and the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(6))}% of the distribution. The vertical line is the observed <i>r</i>. Both curves are scaled to the same height.`;
+      $("caption").innerHTML = `Sampling distributions of <i>r</i> if <i>ρ</i> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(6))}%.`;
       drawOne({ r, N, ...ci, d: decimals(base - 1, limits) });
     }
 
@@ -552,8 +572,8 @@
       $("apa").innerHTML = `<i>r</i><sub>1</sub>(${v.n1 - 2}) = ${apaNumber(v.r1, da)}, <i>r</i><sub>2</sub>(${v.n2 - 2}) = ${apaNumber(v.r2, da)}, <i>p</i>&nbsp;${e.p < 0.001 ? "<&nbsp;.001" : "=&nbsp;" + apaNumber(e.p, 3)}`;
       // common correlation for the first figure: average in Fisher z, weighted by N - 2
       const z0 = (Math.atanh(v.r1) * (v.n1 - 2) + Math.atanh(v.r2) * (v.n2 - 2)) / (v.n1 + v.n2 - 4);
-      $("caption").innerHTML = `Exact sampling distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if both population correlations are equal, drawn for <i>ρ</i>&nbsp;=&nbsp;${fixed(Math.tanh(z0), decimals(2, [Math.tanh(z0)]))}, the weighted average of the two samples. The vertical lines are the observed correlations. ${v.n1 === v.n2 ? "The curves coincide because the sample sizes are equal." : "Both curves are scaled to the same height."}`;
-      $("caption2").innerHTML = `Exact distribution of the difference if both population correlations are equal. The vertical lines are a difference as large as the observed one, in both directions. The shaded area is the exact <i>p</i>-value.`;
+      $("caption").innerHTML = `Distributions of <i>r</i><sub>1</sub> (blue) and <i>r</i><sub>2</sub> (red) if <span style="white-space:nowrap"><i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub> = ${fixed(Math.tanh(z0), decimals(2, [Math.tanh(z0)]))}</span>${v.n1 === v.n2 ? ". The curves coincide because <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>." : "."}`;
+      $("caption2").innerHTML = "Distribution of the difference if <i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub>.";
       drawTwo(v, z0); drawDifference(v, e);
     }
 
@@ -562,7 +582,7 @@
     // horizontal axis from x0 to x1: returns the position function and the svg of the axis
     function axis(W, padL, padR, y, x0, x1, title) {
       const X = t => padL + (t - x0) / (x1 - x0) * (W - padL - padR);
-      const raw = (x1 - x0) / (W < 500 ? 4.6 : 7), p10 = 10 ** Math.floor(Math.log10(raw) + 1e-9), k0 = [1, 2, 5, 10].find(k => k * p10 >= raw * (1 - 1e-9)), step = k0 * p10;
+      const raw = (x1 - x0) / (W < 560 ? 5.4 : 7), p10 = 10 ** Math.floor(Math.log10(raw) + 1e-9), k0 = [1, 2, 5, 10].find(k => k * p10 >= raw * (1 - 1e-9)), step = k0 * p10;
       const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
       let s = `<path d="M${padL} ${y}H${W - padR}" stroke="#000" stroke-width="2"/>`;
       for (let k = Math.ceil(x0 / step - 1e-9); k * step <= x1 + 1e-9 * step; k++)
@@ -573,7 +593,7 @@
       const svg = $(id); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
       svg.innerHTML = `<g font-size="${FS}" fill="#000">${content}</g>`;
     }
-    const figureWidth = () => Math.max(280, $("plot").clientWidth || 720);
+    const figureWidth = () => Math.max(240, $("plot").clientWidth || 480);
 
     // sampling distribution of r on a grid that is even in Fisher z, scaled to height 1
     function curve(N, z0, extra) {
@@ -588,7 +608,7 @@
     const halfWidth = t => t.length * FS * 0.27 + 4;
 
     function drawOne(s) {
-      const W = figureWidth(), pad = W < 500 ? 36 : 60, top = 2 * LH + 12, plotH = W < 500 ? 180 : 230, y0 = top + plotH;
+      const W = figureWidth(), pad = 36, top = 2 * LH + 12, plotH = W < 420 ? 170 : 210, y0 = top + plotH;
       const curves = [s.zLower, s.zUpper].map(z0 => curve(s.N, z0, s.r));
       const xs = curves.flatMap(c => c.pts.filter(p => p[1] > 0.004).map(p => p[0]));
       let x0 = Math.min(...xs), x1 = Math.max(...xs);
@@ -614,7 +634,7 @@
 
     // both sampling distributions for the same population correlation tanh(z0), with the observed correlations
     function drawTwo(v, z0) {
-      const W = figureWidth(), pad = W < 500 ? 36 : 60, top = LH + 14, plotH = W < 500 ? 150 : 190, y0 = top + plotH;
+      const W = figureWidth(), pad = 36, top = LH + 14, plotH = W < 420 ? 105 : 130, y0 = top + plotH;
       const c = [curve(v.n1, z0, v.r1), curve(v.n2, z0, v.r2)], xs = [v.r1, v.r2, ...c.flatMap(k => k.pts.filter(p => p[1] > 0.004).map(p => p[0]))];
       let x0 = Math.min(...xs), x1 = Math.max(...xs); const m = 0.03 * (x1 - x0);
       x0 = x0 - m < -0.95 ? -1 : x0 - m; x1 = x1 + m > 0.95 && 1 - x1 < 0.25 * (x1 - x0) ? 1 : Math.min(1, x1 + m);
@@ -629,7 +649,7 @@
 
     // distribution of artanh r1 - artanh r2 under the null hypothesis. The shaded area is the exact p-value
     function drawDifference(v, e) {
-      const W = figureWidth(), pad = W < 500 ? 24 : 60, top = 2 * LH + 14, plotH = W < 500 ? 150 : 190, y0 = top + plotH;
+      const W = figureWidth(), pad = 28, top = 2 * LH + 14, plotH = W < 420 ? 105 : 130, y0 = top + plotH;
       const d = Math.abs(Math.atanh(v.r1) - Math.atanh(v.r2)), sd = Math.sqrt(1 / (v.n1 - 2) + 1 / (v.n2 - 2));
       const far = []; for (let i = 0; i <= 60; i++) far.push(12 * sd * i / 60);
       const h = differenceDensity(v.n1, v.n2, e.zeta, far), end = far.find((x, i) => h[i] < 0.004 * h[0]) || 12 * sd, x1 = Math.max(end, 1.12 * d);
