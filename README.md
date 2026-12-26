@@ -20,10 +20,10 @@ For two independent samples, the tool gives an exact two-sided p-value for the n
 Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
 
 ## Sample size for a given power
-A mark on the slider of N shows the smallest sample size that gives 80%, 90%, 95%, or 99% power to detect a correlation, or to detect a difference between two correlations. Power is the probability of a significant result. The significance level α is 1 minus the confidence level, and the test is two-sided.
+A mark on the slider of N shows the smallest sample size that gives 80%, 90%, 95%, or 99% power. Power is the probability of rejecting the null hypothesis. The significance level α is 1 minus the confidence level, and the test is two-sided.
 
-- **One correlation:** test against zero, if the population correlation equals the entered *r*. Example: `r = 0.42`, `95%`, 80% power → N = **42**.
-- **Two correlations:** exact test of the difference with the same N in both samples, if the population correlations equal the entered *r1* and *r2*. Example: `r1 = 0.42`, `r2 = 0.20`, `95%`, 80% power → N = **264** per sample.
+- **One correlation:** null hypothesis of zero population correlation, given a population correlation equal to the entered *r*. Example: `r = 0.42`, `95%`, 80% power → N = **42**.
+- **Two correlations:** null hypothesis of equal population correlations, given population correlations equal to the entered *r1* and *r2* and equal sample sizes. Example: `r1 = 0.42`, `r2 = 0.20`, `95%`, 80% power → N = **264** per sample.
 
 ## Accuracy
 - **Exact interval:** the tail probabilities at the two limits were compared with a 25-digit evaluation of Hotelling's equation for N = 3 to 1,000,000 and *r* = −0.95 to 0.9999. The largest relative error was 1.1 × 10⁻¹². In simulations with 1,000,000 samples per condition (N = 5, 10, 20, 80 and population correlations of 0, 0.5, 0.9), the 95% interval contained the population correlation in 94.99% to 95.03% of samples.
