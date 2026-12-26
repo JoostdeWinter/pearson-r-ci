@@ -11,37 +11,46 @@
     * { box-sizing: border-box; min-width: 0; }
     body, h1, h2, table, input, button, math { font: 16px/1.5 Arial, Helvetica, sans-serif; }
     body { margin: 0; background: #fff; color: var(--ink); }
-    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    main { max-width: 1060px; margin: 0 auto; padding: 28px 20px 56px; }
     h1, h2, th, caption { font-weight: 700; text-align: left; }
     h1 { margin: 0 0 6px; }
-    h2 { margin: 36px 0 14px; padding-top: 10px; border-top: 1px solid var(--ink); }
+    h2 { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--ink); background: #ececec; }
     p { margin: 0 0 14px; }
     a { color: var(--blue); }
     [hidden] { display: none !important; }
     sub, sup { font-size: 12px; line-height: 0; }
 
-    .tabs { display: flex; margin-top: 24px; border-bottom: 1px solid var(--ink); }
-    .tabs button { height: 44px; margin: 0; padding: 0 20px 0 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
-    .tabs button span { display: block; padding: 8px 0; border-bottom: 4px solid transparent; }
-    .tabs button[aria-selected="true"] { font-weight: 700; }
-    .tabs button[aria-selected="true"] span { border-color: var(--blue); }
+    /* the page is one ruled table: black lines around every cell, gray lines within a cell */
+    .tabs { display: flex; margin-top: 20px; }
+    .tabs button { flex: 1; min-height: 44px; margin: 0 0 0 -1px; padding: 0 8px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+    .tabs button:first-child { margin-left: 0; }
+    .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+    .assume, .work, .box { border: 1px solid var(--ink); border-top: 0; }
+    .apart { margin-top: 28px; border-top: 1px solid var(--ink); }
+    .in { padding: 16px; }
+    .in > :last-child, .in > :last-child > :last-child { margin-bottom: 0; }
 
-    .assume { margin: 16px 0 -4px; }
-    .assume ul { display: flex; flex-wrap: wrap; gap: 2px 34px; margin: 2px 0 0; padding-left: 20px; }
+    .assume ul { display: grid; margin: 0; padding: 0; list-style: none; }
+    .assume li { padding: 9px 16px; border-top: 1px solid var(--ink); }
+    .assume li:first-child { border-top: 0; }
+    @media (min-width: 820px) {
+      .assume ul { grid-auto-flow: column; }
+      .assume li { border-top: 0; border-left: 1px solid var(--ink); }
+      .assume li:first-child { border-left: 0; }
+    }
 
     /* input beside the figure, so that the effect of a slider is visible while it moves */
     .work { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "figure" "input" "result"; }
-    .a-input { grid-area: input; } .a-figure { grid-area: figure; } .a-result { grid-area: result; }
-    .a-figure h2 { border-top: 0; margin-top: 14px; }
-    .a-figure p { margin: 6px 0 14px; }
+    .a-input { grid-area: input; border-top: 1px solid var(--ink); } .a-figure { grid-area: figure; } .a-result { grid-area: result; border-top: 1px solid var(--ink); }
+    .a-figure .in + .in { border-top: 1px solid var(--ink); }
+    .a-figure p { margin: 6px 0 0; }
     @media (min-width: 640px) {
-      .work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 36px; grid-template-areas: "input figure" "result result"; }
-      .a-input h2 { border-top: 0; margin-top: 14px; }
+      .work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "input figure" "result result"; }
+      .a-input { border-top: 0; }
+      .a-figure { border-left: 1px solid var(--ink); }
     }
-    @media (min-width: 900px) {
+    @media (min-width: 820px) {
       .work { grid-template-areas: "input figure" "result figure"; grid-template-rows: auto 1fr; }
-      .a-figure { position: sticky; top: 8px; align-self: start; }
-      .a-result h2 { margin-top: 24px; }
     }
 
     .row { display: grid; grid-template-columns: 1fr 100px; grid-template-rows: 38px; gap: 0 20px; align-items: center; margin-bottom: 8px; }
@@ -55,11 +64,12 @@
     .choices button[aria-pressed="true"] { background: var(--ink); color: #fff; }
     #error { margin: 10px 0 0; color: var(--red); }
 
-    table { width: 100%; margin: 0 0 18px; border-collapse: collapse; border-bottom: 1px solid var(--ink); font-variant-numeric: tabular-nums; }
+    table { width: 100%; margin: 0 0 18px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     caption { padding-bottom: 6px; }
     th, td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
-    thead th { border-top: 1px solid var(--ink); font-weight: 400; }
-    tbody tr:first-child > * { border-top: 1px solid var(--ink); }
+    thead th { font-weight: 400; }
+    table:not(:has(caption)) > :first-child > tr:first-child > * { border-top: 0; padding-top: 0; }
+    tbody:last-child > tr:last-child > * { padding-bottom: 0; }
     tbody th { font-weight: 400; }
     .num { width: 20%; padding-right: 0; text-align: right; }
     .main > * { font-weight: 700; }
@@ -67,30 +77,27 @@
     .approx, .approx * { color: #6b6b6b; font-weight: 400; }
     .approx, .approx > *, .approx math { font-size: 13px; }
     .approx sub, .approx sup { font-size: 10px; }
-    .report { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; }
-    .report button { height: 36px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
     .stale { opacity: .25; }
 
     svg { display: block; width: 100%; font-family: Arial, Helvetica, sans-serif; }
-    .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 6px; margin: 14px 0 18px; overflow-x: auto; }
+    .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 6px; margin: 8px 0 10px; padding: 6px 0 8px; overflow: auto hidden; }
     .eq.pair { gap: 12px 48px; }
     .refs p { padding-left: 28px; text-indent: -28px; overflow-wrap: anywhere; }
     .proof { margin: 0 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--blue); }
     .formula { padding-left: 18px; }
     .formula { line-height: 1.8; }
-    .proof, .num, #apa, .refs, .a-figure p { overflow-wrap: anywhere; }
+    .proof, .num, .refs, .a-figure p { overflow-wrap: anywhere; }
     .proof sup { font-size: .78em; line-height: 0; }
     .row input[type="text"] { font-variant-numeric: tabular-nums; }
-    .table-wrap { overflow-x: auto; }
-    .table-wrap table { margin-bottom: 12px; }
+    .table-wrap { overflow: auto hidden; }
+    .table-wrap table { margin-bottom: 20px; }
     #result-two .table-wrap td { width: auto; min-width: 62px; white-space: nowrap; padding-left: 6px; }
     #result-two .table-wrap th:first-child { padding-right: 4px; }
     #result-two .table-wrap th { width: auto; }
-    .report button:disabled { color: #777; }
     @media (max-width: 400px) {
-      main { padding: 18px 12px 40px; }
-      .tabs button { padding-right: 12px; }
+      main { padding: 18px 8px 40px; }
+      .in, h2, .assume li { padding-left: 12px; padding-right: 12px; }
     }
   </style>
 
@@ -108,28 +115,32 @@
   </div>
 
   <div class="assume one">
-    <strong>Assumptions</strong>
+    <h2>Assumptions</h2>
     <ul><li>Bivariate normal distribution</li><li>Independent observations</li></ul>
   </div>
   <div class="assume two" hidden>
-    <strong>Assumptions</strong>
+    <h2>Assumptions</h2>
     <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li></ul>
   </div>
 
   <div class="work">
   <section class="a-input">
   <h2>Input</h2>
+  <div class="in">
   <div id="rows"></div>
   <div class="row" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
   <p id="error" role="alert" hidden></p>
+  </div>
   </section>
 
   <section class="a-figure">
   <h2>Figure<span class="two" hidden>s</span></h2>
+  <div class="in">
   <svg id="plot" class="result" role="img" aria-labelledby="caption"></svg>
   <p id="caption" class="result"></p>
-  <div class="two" hidden>
+  </div>
+  <div class="two in" hidden>
     <svg id="plot2" class="result" role="img" aria-labelledby="caption2"></svg>
     <p id="caption2" class="result"></p>
   </div>
@@ -137,12 +148,13 @@
 
   <section class="a-result">
   <h2>Result</h2>
+  <div class="in">
   <div id="result-one" class="one result">
     <table>
       <caption><span class="level"></span>% confidence interval for <i>ρ</i></caption>
       <thead><tr><th scope="col">Method</th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
       <tbody>
-        <tr class="main"><th scope="row">Exact (Hotelling, 1953)</th><td class="num" id="lower"></td><td class="num" id="upper"></td></tr>
+        <tr class="main" aria-live="polite"><th scope="row">Exact (Hotelling, 1953)</th><td class="num" id="lower"></td><td class="num" id="upper"></td></tr>
         <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i> interval (Fisher, 1921)</th><td class="num" id="f-lower"></td><td class="num" id="f-upper"></td></tr>
       </tbody>
     </table>
@@ -159,17 +171,19 @@
     <table>
       <caption>Two-sided <i>p</i>-value for the null hypothesis <span style="white-space:nowrap"><i>ρ</i><sub>1</sub> = <i>ρ</i><sub>2</sub></span></caption>
       <tbody>
-        <tr class="main"><th scope="row">Exact <i>p</i>-value</th><td class="num" id="p"></td></tr>
+        <tr class="main" aria-live="polite"><th scope="row">Exact <i>p</i>-value</th><td class="num" id="p"></td></tr>
         <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i> test (Fisher, 1921, 1925)<span id="stat"></span></th><td class="num" id="p-fisher"></td></tr>
       </tbody>
     </table>
     <p id="verdict"></p>
   </div>
-  <p class="report result"><span id="apa" aria-live="polite"></span> <button id="copy" type="button">Copy</button></p>
+  </div>
   </section>
   </div>
 
+  <section class="box apart">
   <h2>Method</h2>
+  <div class="in">
   <div class="one">
     <p>For a sample of size <i>N</i> from a bivariate normal distribution with population correlation <i>ρ</i>, the probability density of <i>r</i> is (Hotelling, 1953):</p>
     <div class="eq">
@@ -227,17 +241,27 @@
       <div class="eq"><math displaystyle="true"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></mrow></math></div>
     </div>
   </div>
+  </div>
+  </section>
 
+  <section class="box apart">
   <h2>References</h2>
+  <div class="in">
   <div class="refs">
     <p>Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
     <p>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
     <p>Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
   </div>
+  </div>
+  </section>
 
+  <section class="box apart">
   <h2>Citation of this tool</h2>
+  <div class="in">
   <p>de Winter, J. C. F. (2026). <i>Pearson r — confidence intervals</i> (Version 2.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
+  </div>
+  </section>
 </main>
 
 <script>
@@ -556,7 +580,6 @@
       const t = String(x);
       return /e/.test(t) || /\.\d\d/.test(t) ? minus(t) : fixed(x, 2);
     };
-    const apaNumber = (x, d) => fixed(x, d).replace(/^(−?)0\./, "$1.");
     // number of decimals: more for narrow intervals, and raised until no value rounds to 1 or -1
     function decimals(d, values) { while (d < 16 && values.some(x => Math.abs(Number(x.toFixed(d))) === 1)) d++; return d; }
     const widthDecimals = w => Math.min(16, Math.max(4, Math.ceil(-Math.log10(w)) + 2));
@@ -597,7 +620,6 @@
       if (frame) { cancelAnimationFrame(frame); frame = 0; }
       const v = read();
       for (const e of all(".result")) e.classList.toggle("stale", !v);
-      $("copy").disabled = !v;
       if (!v) return;
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
       for (const e of all(".level")) e.textContent = lev;
@@ -605,33 +627,26 @@
     }
     function queueUpdate() {
       if (frame) return;
-      $("copy").disabled = true;
       frame = requestAnimationFrame(() => { frame = 0; update(true); });
     }
 
     // Retain meaningful digits at the boundaries, even when tanh(z) rounds to 1.
     const shortExp = (v, d) => v.toExponential(d).replace(/\.?0+e/, "e").replaceAll("-", "−");
-    function bound(z, d, apa = false) {
+    function bound(z, d) {
       const t = Math.tanh(z);
       if (Math.abs(z) > 14 || (d >= 16 && Math.abs(z) > 9) || (Math.abs(Number(t.toFixed(d))) === 1 && d >= 16)) {
         const gap = 2 / (Math.exp(2 * Math.abs(z)) + 1);
         return (z < 0 ? "−1 + " : "1 − ") + shortExp(gap, 8);
       }
-      const digits = decimals(d, [t]);
-      return apa ? apaNumber(t, digits) : fixed(t, digits);
-    }
-    function observed(x, d) {
-      if (Math.abs(x) > 0.9999999999 || (x && Math.abs(x) < 1e-10)) return corr(x);
-      return apaNumber(x, d);
+      return fixed(t, decimals(d, [t]));
     }
 
     function showOne(r, N, alpha, lev) {
       const ci = exactCI(r, N, alpha), limits = [ci.lower, ci.upper], base = widthDecimals(ci.upper - ci.lower);
-      const d = decimals(base, limits), da = decimals(base - 2, [r, ...limits]);
+      const d = decimals(base, limits);
       $("lower").textContent = bound(ci.zLower, d); $("upper").textContent = bound(ci.zUpper, d);
       const f = N > 3 ? fisherCI(r, N, alpha) : null;
       $("f-lower").textContent = f ? bound(f.zLower, d) : "—"; $("f-upper").textContent = f ? bound(f.zUpper, d) : "—";
-      $("apa").innerHTML = `<i>r</i>(${N - 2}) = ${observed(r, da)}, ${lev}% CI [${bound(ci.zLower, da, true)}, ${bound(ci.zUpper, da, true)}]`;
       const zAxis = useZ(N, Math.max(Math.abs(ci.zLower), Math.abs(ci.zUpper), Math.abs(Math.atanh(r))));
 
       $("caption").innerHTML = `Sampling distributions of <i>r</i> if <i>ρ</i> equals the lower limit (blue) or the upper limit (red). Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + (N === 3 ? " The Fisher <i>z</i> interval requires <i>N</i> &gt; 3." : "");
@@ -643,15 +658,14 @@
     }
 
     // If ordinary rounding obscures the significance threshold, report extra digits.
-    function pText(p, alpha, apa = false) {
-      const digits = apa ? 3 : 4;
+    function pText(p, alpha) {
+      const digits = 4;
       const limit = Math.min(10 ** -digits, 10 ** Math.floor(Math.log10(Math.max(alpha, 1e-7)) + 1e-9));
-      const fmt = (v, k) => apa ? apaNumber(v, k) : fixed(v, k);
-      if (p < limit * (1 - 1e-10)) return "< " + fmt(limit, Math.round(-Math.log10(limit)));
-      if (p < 1 && p > 1 - 0.5 * 10 ** -digits) return "> " + fmt(1 - 10 ** -digits, digits);
+      if (p < limit * (1 - 1e-10)) return "< " + fixed(limit, Math.round(-Math.log10(limit)));
+      if (p < 1 && p > 1 - 0.5 * 10 ** -digits) return "> " + fixed(1 - 10 ** -digits, digits);
       let k = Math.max(digits, Math.ceil(-Math.log10(Math.max(p, 1e-10)) - 1e-10));
       while (k < 10 && Math.abs(p - alpha) > 1e-12 && (Number(p.toFixed(k)) - alpha) * (p - alpha) <= 1e-17) k++;
-      return (apa ? "= " : "") + fmt(p, k);
+      return fixed(p, k);
     }
     const escaped = t => t.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     function showTwo(v, alpha, lev) {
@@ -671,10 +685,6 @@
       $("verdict").innerHTML = Math.abs(e.p - alpha) <= 1e-12
         ? `The <i>p</i>-value is at the decision boundary (<i>α</i>&nbsp;=&nbsp;${al}) to numerical precision.`
         : `The difference is ${e.p <= alpha ? "" : "not "}statistically significant at <i>α</i>&nbsp;=&nbsp;${al}.`;
-      let da = decimals(Math.max(2, base - 2), [v.r1, v.r2]);
-      while (da < 16 && v.r1 !== v.r2 && observed(v.r1, da) === observed(v.r2, da)) da++;
-      const obs = x => da === 16 ? corr(x) : observed(x, da);
-      $("apa").innerHTML = `<i>r</i><sub>1</sub>(${v.n1 - 2}) = ${obs(v.r1)}, <i>r</i><sub>2</sub>(${v.n2 - 2}) = ${obs(v.r2)}, <i>p</i>&nbsp;${escaped(pText(e.p, alpha, true))}`;
       const key = [v.r1, v.r2, v.n1, v.n2, pv, figureWidth()].join(",");
       if (lastTwo === key) return;
       lastTwo = key; lastOne = "";
@@ -793,11 +803,11 @@
         fill += `<path d="${shade}" fill="${colors[i]}" fill-opacity=".45"/>`;
         lines += `<path d="${path(scaled)}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
       });
-      const tr = "r = " + corr(s.r), xr = X(obs);
+      const tr = "r = " + corr(s.r), xr = X(obs), yr = top - 10; // the label of r stands below the other labels, directly above its line
       show(W, y0 + 2 * LH + 20, fill + lines + svg +
-        `<path d="M${xr} ${LH + 4}V${y0}" stroke="#000" stroke-width="3"/>` +
-        label(clamp(xr, halfWidth(tr), W - halfWidth(tr)), LH - 4, tr) +
-        pairLabels(W, 2 * LH + 2, curves.map(c => X(c.mode)), text));
+        `<path d="M${xr} ${yr + 8}V${y0}" stroke="#000" stroke-width="3"/>` +
+        label(clamp(xr, halfWidth(tr), W - halfWidth(tr)), yr, tr) +
+        pairLabels(W, LH - 4, curves.map(c => X(c.mode)), text));
     }
     function drawTwo(v, z0, zAxis) {
       const W = figureWidth(), r = [v.r1, v.r2], obs = zAxis ? r.map(Math.atanh) : r;
@@ -847,11 +857,6 @@
 
     // ===== Events =====
     for (const m of ["one", "two"]) $("tab-" + m).addEventListener("click", () => { mode = m; layout(); });
-    $("copy").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText($("apa").textContent.replace(/\u00a0/g, " ")); $("copy").textContent = "Copied"; }
-      catch (e) { getSelection().selectAllChildren($("apa")); $("copy").textContent = "Selected"; }
-      setTimeout(() => { $("copy").textContent = "Copy"; }, 1500);
-    });
     addEventListener("resize", () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
     addEventListener("pageshow", e => { if (e.persisted) layout(); });
     layout();
