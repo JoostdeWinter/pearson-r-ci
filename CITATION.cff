@@ -8,12 +8,14 @@ authors:
 repository-code: "https://github.com/joostdewinter/pearson-r-ci"
 url: "https://joostdewinter.github.io/pearson-r-ci/"
 license: MIT
-date-released: "2025-08-10"
+version: "2.0"
+date-released: "2026-12-26"
 preferred-citation:
   type: software
   title: "Pearson r — confidence intervals (web tool)"
   authors:
     - family-names: "de Winter"
       given-names: "J. C. F."
-  year: 2025
+  year: 2026
+  version: "2.0"
   url: "https://joostdewinter.github.io/pearson-r-ci/"
