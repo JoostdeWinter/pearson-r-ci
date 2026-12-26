@@ -9,7 +9,7 @@ Interactive tool to compute the exact confidence interval and p-value of a Pears
 - **Exact p-value:** compares *r* with a reference correlation, which is 0 or any other value. It is twice the smaller of the two tail probabilities of *r* if the population correlation equals the reference. It is below α if the reference lies outside the confidence interval.
 - **Fisher z approximations:** shown in small gray type for comparison.
 
-Example: `r = 0.42`, `N = 80`, `95%` → CI = **[0.2192, 0.5832]**. Compared with 0: p = **0.0001**. Compared with 0.30: p = **0.2310**.
+Example: `r = 0.42`, `N = 80`, `95%` → CI = **[0.2192, 0.5832]**. Compared with 0: p = **1.051 × 10⁻⁴**. Compared with 0.30: p = **2.310 × 10⁻¹**.
 
 ## Two correlations
 For two independent samples, the tool gives an exact two-sided p-value for the difference between the two correlations.
@@ -18,7 +18,7 @@ For two independent samples, the tool gives an exact two-sided p-value for the d
 - **Exact p-value:** for a given common population correlation, the probability of a difference at least as large as the observed one is calculated from Hotelling's exact sampling distribution of both correlations. The common population correlation is unknown. The exact p-value is the largest probability over all its values. The largest value always occurs at a population correlation of 0. The proof is on the page, under Method. If the population correlations are equal, at most 5% of the differences are therefore significant at α = 0.05.
 - **Fisher z test (approximation):** shown in small gray type for comparison.
 
-Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.1084**, Fisher z test p = 0.1085.
+Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **1.084 × 10⁻¹**, Fisher z test p = 1.085 × 10⁻¹.
 
 ## Sample size for a given power
 The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The power analysis has its own input: the assumed population correlations, the significance level α of the two-sided test, and the power. A graph shows the exact power for sample sizes from 3 to 10,000.
