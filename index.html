@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pearson r — Confidence Intervals</title>
-  <meta name="description" content="Exact confidence interval of a Pearson correlation coefficient (Hotelling, 1953) and significance test of the difference between two correlations." />
+  <title>Pearson r and t test — Confidence Intervals</title>
+  <meta name="description" content="Exact confidence intervals, p-values and required sample sizes for Pearson correlations and for the difference between two means (t test)." />
   <style>
     /* one font and one font size for the whole page, with approximations smaller and gray */
     :root { color-scheme: light; --ink:#000; --line:#bbb; --blue:#0a4bff; --red:#e3000f; }
@@ -64,7 +64,7 @@
     /* the sliders stay beside the graphs while scrolling */
     @media (min-width: 700px) and (min-height: 700px) {
       .cols .col:first-child { align-self: stretch; }
-      .cols .a-input { position: sticky; top: 12px; }
+      .cols .a-input { position: sticky; top: var(--stick, 12px); }
     }
 
     .row { display: grid; grid-template-columns: 1fr 100px; grid-template-rows: 38px; gap: 0 20px; align-items: center; margin-bottom: 8px; }
@@ -124,8 +124,15 @@
     .proof, .num, .refs, .a-figure p { overflow-wrap: anywhere; }
     .proof sup { font-size: .78em; line-height: 0; }
     .row input[type="text"] { font-variant-numeric: tabular-nums; }
+    .a-figure .num.range { width: 58%; }
+    .third { width: 34%; }
+    #correlations td { white-space: nowrap; }
+    .fifth, #correlations td { width: 20%; padding-left: 3px; }
+    .table-wrap th:first-child { padding-right: 0; }
     .table-wrap { overflow: auto hidden; }
     .table-wrap table { margin-bottom: 20px; }
+    @media (max-width: 640px) { .fifth, #correlations td { width: 21%; } .fifth:nth-child(n+4), #correlations td:nth-child(n+4) { width: 25%; } }
+    @media (max-width: 380px) { .eq { margin-left: -8px; margin-right: -8px; } }
     @media (max-width: 400px) {
       main { padding: 18px 8px 40px; }
       .in, h2, .assume li { padding-left: 12px; padding-right: 12px; }
@@ -137,14 +144,23 @@
 </head>
 <body>
 <main>
-  <h1>Pearson r — Confidence Intervals</h1>
+  <h1>Pearson <i>r</i> and <i>t</i> test — Confidence Intervals</h1>
+  <div class="tabs views" role="tablist" aria-label="Topic">
+    <button id="topic-corr" type="button" role="tab" aria-selected="true"><span>Pearson correlation</span></button>
+    <button id="topic-mean" type="button" role="tab" aria-selected="false"><span><i>t</i> test</span></button>
+  </div>
   <div class="tabs views" role="tablist" aria-label="Analysis">
-    <button id="view-ci" type="button" role="tab" aria-selected="true"><span>Confidence interval and <i>p</i>-value</span></button>
+    <button id="view-ci" type="button" role="tab" aria-selected="true"><span>Confidence interval and <span class="nb"><i>p</i>-value</span></span></button>
+    <button id="view-touch" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Touching confidence intervals</span></button>
     <button id="view-pw" type="button" role="tab" aria-selected="false"><span>Power analysis</span></button>
   </div>
-  <div class="tabs" role="tablist" aria-label="Number of correlations">
+  <div class="tabs corr" role="tablist" aria-label="Number of correlations">
     <button id="tab-one" type="button" role="tab" aria-selected="true"><span>One correlation</span></button>
     <button id="tab-two" type="button" role="tab" aria-selected="false"><span>Two correlations</span></button>
+  </div>
+  <div class="tabs mean" role="tablist" aria-label="Design" hidden>
+    <button id="tab-between" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
+    <button id="tab-within" type="button" role="tab" aria-selected="false"><span>Within-subjects</span></button>
   </div>
 
   <div class="assume one">
@@ -155,6 +171,18 @@
     <h2>Assumptions</h2>
     <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li></ul>
   </div>
+  <div class="assume between" hidden>
+    <h2>Assumptions</h2>
+    <ul><li>Normally distributed scores</li><li>Independent observations</li><li>Different participants in the two groups</li><li>Equal population SDs</li></ul>
+  </div>
+  <div class="assume within ci" hidden>
+    <h2>Assumptions</h2>
+    <ul><li>Normally distributed scores</li><li>Independent participants</li><li>Same participants in both conditions</li></ul>
+  </div>
+  <div class="assume within touch pw" hidden>
+    <h2>Assumptions</h2>
+    <ul><li>Normally distributed scores</li><li>Independent participants</li><li>Same participants in both conditions</li><li>Equal population SDs</li></ul>
+  </div>
 
   <div class="work cols">
   <div class="col">
@@ -162,11 +190,11 @@
   <h2>Input</h2>
   <div class="in">
   <div id="rows"></div>
-  <div class="row ci last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
+  <div class="row ci touch last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
   <div class="row pw" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i> (two-sided)</span>
     <div class="choices" role="group" aria-labelledby="alpha-label" id="alphas"></div></div>
-  <div class="row pw last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span></span>
+  <div class="row pw last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span></span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <p id="error" role="alert" hidden></p>
   </div>
@@ -236,8 +264,70 @@
   </div>
   </section>
 
+  <section class="a-figure mean ci" hidden>
+  <h2><span class="level"></span>% confidence intervals for the population means</h2>
+  <div class="in">
+  <svg id="plot-m1" class="result" role="img" aria-labelledby="caption-m"></svg>
+  <div class="next"><svg id="plot-m2" class="result" role="img" aria-labelledby="caption-m"></svg></div>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr class="main"><th scope="row"><i>M</i><sub>pop,1</sub></th><td class="num" id="ml1"></td><td class="num" id="mu1"></td></tr>
+      <tr class="main"><th scope="row"><i>M</i><sub>pop,2</sub></th><td class="num" id="ml2"></td><td class="num" id="mu2"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-m" class="result">Distributions of <i>M</i><sub>1</sub> and <i>M</i><sub>2</sub> if <i>M</i><sub>pop,1</sub> and <i>M</i><sub>pop,2</sub> equal a limit of their confidence interval (Student’s <i>t</i>, with the observed standard errors). Each shaded area is <span class="tail"></span>%.</p>
+  </div>
+  </section>
+
+  <section class="a-figure mean ci" hidden>
+  <h2><span class="level"></span>% confidence interval for the difference between the population means</h2>
+  <div class="in">
+  <svg id="plot-dc" class="result" role="img" aria-labelledby="caption-dc"></svg>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>M</i><sub>pop,1</sub> − <i>M</i><sub>pop,2</sub></th><td class="num" id="dl"></td><td class="num" id="du"></td></tr></tbody>
+  </table>
+  <p id="caption-dc" class="result">Distributions of <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub> if the difference between the population means equals a limit of the confidence interval. Each shaded area is <span class="tail"></span>%.</p>
+  </div>
+  </section>
+
+  <section class="a-figure mean ci" hidden>
+  <h2>Two-sided <i>p</i>-value, compared with the reference difference</h2>
+  <div class="in">
+  <svg id="plot-dp" class="result" role="img" aria-labelledby="caption-dp"></svg>
+  <table class="result">
+    <tbody>
+      <tr><th scope="row">Observed difference <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub></th><td class="num wide" id="d-raw"></td></tr>
+      <tr><th scope="row">Observed effect size <i>d</i></th><td class="num wide" id="d-size"></td></tr>
+      <tr><th scope="row"><i>t</i></th><td class="num wide" id="d-t"></td></tr>
+      <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="d-df"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row"><i>p</i>-value</th><td class="num wide" id="d-p"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-dp" class="result">Distribution of <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub> if the difference between the population means equals the reference difference. The shaded area is the <i>p</i>-value.</p>
+  </div>
+  </section>
+
+  <section class="a-figure mean touch" hidden>
+  <h2><i>p</i>-value if the two <span class="level"></span>% confidence intervals touch</h2>
+  <div class="in">
+  <svg id="picture" class="result" role="img" aria-label="Two confidence intervals that touch"></svg>
+  </div>
+  <div class="in">
+  <svg id="plot-t" class="result" role="img" aria-labelledby="caption-t"></svg>
+  <table class="result"><tbody>
+    <tr class="main" aria-live="polite"><th scope="row">Median <i>p</i>-value</th><td class="num range" id="median"></td></tr>
+    <tr><th scope="row">19 of 20 experiments</th><td class="num range" id="range"></td></tr>
+  </tbody></table>
+  <p id="caption-t" class="result">Exact distribution of the <i>p</i>-value. The height shows how often each <i>p</i>-value occurs.</p>
+  <p class="between">The <i>p</i>-value differs between experiments because the two sample SDs differ by chance.</p>
+  <p class="within">The <i>p</i>-value differs between experiments because the sample correlation and the sample SDs differ by chance. It depends strongly on the correlation between the two measurements, which the intervals do not show. If the correlation is unknown, only <span class="nb"><i>p</i> ≤ <span id="touch-alpha"></span></span> is certain.</p>
+  </div>
+  </section>
+
   <section class="a-figure pw" hidden>
-  <h2>Required sample size</h2>
+  <h2><span class="corr">Required sample size</span><span class="mean" hidden>Required number of participants</span></h2>
   <div class="in">
   <svg id="plot-p" class="result" role="img" aria-label="Statistical power for each sample size"></svg>
   <table class="one pw result" hidden>
@@ -250,10 +340,39 @@
       <tr><th scope="row"><i>N</i><sub>1</sub> = <i>N</i><sub>2</sub></th><td class="num wide need-num" id="equal"></td></tr>
     </tbody>
   </table>
+  <table class="between pw result" hidden>
+    <tbody>
+      <tr><th scope="row"><i>n</i><sub>2</sub>, if <i>n</i><sub>1</sub> is fixed</th><td class="num wide need-num" id="need-k2"></td></tr>
+      <tr><th scope="row"><i>n</i><sub>1</sub>, if <i>n</i><sub>2</sub> is fixed</th><td class="num wide need-num" id="need-k1"></td></tr>
+      <tr><th scope="row"><i>n</i><sub>1</sub> = <i>n</i><sub>2</sub></th><td class="num wide need-num" id="need-k"></td></tr>
+    </tbody>
+  </table>
+  <table class="within pw result" hidden>
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>n</i></th><td class="num wide" id="need-kn"></td></tr></tbody>
+  </table>
   </div>
   </section>
   </div>
   </div>
+
+  <section class="box between touch" hidden>
+  <h2><i>p</i>-value for equal group sizes, if the two <span class="level"></span>% intervals touch</h2>
+  <div class="in result">
+  <table>
+    <thead><tr><th scope="col">Participants per group</th><th scope="col" class="num" style="width:22%">Median <i>p</i></th><th scope="col" class="num third">19 of 20 experiments</th></tr></thead>
+    <tbody id="sizes"></tbody>
+  </table>
+  </div>
+  </section>
+  <section class="box within touch" hidden>
+  <h2>Median <i>p</i>-value for <i>n</i> participants and <i>r</i><sub>pop</sub> = 0, .30, .50 and .70, if the two <span class="level"></span>% intervals touch</h2>
+  <div class="in result table-wrap" tabindex="0" role="region" aria-label="Median p-values for different correlations">
+  <table>
+    <thead><tr><th scope="col"><i>n</i></th><th scope="col" class="num fifth">0</th><th scope="col" class="num fifth">.30</th><th scope="col" class="num fifth">.50</th><th scope="col" class="num fifth">.70</th></tr></thead>
+    <tbody id="correlations"></tbody>
+  </table>
+  </div>
+  </section>
 
   <section class="box">
   <h2>Method</h2>
@@ -334,6 +453,93 @@
       <div class="eq"><math displaystyle="true"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></mrow></math></div>
     </div>
   </div>
+  <div class="mean ci" hidden>
+    <p>The confidence interval of a mean <i>M</i> follows from Student’s <i>t</i> distribution with <i>n</i> − 1 degrees of freedom (Student, 1908), where <i>α</i> is 1 minus the confidence level:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>M</mi><mo>±</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><mtext>SD</mtext><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
+  </div>
+  <div class="between ci" hidden>
+    <p>The <i>t</i> test compares the difference between the means with the reference difference <i>D</i><sub>ref</sub>. It has <i>n</i><sub>1</sub> + <i>n</i><sub>2</sub> − 2 degrees of freedom (Fisher, 1925):</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow><mrow><msub><mtext>SD</mtext><mrow><mi>p</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></msqrt></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></mfrac></mrow></math></div>
+    <p>The confidence interval of the difference uses the same standard error:</p>
+    <div class="eq"><math displaystyle="true"><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>±</mo><msub><mi>t</mi><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><msub><mtext>SD</mtext><mrow><mi>p</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></msqrt></mrow></math></div>
+    <p>The <i>p</i>-value is below <i>α</i> if the reference difference lies outside this interval, and above <i>α</i> if it lies inside. The effect size <i>d</i> is (<i>M</i><sub>1</sub> − <i>M</i><sub>2</sub>) / SD<sub><i>p</i></sub>.</p>
+    <p>The <i>p</i>-values were compared with a 40-digit calculation for 312 combinations of <i>t</i> and the degrees of freedom. The largest relative difference was 1.6 × 10<sup>−13</sup>.</p>
+  </div>
+  <div class="within ci" hidden>
+    <p>The <i>t</i> test compares the difference between the means with the reference difference <i>D</i><sub>ref</sub>. It has <i>n</i> − 1 degrees of freedom (Student, 1908). SD<sub><i>d</i></sub> is the SD of the differences, and <i>r</i> is the observed correlation between the two conditions:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow><mrow><msub><mtext>SD</mtext><mrow><mi>d</mi></mrow></msub><mo>/</mo><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>d</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mspace width="0.2em"/><mi>r</mi><mspace width="0.2em"/><msub><mtext>SD</mtext><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><msub><mtext>SD</mtext><mrow><mn>2</mn></mrow></msub></mrow></math></div>
+    <p>The confidence interval of the difference uses the same standard error:</p>
+    <div class="eq"><math displaystyle="true"><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>±</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><msub><mtext>SD</mtext><mrow><mi>d</mi></mrow></msub><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
+    <p>The <i>p</i>-value is below <i>α</i> if the reference difference lies outside this interval, and above <i>α</i> if it lies inside. The effect size <i>d</i> is the difference divided by the square root of the mean of the two variances.</p>
+    <p>The <i>p</i>-values were compared with a 40-digit calculation for 312 combinations of <i>t</i> and the degrees of freedom. The largest relative difference was 1.6 × 10<sup>−13</sup>.</p>
+  </div>
+  <div class="mean pw" hidden>
+    <p>The power analysis gives the smallest number of participants with at least the chosen power, up to 1,000,000,000. The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population effect size equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
+  </div>
+  <div class="between pw" hidden>
+    <div class="eq pair"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>T</mi><mo stretchy="false">|</mo><mo>≥</mo><msub><mi>t</mi><mrow><mi>ν</mi><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math></div>
+    <p>“Not attainable” means that the power stays below the chosen value for any size of the other group.</p>
+  </div>
+  <div class="within pw" hidden>
+    <div class="eq pair"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>T</mi><mo stretchy="false">|</mo><mo>≥</mo><msub><mi>t</mi><mrow><mi>ν</mi><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow></msqrt></mrow></math></div>
+  </div>
+  <div class="mean pw" hidden>
+    <p>The required number of participants was compared with separate code for 450 cases, and it was the same in all cases. The largest difference in power was 2.2 × 10<sup>−11</sup>.</p>
+  </div>
+  <div class="mean touch" hidden>
+  <p>The confidence interval of a mean <i>M</i> follows from Student’s <i>t</i> distribution with <i>n</i> − 1 degrees of freedom (Student, 1908), where <i>α</i> is 1 minus the confidence level:</p>
+  <div class="eq"><math displaystyle="true"><mrow><mi>M</mi><mo>±</mo><mi>w</mi><mo>,</mo><mspace width="1.2em"/><mi>w</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><mtext>SD</mtext><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
+  <div class="between" hidden>
+  <p>The <i>p</i>-value follows from the <i>t</i>-test with <i>n</i><sub>1</sub> + <i>n</i><sub>2</sub> − 2 degrees of freedom (Fisher, 1925):</p>
+  <div class="eq pair">
+    <math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mn>1</mn></msub><mo>−</mo><msub><mi>M</mi><mn>2</mn></msub></mrow><mrow><msub><mtext>SD</mtext><mi>p</mi></msub><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt></mrow></mfrac></mrow></math>
+    <math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mrow></mfrac></mrow></math>
+  </div>
+  <p>The intervals touch if |<i>M</i><sub>1</sub> − <i>M</i><sub>2</sub>| = <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub>. With this difference, the means drop out of the equation, and |<i>t</i>| depends only on the ratio of the two sample SDs. With this ratio written as an angle <i>φ</i>, it is:</p>
+  <div class="eq pair">
+    <math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mi>K</mi><mspace width="0.2em"/><mi>cos</mi><mo stretchy="false">(</mo><mi>φ</mi><mo>−</mo><msub><mi>φ</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math>
+    <math displaystyle="true"><mrow><mi>tan</mi><mspace width="0.2em"/><mi>φ</mi><mo>=</mo><mfrac><mrow><msub><mtext>SD</mtext><mn>1</mn></msub><mspace width="0.2em"/><msqrt><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn></mrow></msqrt></mrow><mrow><msub><mtext>SD</mtext><mn>2</mn></msub><mspace width="0.2em"/><msqrt><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mrow></msqrt></mrow></mfrac></mrow></math>
+  </div>
+  <p>The constants <i>K</i> and <i>φ</i><sub>0</sub> follow from the group sizes <i>n<sub>i</sub></i> and the critical values <i>t<sub>i</sub></i> of the two intervals:</p>
+  <div class="eq pair">
+    <math displaystyle="true"><mrow><mi>K</mi><mspace width="0.2em"/><mi>sin</mi><mspace width="0.2em"/><msub><mi>φ</mi><mn>0</mn></msub><mo>=</mo><mi>c</mi><mspace width="0.2em"/><mfrac><msub><mi>t</mi><mn>1</mn></msub><msqrt><mrow><msub><mi>n</mi><mn>1</mn></msub><mo stretchy="false">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msqrt></mfrac></mrow></math>
+    <math displaystyle="true"><mrow><mi>K</mi><mspace width="0.2em"/><mi>cos</mi><mspace width="0.2em"/><msub><mi>φ</mi><mn>0</mn></msub><mo>=</mo><mi>c</mi><mspace width="0.2em"/><mfrac><msub><mi>t</mi><mn>2</mn></msub><msqrt><mrow><msub><mi>n</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msqrt></mfrac></mrow></math>
+    <math displaystyle="true"><mrow><mi>c</mi><mo>=</mo><mfrac><msqrt><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mrow></msqrt><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt></mfrac></mrow></math>
+  </div>
+  <p>For normal distributions with equal population SDs, sin<sup>2</sup><i>φ</i> follows a beta distribution with parameters (<i>n</i><sub>1</sub> − 1)/2 and (<i>n</i><sub>2</sub> − 1)/2. The probability of a <i>p</i>-value of <i>x</i> or lower is therefore:</p>
+  <div class="eq pair">
+    <math displaystyle="true"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>B</mi><mo stretchy="false">(</mo><msup><mi>sin</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>0</mn></msub><mo>+</mo><mi>ψ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><mi>B</mi><mo stretchy="false">(</mo><msup><mi>sin</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>0</mn></msub><mo>−</mo><mi>ψ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+    <math displaystyle="true"><mrow><mi>cos</mi><mspace width="0.2em"/><mi>ψ</mi><mo>=</mo><msub><mi>t</mi><mi>x</mi></msub><mo>/</mo><mi>K</mi></mrow></math>
+  </div>
+  <p><i>B</i> is the distribution function of this beta distribution, and <i>t<sub>x</sub></i> is the two-sided critical value of the <i>t</i>-test at level <i>x</i>. The angles <i>φ</i><sub>0</sub> ± <i>ψ</i> are limited to the range from 0° to 90°. The lowest possible <i>p</i>-value corresponds to |<i>t</i>| = <i>K</i>. The range for 19 of 20 experiments runs from the 2.5th to the 97.5th percentile. The figure shows the probability per small step on the horizontal axis.</p>
+  <p>In samples from normal distributions, the SDs vary independently of the means. The distribution applies to samples with randomly varying SDs, in which the means are placed such that the intervals touch. If one selects only the experiments in which the intervals happen to touch, the distribution also depends slightly on the true difference between the means. With 10 participants per group and equal population means, the 97.5% limit is then 0.0084. It is 0.0079 in the distribution shown here.</p>
+  <p>The beta and <i>t</i> distributions are calculated with continued fractions, and the critical values with Brent’s root-finding method. The distribution was compared with simulations of 4,000,000 samples for seven combinations of group sizes. The largest difference in probability was 0.0005.</p>
+  </div>
+  <div class="within" hidden>
+  <p>With the same participants, the <i>p</i>-value follows from the paired <i>t</i>-test with <i>n</i> − 1 degrees of freedom (Student, 1908), where SD<sub><i>d</i></sub> is the SD of the differences and <i>r</i> is the sample correlation between the two measurements:</p>
+  <div class="eq pair">
+    <math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mn>1</mn></msub><mo>−</mo><msub><mi>M</mi><mn>2</mn></msub></mrow><mrow><msub><mtext>SD</mtext><mi>d</mi></msub><mo>/</mo><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow></math>
+    <math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>d</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mspace width="0.2em"/><mi>r</mi><mspace width="0.2em"/><msub><mtext>SD</mtext><mn>1</mn></msub><mspace width="0.2em"/><msub><mtext>SD</mtext><mn>2</mn></msub></mrow></math>
+  </div>
+  <p>The intervals touch if |<i>M</i><sub>1</sub> − <i>M</i><sub>2</sub>| = <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub>. With this difference, the means drop out of the equation. Both intervals use the same critical value <i>t<sub>c</sub></i>, so:</p>
+  <div class="eq pair">
+    <math displaystyle="true"><mrow><msup><mi>t</mi><mn>2</mn></msup><mo>=</mo><msubsup><mi>t</mi><mi>c</mi><mn>2</mn></msubsup><mspace width="0.2em"/><mi>Q</mi></mrow></math>
+    <math displaystyle="true"><mrow><mi>Q</mi><mo>=</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mtext>SD</mtext><mn>1</mn></msub><mo>+</mo><msub><mtext>SD</mtext><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msubsup><mtext>SD</mtext><mi>d</mi><mn>2</mn></msubsup></mfrac></mrow></math>
+  </div>
+  <p>SD<sub><i>d</i></sub> is at most SD<sub>1</sub> + SD<sub>2</sub>. <i>Q</i> is therefore at least 1, and <i>p</i> is at most <i>α</i>, whatever the correlation and the SDs.</p>
+  <p>If the population SDs are equal, the sum and the difference of the two measurements are independent. Let <i>W</i> be the sample variance of the sum divided by the sample variance of the difference, and <i>u</i> the sample correlation between the sum and the difference. Then:</p>
+  <div class="eq">
+    <math displaystyle="true"><mrow><mi>Q</mi><mo>=</mo><mfrac><mrow><mi>W</mi><mo>+</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><mi>W</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>W</mi><mspace width="0.2em"/><msup><mi>u</mi><mn>2</mn></msup><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow><mn>2</mn></mfrac></mrow></math>
+  </div>
+  <p>For normal distributions with population correlation <i>r</i><sub>pop</sub>, <i>W</i>(1 − <i>r</i><sub>pop</sub>)/(1 + <i>r</i><sub>pop</sub>) follows an <i>F</i> distribution with <i>n</i> − 1 and <i>n</i> − 1 degrees of freedom. Independently, <i>u</i><sup>2</sup> follows a beta distribution with parameters 1/2 and (<i>n</i> − 2)/2. The probability of a <i>p</i>-value of <i>x</i> or lower is the mean of the following probability over <i>u</i>, where <i>t<sub>x</sub></i> is the two-sided critical value at level <i>x</i>:</p>
+  <div class="eq pair">
+    <math displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>W</mi><mo>≥</mo><mfrac><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false">)</mo></mrow></math>
+    <math displaystyle="true"><mrow><mi>q</mi><mo>=</mo><msubsup><mi>t</mi><mi>x</mi><mn>2</mn></msubsup><mo>/</mo><msubsup><mi>t</mi><mi>c</mi><mn>2</mn></msubsup></mrow></math>
+  </div>
+  <p>The distribution applies to samples with randomly varying SDs and correlations, in which the means are placed such that the intervals touch. The range for 19 of 20 experiments runs from the 2.5th to the 97.5th percentile. The figure shows the probability per small step on the horizontal axis.</p>
+  <p>The mean over <i>u</i> is calculated with Gauss–Legendre integration, and the <i>F</i> and <i>t</i> distributions with continued fractions. The distribution was compared with simulations of 400,000 experiments with raw data for eight combinations of <i>n</i> and <i>r</i><sub>pop</sub>. The largest difference in probability was 0.0013.</p>
+  </div>
+  </div>
   </div>
   </section>
 
@@ -341,9 +547,11 @@
   <h2>References</h2>
   <div class="in">
   <div class="refs">
-    <p class="ci">Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
-    <p class="two ci" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
-    <p>Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
+    <p class="corr ci">Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
+    <p class="two between ci touch" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
+    <p class="corr">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
+    <p class="mean pw" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
+    <p class="mean ci touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
   </div>
   </div>
   </section>
@@ -351,7 +559,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r — confidence intervals</i> (Version 2.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -640,13 +848,13 @@
       return Math.min(1, side(1) + side(-1));
     }
 
-    // Smallest N from 3 with at least the target power, searched from the Fisher z approximation
+    // Smallest size with at least the target power, searched from an approximation
     const MAX_N = 1e9;
-    function smallestSize(powerAt, target, start) {
-      let high = Math.min(MAX_N, Math.max(3, Math.round(start))), low = high, step = 1;
+    function smallestSize(powerAt, target, start, least = 3) {
+      let high = Math.min(MAX_N, Math.max(least, Math.round(start))), low = high, step = 1;
       if (powerAt(high) >= target) {
-        while (low > 3 && powerAt(low = Math.max(3, high - step)) >= target) { high = low; step *= 2; }
-        if (high === 3 || low === high) return high;
+        while (low > least && powerAt(low = Math.max(least, high - step)) >= target) { high = low; step *= 2; }
+        if (high === least || low === high) return high;
       } else do {
         if (high === MAX_N) return Infinity;
         low = high; high = Math.min(MAX_N, high + step); step *= 2;
@@ -669,14 +877,127 @@
       return smallestSize(powerAt, target, rest > 1e-8 ? 1 / rest + 3 : 1e6);
     });
 
+    // ===== Student's t distribution =====
+    // With t = sqrt(df) sinh(z), the density of z is that of artanh r for df + 2 observations and a population correlation of 0
+    const pStudent = (t, df) => Math.min(1, 2 * nullDistribution(df + 2).upperPositive(Math.asinh(Math.abs(t) / Math.sqrt(df))));
+    // two-sided critical value: P(|T| >= t) = p, also for very small p
+    const criticals = new Map();
+    function tCritical(p, df) {
+      if (p >= 1) return 0;
+      const key = p.toPrecision(12) + "," + df;
+      if (!criticals.has(key)) {
+        if (criticals.size > 5000) criticals.clear();
+        const x0 = Math.log(p < 0.9999 ? -invNorm(p / 2) : 1.2533 * (1 - p));
+        criticals.set(key, Math.exp(solveIncreasing(x => Math.log(p) - Math.log(pStudent(Math.exp(x), df)), x0, 0.05)));
+      }
+      return criticals.get(key);
+    }
+    const below0 = u => u < 0 ? pNormal(u) / 2 : 1 - pNormal(u) / 2; // P(Z < u), standard normal
+
+    // Power of the two-sided t test: mean of P(|Z + delta| > critical t * s) over the distribution of s = sample SD / population SD.
+    // With s = exp(x), the density of x is proportional to exp(df (x - (exp(2x) - 1) / 2)). The trapezoidal rule is very accurate for this function.
+    function powerT(delta, df, alpha) {
+      const c = tCritical(alpha, df), side = Math.sqrt(42 / df), h = Math.min(0.13, 0.5 / Math.sqrt(2 * df + delta * delta));
+      let total = 0, sum = 0;
+      for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) {
+        const x = i * h, w = Math.exp(df * (x - Math.expm1(2 * x) / 2)), s = c * Math.exp(x);
+        total += w; sum += w * (below0(delta - s) + below0(-delta - s));
+      }
+      return Math.min(1, sum / total);
+    }
+    const spread = (d, alpha, target) => ((invNorm(1 - alpha / 2) + invNorm(target)) / d) ** 2; // 1 / (1/n1 + 1/n2) in the normal approximation
+    const neededBetween = recent((d, alpha, target) => smallestSize(n => powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha), target, 2 * spread(d, alpha, target), 2));
+    const neededWithin = recent((d, r, alpha, target) => smallestSize(n => powerT(d * Math.sqrt(n / (2 - 2 * r)), n - 1, alpha), target, (2 - 2 * r) * spread(d, alpha, target) + 1, 2));
+    // Size of the other group for a fixed group. If the largest size is not enough, the power for an unlimited group tells
+    // whether a larger size would be (Infinity) or no size is (NaN). The population SD is then known, and the test statistic normal.
+    const neededOther = recent((d, n1, alpha, target) => {
+      const powerAt = n => powerT(d * Math.sqrt(n1 / (1 + n1 / n)), n1 + n - 2, alpha);
+      if (powerAt(MAX_N) < target) { const z = invNorm(1 - alpha / 2), top = d * Math.sqrt(n1); return below0(top - z) + below0(-top - z) > target + 1e-7 ? Infinity : NaN; }
+      const rest = 1 / spread(d, alpha, target) - 1 / n1;
+      return smallestSize(powerAt, target, rest > 1e-8 ? 1 / rest : 1e6, 2);
+    });
+
+    // ===== Touching confidence intervals: distribution of the p-value =====
+    function lnGamma(x) {
+      let f = 0;
+      while (x < 25) { f -= Math.log(x); x += 1; }
+      const y = 1 / (x * x);
+      return f + (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI) + (1/12 - y * (1/360 - y * (1/1260 - y * (1/1680 - y / 1188)))) / x;
+    }
+    // Distribution function of a beta(a, b) variable at u, with w = 1 - u (continued fraction, modified Lentz)
+    function betaDistribution(u, w, a, b, lnB) {
+      if (u <= 0) return 0;
+      if (w <= 0) return 1;
+      if (u > (a + 1) / (a + b + 2)) return 1 - betaDistribution(w, u, b, a, lnB);
+      let c = 1, d = 1 / (1 - (a + b) * u / (a + 1)), h = d;
+      for (let m = 1; m < 20000; m++) {
+        let k = m * (b - m) * u / ((a + 2*m - 1) * (a + 2*m));
+        d = 1 / (1 + k * d); c = 1 + k / c; h *= d * c;
+        k = -(a + m) * (a + b + m) * u / ((a + 2*m) * (a + 2*m + 1));
+        d = 1 / (1 + k * d); c = 1 + k / c; const e = d * c; h *= e;
+        if (Math.abs(e - 1) < 3e-16) break;
+      }
+      return Math.exp(a * Math.log(u) + b * Math.log(w) - lnB) * h / a;
+    }
+    // t = K cos(phi - phi0) for touching intervals, tan(phi) = SD1 / SD2 * sqrt((n1 - 1) / (n2 - 1)), sin^2(phi) ~ beta((n1 - 1) / 2, (n2 - 1) / 2).
+    // psi = |phi - phi0| orders the samples by their p-value.
+    function touchingDistribution(n1, n2, alpha) {
+      const v1 = n1 - 1, v2 = n2 - 1, df = v1 + v2, c = Math.sqrt(df / (1 / n1 + 1 / n2));
+      const s = c * tCritical(alpha, v1) / Math.sqrt(n1 * v1), k = c * tCritical(alpha, v2) / Math.sqrt(n2 * v2), K = Math.hypot(s, k), phi0 = Math.atan2(s, k);
+      const a = v1 / 2, b = v2 / 2, lnB = lnGamma(a) + lnGamma(b) - lnGamma(a + b), right = Math.PI / 2, psiMax = Math.max(phi0, right - phi0);
+      const G = phi => phi <= 0 ? 0 : phi >= right ? 1 : betaDistribution(Math.sin(phi) ** 2, Math.cos(phi) ** 2, a, b, lnB);
+      const p = psi => pStudent(K * Math.cos(psi), df), F = psi => G(phi0 + psi) - G(phi0 - psi);
+      const solve = (h, q, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (h(m) < q) lo = m; else hi = m; } return (lo + hi) / 2; };
+      return {
+        p, psi: q => solve(F, q, 0, psiMax),
+        cumulative: x => { const c = tCritical(x, df) / K; return c >= 1 ? 0 : F(Math.min(psiMax, Math.acos(c))); }
+      };
+    }
+
+    // Gauss-Legendre rule on [0, 1]
+    const GL40 = (n => {
+      const x = [], w = [];
+      for (let i = 0; i < n; i++) {
+        let z = Math.cos(Math.PI * (i + 0.75) / (n + 0.5)), d = 1;
+        for (let it = 0; it < 100; it++) {
+          let p0 = 1, p1 = z;
+          for (let k = 2; k <= n; k++) { const p = ((2*k - 1) * z * p1 - (k - 1) * p0) / k; p0 = p1; p1 = p; }
+          d = n * (p0 - z * p1) / (1 - z * z);
+          const dz = p1 / d;
+          z -= dz;
+          if (Math.abs(dz) < 1e-15) break;
+        }
+        x.push((1 + z) / 2); w.push(1 / ((1 - z * z) * d * d));
+      }
+      return { x, w };
+    })(40);
+
+    // Same participants: t^2 = tc^2 Q with Q = [W + 1 + sqrt((W + 1)^2 - 4 W rs^2)] / 2, so Q >= q if W >= q (q - 1) / (q - rs^2).
+    // W (1 - rho) / (1 + rho) ~ F(v, v), and rs = sin(theta) with density proportional to cos(theta)^(v - 2).
+    function touchingWithin(n, rho, alpha) {
+      const v = n - 1, tc = tCritical(alpha, v), top = Math.min(Math.PI / 2, 10 / Math.sqrt(v)), nodes = [], lnB = 2 * lnGamma(v / 2) - lnGamma(v), scale = (1 - rho) / (1 + rho);
+      let total = 0;
+      if (v === 1) { nodes.push([1, 1]); total = 1; } // two participants: rs is always -1 or 1
+      else GL40.x.forEach((x, i) => { const th = top * x, w = GL40.w[i] * Math.exp((v - 2) * Math.log(Math.cos(th))); nodes.push([Math.sin(th) ** 2, w]); total += w; });
+      const p = y => pStudent(tc * Math.sqrt(1 + Math.exp(y)), v); // y = ln(Q - 1)
+      const F = y => { // P(p-value <= p(y))
+        const e = Math.exp(y), q = 1 + e;
+        let sum = 0;
+        for (const [r2, w] of nodes) { const f = scale * q * e / (e + 1 - r2); sum += w * betaDistribution(1 / (1 + f), f / (1 + f), v / 2, v / 2, lnB); }
+        return sum / total;
+      };
+      return { p, psi: k => -solveIncreasing(z => F(-z) - k, 0, 1), cumulative: x => { if (x >= alpha) return 1; const q = (tCritical(x, v) / tc) ** 2; return F(Math.log(q - 1)); } };
+    }
+
     // ===== Input =====
     const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
     const LEVELS = [90, 95, 99, 99.5, 99.9], POWERS = [80, 90, 95, 99], ALPHAS = [0.1, 0.05, 0.01, 0.005, 0.001];
-    // slider positions for N: steps of 1 to 100, of 10 to 1,000, of 100 to 10,000
-    const SIZES = [];
-    for (let n = 3; n <= 10000; n += n < 100 ? 1 : n < 1000 ? 10 : 100) SIZES.push(n);
-    const sizeIndex = n => { let i = 0; while (i < SIZES.length - 1 && SIZES[i + 1] <= n) i++; return i; };
+    // slider positions for sample sizes: steps of 1 to 100, of 10 to 1,000, of 100 to 10,000. A correlation needs at least 3 observations, a mean 2.
+    const sizesFrom = first => { const s = []; for (let n = first; n <= 10000; n += n < 100 ? 1 : n < 1000 ? 10 : 100) s.push(n); return s; };
+    const SIZES = { n: sizesFrom(3), k: sizesFrom(2) };
+    const sizeIndex = (type, n) => { const s = SIZES[type]; let i = 0; while (i < s.length - 1 && s[i + 1] <= n) i++; return i; };
 
+    // types: r correlation, n observations, k participants, m mean, s SD, d difference between means, e effect size
     const FIELDS = {
       r:     { type: "r", value: "0.42", label: "Observed correlation <i>r</i>" },
       n:     { type: "n", value: "80",   label: "Sample size <i>N</i>" },
@@ -685,46 +1006,84 @@
       ref:   { type: "r", value: "0.00", label: "Reference correlation" },
       r2:    { type: "r", value: "0.20", label: "Observed correlation <i>r</i><sub>2</sub>" },
       n2:    { type: "n", value: "100",  label: "Sample size <i>N</i><sub>2</sub>" },
-      // power analysis
+      // power analysis of correlations
       pr:    { type: "r", value: "0.30", label: "Assumed population correlation <i>r</i><sub>pop</sub>" },
       pr1:   { type: "r", value: "0.50", label: "Assumed population correlation <i>r</i><sub>pop,1</sub>" },
       pr2:   { type: "r", value: "0.30", label: "Assumed population correlation <i>r</i><sub>pop,2</sub>" },
       pn1:   { type: "n", value: "200",  label: "Sample size <i>N</i><sub>1</sub>, if fixed" },
-      pn2:   { type: "n", value: "300",  label: "Sample size <i>N</i><sub>2</sub>, if fixed" }
+      pn2:   { type: "n", value: "300",  label: "Sample size <i>N</i><sub>2</sub>, if fixed" },
+      // t test
+      m1:    { type: "m", value: "60",   label: "Observed mean <i>M</i><sub>1</sub>" },
+      s1:    { type: "s", value: "16",   label: "Observed SD<sub>1</sub>" },
+      k1:    { type: "k", value: "20",   label: "Participants <i>n</i><sub>1</sub>" },
+      m2:    { type: "m", value: "50",   label: "Observed mean <i>M</i><sub>2</sub>" },
+      s2:    { type: "s", value: "14",   label: "Observed SD<sub>2</sub>" },
+      k2:    { type: "k", value: "25",   label: "Participants <i>n</i><sub>2</sub>" },
+      kn:    { type: "k", value: "20",   label: "Participants <i>n</i>" },
+      ro:    { type: "r", value: "0.50", label: "Observed correlation <i>r</i> between the conditions" },
+      dref:  { type: "d", value: "0",    label: "Reference difference" },
+      // power analysis of the t test
+      pd:    { type: "e", value: "0.50", label: "Assumed population effect size <i>d</i><sub>pop</sub>" },
+      rp:    { type: "r", value: "0.50", label: "Assumed population correlation <i>r</i><sub>pop</sub>" },
+      pk1:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>1</sub>, if fixed" },
+      pk2:   { type: "k", value: "100",  label: "Participants <i>n</i><sub>2</sub>, if fixed" }
     };
-    const RANGE = { r: [-0.99, 0.99, 0.01], n: [0, SIZES.length - 1, 1] };
-    let view = "ci", mode = "one", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
+    const isSize = f => f.type === "n" || f.type === "k", isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
+    const VISIBLE = {
+      one: { ci: ["r", "n", "ref"], pw: ["pr"] }, two: { ci: ["r1", "n1", "r2", "n2"], pw: ["pr1", "pr2", "pn1", "pn2"] },
+      between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"] },
+      within: { ci: ["m1", "s1", "m2", "s2", "kn", "ro", "dref"], touch: ["kn", "rp"], pw: ["pd", "rp"] }
+    };
+    const TOPICS = { corr: ["one", "two"], mean: ["between", "within"] };
+    let topic = "corr", view = "ci", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
+    const designs = { corr: "one", mean: "between" };
+    let mode = "one"; // the design that is shown
+
+    // Range of the sliders for means, SDs and differences: 0 to scale, or -scale to scale. It follows typed values only, so that the figures keep their axis while a slider moves.
+    let scale = 100, below = false;
+    const stepDecimals = step => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    function niceUp(x, steps = [1, 2, 5, 10]) { const p = 10 ** Math.floor(Math.log10(x) + 1e-12); return steps.find(k => k * p >= x * (1 - 1e-9)) * p; }
+    function sliderRange(f) {
+      if (isSize(f)) return [0, SIZES[f.type].length - 1, 1];
+      const step = scale / 200;
+      return { r: [-0.99, 0.99, 0.01], e: [0, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
+    }
+    function rescale() {
+      const [m1, s1, m2, s2, d] = ["m1", "s1", "m2", "s2", "dref"].map(id => parseNumber(FIELDS[id].input.value));
+      const high = Math.max(Math.abs(m1), Math.abs(m2), 2 * s1, 2 * s2, Math.abs(d));
+      if (!(high > 0) || !Number.isFinite(high)) return;
+      scale = niceUp(high); below = m1 < 0 || m2 < 0;
+      for (const id in FIELDS) if (isScore(FIELDS[id])) [FIELDS[id].slider.min, FIELDS[id].slider.max, FIELDS[id].slider.step] = sliderRange(FIELDS[id]);
+    }
 
     for (const id in FIELDS) {
-      const f = FIELDS[id], [min, max, step] = RANGE[f.type], row = document.createElement("div");
+      const f = FIELDS[id], row = document.createElement("div"), [min, max, step] = sliderRange(f);
       row.className = "row"; row.id = "row-" + id;
-      row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
+      row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
         `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
-      
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
       f.slider.addEventListener("input", () => {
         fillSlider(f.slider);
         const v = Number(f.slider.value);
-        f.input.value = f.type === "r" ? v.toFixed(2) : SIZES[v];
+        f.input.value = isSize(f) ? SIZES[f.type][v] : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : 2);
         queueUpdate();
       });
-      f.input.addEventListener("input", () => queueUpdate());
+      f.input.addEventListener("input", () => { if (isScore(f)) rescale(); queueUpdate(); });
       f.input.addEventListener("keydown", e => { // arrow keys step the value
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
         const v = parseNumber(f.input.value);
         if (!Number.isFinite(v)) return;
         e.preventDefault();
-        const next = v + (f.type === "r" ? 0.01 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1), [lo, hi] = { r: [-0.99, 0.99], n: [3, 1e9] }[f.type];
-        if (next >= lo && next <= hi) { f.input.value = String(+next.toFixed(10)); queueUpdate(); }
+        const next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : 0.01) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1)).toFixed(10);
+        if (RULES[f.type].ok(next)) { f.input.value = String(next); if (isScore(f)) rescale(); queueUpdate(); }
       });
     }
     $("levels").innerHTML = LEVELS.map(v => `<button type="button" data-level="${v}">${v}%</button>`).join("");
     for (const b of all("[data-level]")) b.addEventListener("click", () => { level = Number(b.dataset.level); queueUpdate(); });
     $("powers").innerHTML = POWERS.map(v => `<button type="button" data-power="${v}">${v}%</button>`).join("");
     for (const b of all("[data-power]")) b.addEventListener("click", () => { power = Number(b.dataset.power); queueUpdate(); });
-
     $("alphas").innerHTML = ALPHAS.map(v => `<button type="button" data-alpha="${v}">${v === 0.1 ? "0.10" : v}</button>`).join("");
     for (const b of all("[data-alpha]")) b.addEventListener("click", () => { sig = Number(b.dataset.alpha); queueUpdate(); });
 
@@ -736,31 +1095,32 @@
     const minus = s => s.replace("-", "−");
     const fixed = (x, d) => minus((Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d));
     const plain = x => minus(String(+x.toPrecision(10)));
-    const corr = x => {
-      const t = String(x);
-      return /e/.test(t) || /\.\d\d/.test(t) ? minus(t) : fixed(x, 2);
-    };
     // number of decimals: more for narrow intervals, and raised until no value rounds to 1 or -1
     function decimals(d, values) { while (d < 16 && values.some(x => Math.abs(Number(x.toFixed(d))) === 1)) d++; return d; }
     const widthDecimals = w => Math.min(16, Math.max(6, Math.ceil(-Math.log10(w)) + 2));
 
-    const visible = () => ({ ci: { one: ["r", "n", "ref"], two: ["r1", "n1", "r2", "n2"] }, pw: { one: ["pr"], two: ["pr1", "pr2", "pn1", "pn2"] } })[view][mode];
+    const topSize = () => view === "touch" ? 1e6 : 1e9;
+    const RULES = {
+      r: { ok: x => Math.abs(x) < 1, text: () => "Enter a correlation strictly between −1 and 1." },
+      n: { ok: x => x >= 3 && x <= 1e9 && x % 1 === 0, text: () => "Enter the sample size as a whole number from 3 to 1,000,000,000." },
+      k: { ok: x => x >= 2 && x <= topSize() && x % 1 === 0, text: () => `Enter the number of participants as a whole number from 2 to ${view === "touch" ? "1,000,000" : "1,000,000,000"}.` },
+      m: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the mean as a number." },
+      s: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter the SD as a number above 0." },
+      d: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the reference difference as a number." },
+      e: { ok: x => x >= 0 && x <= 100, text: () => "Enter the effect size as a number from 0 to 100." }
+    };
 
     // blue part of the slider, up to the marker
     const fillSlider = s => s.style.setProperty("--part", (s.value - s.min) / (s.max - s.min));
     function read() {
-      const v = { level };
-      let text = "", bad = [];
-      for (const id of visible()) {
-        const f = FIELDS[id], raw = f.input.value.replace(/\s/g, "");
-        const x = v[id] = f.type === "n" ? (/^\d+$/.test(raw) ? Number(raw) : NaN) : parseNumber(raw);
-        const ok = f.type === "r" ? Math.abs(x) < 1 : x >= 3 && x <= 1e9;
-        if (!ok) { bad.push(id); text = text || (f.type === "r" ? "Enter a correlation strictly between −1 and 1." : "Enter the sample size as a whole number from 3 to 1,000,000,000."); }
-        else {
-          f.slider.value = f.type === "n" ? sizeIndex(x) : x;
-          fillSlider(f.slider);
-          if (f.type === "n") f.slider.setAttribute("aria-valuetext", String(SIZES[sizeIndex(x)]));
-        }
+      const v = { level }, bad = [];
+      let text = "";
+      for (const id of VISIBLE[mode][view]) {
+        const f = FIELDS[id], x = v[id] = parseNumber(f.input.value.replace(/\s/g, ""));
+        if (!RULES[f.type].ok(x)) { bad.push(id); text = text || RULES[f.type].text(); continue; }
+        f.slider.value = isSize(f) ? sizeIndex(f.type, x) : x;
+        fillSlider(f.slider);
+        if (isSize(f)) f.slider.setAttribute("aria-valuetext", String(x));
       }
       for (const id in FIELDS) FIELDS[id].input.setAttribute("aria-invalid", bad.includes(id));
       for (const b of all("[data-level]")) b.setAttribute("aria-pressed", Number(b.dataset.level) === level);
@@ -770,13 +1130,17 @@
       return bad.length ? null : v;
     }
 
+    // Each part of the page names in its class the topic, the analysis and the design to which it belongs
     function layout() {
-      const ids = visible();
-      for (const id in FIELDS) $("row-" + id).hidden = !ids.includes(id);
-      const off = (e, a, b, now) => (e.classList.contains(a) || e.classList.contains(b)) && !e.classList.contains(now);
-      for (const e of all(".one, .two, .ci, .pw")) e.hidden = off(e, "one", "two", mode) || off(e, "ci", "pw", view);
-      for (const w of ["ci", "pw"]) $("view-" + w).setAttribute("aria-selected", w === view);
-      for (const m of ["one", "two"]) $("tab-" + m).setAttribute("aria-selected", m === mode);
+      mode = designs[topic];
+      if (!VISIBLE[mode][view]) view = "ci";
+      for (const id in FIELDS) $("row-" + id).hidden = !VISIBLE[mode][view].includes(id);
+      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw"], view], [["one", "two", "between", "within"], mode]];
+      for (const e of all(".corr, .mean, .ci, .touch, .pw, .one, .two, .between, .within"))
+        e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
+      for (const x of ["corr", "mean"]) $("topic-" + x).setAttribute("aria-selected", x === topic);
+      for (const x of ["ci", "touch", "pw"]) $("view-" + x).setAttribute("aria-selected", x === view);
+      for (const x of [...TOPICS.corr, ...TOPICS.mean]) $("tab-" + x).setAttribute("aria-selected", x === mode);
       update();
     }
 
@@ -791,19 +1155,26 @@
       const v = read();
       for (const e of all(".result")) e.classList.toggle("stale", !v);
       if (!v) return;
-      if (view === "pw") return showNeeded(v);
+      if (view === "pw") return topic === "mean" ? showNeededMeans(v) : showNeeded(v);
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
       for (const e of all(".level")) e.textContent = lev;
-      if (mode === "one") showOne(v.r, v.n, v.ref, alpha); else showTwo(v, alpha, lev);
+      if (view === "touch") showTouching(v, alpha);
+      else if (topic === "mean") showMeans(v, alpha);
+      else if (mode === "one") showOne(v.r, v.n, v.ref, alpha);
+      else showTwo(v, alpha);
+      stick();
     }
+    // If the input is taller than the window, it stops at its lower edge while scrolling
+    function stick() { const e = document.querySelector(".a-input"); e.style.setProperty("--stick", Math.min(12, innerHeight - e.offsetHeight - 12) + "px"); }
     function queueUpdate() {
       if (frame) return;
       frame = requestAnimationFrame(() => { frame = 0; update(true); });
     }
 
     // Power analysis, with its own input
+    const sizeText = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> 1,000,000,000" : String(n);
     function showNeeded(v) {
-      const target = power / 100, text = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> 1,000,000,000" : String(n);
+      const target = power / 100, text = sizeText;
       if (mode === "one") {
         const n = v.pr === 0 ? NaN : neededOne(Math.abs(v.pr), sig, target);
         $("need-n").textContent = text(n);
@@ -860,13 +1231,13 @@
     // Six decimals, and scientific notation below 0.001. More decimals if rounding would hide on which side of alpha the p-value lies.
     function pText(p, alpha) {
       if (p < 1e-300) return '<span class="nb">&lt; 10<sup>−300</sup></span>';
-      const write = k => p < 0.001 ? p.toExponential(k) : p.toFixed(k);
+      const write = k => Number(p.toExponential(k)) < 0.001 ? p.toExponential(k) : p.toFixed(k);
       let k = 6;
       while (k < 12 && Math.abs(p - alpha) > 1e-12 && (Number(write(k)) - alpha) * (p - alpha) <= 0) k++;
       const [m, e] = write(k).split("e");
       return e ? `<span class="nb">${m} × 10<sup>${minus(e)}</sup></span>` : m;
     }
-    function showTwo(v, alpha, lev) {
+    function showTwo(v, alpha) {
       const c1 = exactCI(v.r1, v.n1, alpha), c2 = exactCI(v.r2, v.n2, alpha), e = exactComparison(v.r1, v.n1, v.r2, v.n2);
       const base = Math.max(widthDecimals(c1.upper - c1.lower), widthDecimals(c2.upper - c2.lower));
       const d = decimals(base, [c1.lower, c1.upper, c2.lower, c2.upper]);
@@ -1012,19 +1383,19 @@
         `<path d="M${x} ${top - 2}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), W - halfWidth(text)), top - 10, text));
       return c.top > 1.001 * c.peak;
     }
-    // ===== Graph of the power for sample sizes from 3 to 10,000, on a logarithmic axis =====
+    // ===== Graph of the power for sample sizes up to 10,000, on a logarithmic axis =====
     const GRAPH_N = [...new Set(Array.from({ length: 56 }, (_, i) => Math.round(3 * (10000 / 3) ** (i / 55))))];
     const powerCurveOne = recent((r, alpha) => GRAPH_N.map(N => [N, powerOne(r, N, alpha)]));
     const graphCritical = recent(alpha => GRAPH_N.map(N => criticalDifference(N, N, alpha)));
     const powerCurveTwo = recent((r1, r2, alpha) => GRAPH_N.map((N, i) => [N, powerTwo(r1, N, r2, N, alpha, graphCritical(alpha)[i])]));
-    function drawPower(points, n, target, title) {
+    function drawPower(points, n, target, title, first = 3, word = "required N") {
       const W = Math.max(240, $("plot-p").clientWidth || 380), left = 74, right = 28, top = LH + 12, H = W < 420 ? 170 : 260, y0 = top + H;
-      const X = N => left + Math.log(N / 3) / Math.log(10000 / 3) * (W - left - right), Y = p => y0 - p * H;
+      const X = N => left + Math.log(N / first) / Math.log(10000 / first) * (W - left - right), Y = p => y0 - p * H;
       let s = `<path d="M${left} ${top}V${y0}H${W - right}" fill="none" stroke="#000" stroke-width="2"/>`;
       for (let p = 0; p <= 100; p += 20) s += `<path d="M${left} ${Y(p / 100)}h-7" stroke="#000" stroke-width="2"/><text x="${left - 11}" y="${Y(p / 100) + 6}" text-anchor="end">${p}%</text>`;
       for (let size = 1; size <= 10000; size *= 10) for (let k = 1; k < 10; k++) {
-        const N = k * size, main = k === 1 || N === 3;
-        if (N < 3 || N > 10000) continue;
+        const N = k * size, main = k === 1 || N === first;
+        if (N < first || N > 10000) continue;
         s += `<path d="M${X(N)} ${y0}v${main ? 7 : 4}" stroke="#000" stroke-width="${main ? 2 : 1}"/>`;
         if (main) s += `<text x="${X(N)}" y="${y0 + 8 + LH}" text-anchor="middle">${N === 1000 ? "1,000" : N === 10000 ? "10,000" : N}</text>`;
       }
@@ -1038,14 +1409,159 @@
       s += `<path d="${points.map(([N, p], i) => (i ? "L" : "M") + X(N).toFixed(2) + " " + Y(p).toFixed(2)).join("")}" fill="none" stroke="${colors[0]}" stroke-width="4" stroke-linejoin="round"/>`;
       s += label(beside ? W - right - wide / 2 : left + 6 + wide / 2, Y(target) + 20, name);
       if (n <= 10000) {
-        const text = "required N";
+        const text = word;
         s += `<path d="M${X(n)} ${top - 4}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(X(n), halfWidth(text), W - halfWidth(text)), top - 12, text);
-      } else if (n > 10000) s += label(W - right - halfWidth("required N > 10,000"), top - 12, "required N &gt; 10,000");
+      } else if (n > 10000) s += label(W - right - halfWidth(word + " > 10,000"), top - 12, word + " &gt; 10,000");
       show("plot-p", W, y0 + 2 * LH + 20, s);
     }
+    // ===== t test: intervals, p-value and power =====
+    // number with d decimals, and more if rounding would hide on which side of 0 it lies
+    const score = (x, d) => Math.abs(x) > 1e-12 * scale && Number(x.toFixed(d)) === 0 ? fixed(x, 1 - Math.floor(Math.log10(Math.abs(x)))) : fixed(x, d);
+    function showMeans(v, alpha) {
+      const within = mode === "within", n = within ? [v.kn, v.kn] : [v.k1, v.k2], M = [v.m1, v.m2], SD = [v.s1, v.s2];
+      const se = SD.map((s, i) => s / Math.sqrt(n[i])), half = se.map((s, i) => s * tCritical(alpha, n[i] - 1));
+      const df = within ? v.kn - 1 : v.k1 + v.k2 - 2, pooled = within ? Math.sqrt((v.s1 ** 2 + v.s2 ** 2) / 2) : Math.sqrt(((v.k1 - 1) * v.s1 ** 2 + (v.k2 - 1) * v.s2 ** 2) / df);
+      const seD = within ? Math.sqrt(((v.s1 - v.s2) ** 2 + 2 * v.s1 * v.s2 * (1 - v.ro)) / v.kn) : pooled * Math.sqrt(1 / v.k1 + 1 / v.k2);
+      const D = v.m1 - v.m2, w = seD * tCritical(alpha, df), t = (D - v.dref) / seD;
+      const d = widthDecimals(Math.min(...half, w));
+      for (const i of [0, 1]) { $("ml" + (i + 1)).textContent = score(M[i] - half[i], d); $("mu" + (i + 1)).textContent = score(M[i] + half[i], d); }
+      $("dl").textContent = score(D - w, d); $("du").textContent = score(D + w, d);
+      $("d-raw").textContent = score(D, 6); $("d-size").textContent = score(D / pooled, 6); $("d-t").textContent = score(t, 6); $("d-df").textContent = df;
+      $("d-p").innerHTML = pText(pStudent(t, df), alpha);
+      for (const e of all(".tail")) e.textContent = plain(+(50 * alpha).toPrecision(7));
+
+      if (!changed("plot-m1", mode, ...M, ...SD, ...n, v.ro, v.dref, alpha, scale, below)) return;
+      // the same axis for both means, wider only if a limit lies outside it
+      const wide = (x, usual) => Math.abs(x) <= Math.abs(usual) || x * usual < 0 ? usual : Math.sign(x) * niceUp(Math.abs(x));
+      const axisM = [wide(Math.min(M[0] - half[0], M[1] - half[1]), below ? -1.2 * scale : -0.2 * scale), wide(Math.max(M[0] + half[0], M[1] + half[1]), 1.2 * scale)];
+      const far = Math.max(Math.abs(D - w), Math.abs(D + w), Math.abs(v.dref)), high = far > scale ? niceUp(far) : scale;
+      for (const i of [0, 1]) drawLimits({ id: "plot-m" + (i + 1), k: ["₁", "₂"][i], obs: M[i], half: half[i], se: se[i], df: n[i] - 1, range: axisM, title: "Mean M" + ["₁", "₂"][i], name: "observed M" + ["₁", "₂"][i], small: true });
+      drawLimits({ id: "plot-dc", obs: D, half: w, se: seD, df, range: [-high, high], title: "Difference M₁ − M₂", name: "observed difference" });
+      drawCompared({ obs: D, ref: v.dref, se: seD, df, range: [-high, high] });
+    }
+    function showNeededMeans(v) {
+      const target = power / 100, d = v.pd;
+      if (mode === "within") {
+        const n = d === 0 ? NaN : neededWithin(d, v.rp, sig, target);
+        $("need-kn").textContent = sizeText(n);
+        return drawPower(powerCurveWithin(d, v.rp, sig), n, target, "Participants n", 2, "required n");
+      }
+      const equal = d === 0 ? NaN : neededBetween(d, sig, target);
+      $("need-k2").textContent = sizeText(d === 0 ? NaN : neededOther(d, v.pk1, sig, target));
+      $("need-k1").textContent = sizeText(d === 0 ? NaN : neededOther(d, v.pk2, sig, target));
+      $("need-k").textContent = sizeText(equal);
+      drawPower(powerCurveBetween(d, sig), equal, target, "Participants per group n₁ = n₂", 2, "required n");
+    }
+
+    // ===== t test: figures =====
+    // axis from x0 to x1 with round values
+    function valueAxis(W, y, x0, x1, title, most = 6) {
+      const span = x1 - x0, maxDigits = Math.max(0, Math.ceil(-Math.log10(span / 5)));
+      const len = maxDigits + (maxDigits ? 1 : 0) + (x0 < 0 ? 1 : 0) + Math.max(1, Math.floor(Math.log10(Math.max(1, Math.abs(x0), Math.abs(x1)))) + 1);
+      const a = Math.max(26, Math.ceil(len * 5 + 6)), b = W - a, inner = b - a, X = t => a + (t - x0) / span * inner;
+      const step = niceUp(span / Math.max(2, Math.min(most, inner / Math.max(54, 13 + 9 * len)))), dec = stepDecimals(step), start = Math.ceil(x0 / step - 1e-9);
+      let s = `<path d="M${a} ${y}H${b}" stroke="#000" stroke-width="2"/>`;
+      for (let i = 0; (start + i) * step <= x1 + 1e-9 * step; i++) {
+        const x = X((start + i) * step);
+        s += `<path d="M${x} ${y}v7" stroke="#000" stroke-width="2"/><text x="${x}" y="${y + 8 + LH}" text-anchor="middle">${fixed((start + i) * step, dec)}</text>`;
+      }
+      return { X, svg: s + `<text x="${(a + b) / 2}" y="${y + 12 + 2 * LH}" text-anchor="middle">${title}</text>` };
+    }
+    // Student's t density with its peak at 1, for the values of t in T
+    const T = Array.from({ length: 361 }, (_, i) => Math.sinh((i - 180) / 30));
+    const bell = (t, df) => Math.exp(-(df + 1) / 2 * Math.log1p(t * t / df));
+    const bellPoints = (o, center, extra) => [...T.map(t => [center + t * o.se, bell(t, o.df)]), ...extra.map(x => [x, bell((x - center) / o.se, o.df)])]
+      .filter(([x]) => x >= o.range[0] && x <= o.range[1]).sort((a, b) => a[0] - b[0]);
+    const upright = (X, y0, plotH, x, color) => `<path d="M${X(x).toFixed(2)} ${y0}V${y0 - plotH}" stroke="${color}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    // the observed value, with the t distributions around the two limits of its confidence interval
+    function drawLimits(o) {
+      const W = figureWidth(o.id), text = ["lower limit", "upper limit"].map(t => W < 440 || !o.k ? t : "Mₚ" + o.k + " = " + t);
+      const top = 2 * LH + 12 + (needsLine(W, text) ? LH : 0), plotH = o.small ? (W < 420 ? 72 : 84) : W < 420 ? 84 : 110, y0 = top + plotH;
+      const { X, svg } = valueAxis(W, y0, ...o.range, subscripts(o.title), 8), { path, area, inside } = makePaths(o.id, X, y0, plotH), limits = [o.obs - o.half, o.obs + o.half];
+      let fill = "", lines = "";
+      limits.forEach((c, i) => {
+        const pts = bellPoints(o, c, [o.obs]);
+        fill += `<path d="${area(pts.filter(([x]) => i ? x <= o.obs : x >= o.obs))}" fill="${colors[i]}" fill-opacity=".45"/>`;
+        lines += upright(X, y0, plotH, c, colors[i]) + `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
+      });
+      const x = X(o.obs), y = top - 10;
+      show(o.id, W, y0 + 2 * LH + 20, inside(W, fill + lines) + svg + `<path d="M${x} ${y + 8}V${y0}" stroke="#000" stroke-width="3"/>` +
+        label(clamp(x, halfWidth(o.name), W - halfWidth(o.name)), y, o.name) + pairLabels(W, LH - 4, limits.map(X), text));
+    }
+    // the t distribution around the reference difference, with the p-value as the area of both tails
+    function drawCompared(o) {
+      const W = figureWidth("plot-dp"), top = 2 * LH + 12, plotH = W < 420 ? 84 : 110, y0 = top + plotH;
+      const { X, svg } = valueAxis(W, y0, ...o.range, subscripts("Difference M₁ − M₂"), 8), { path, area, inside } = makePaths("plot-dp", X, y0, plotH);
+      const size = Math.abs(o.obs - o.ref), low = o.ref - size, high = o.ref + size, pts = bellPoints(o, o.ref, [low, high]);
+      const shade = size ? area(pts.filter(([x]) => x <= low)) + area(pts.filter(([x]) => x >= high)) : area(pts);
+      const x = X(o.obs), y = top - 10, text = "observed difference", name = "reference";
+      show("plot-dp", W, y0 + 2 * LH + 20, inside(W, `<path d="${shade}" fill="${green}" fill-opacity=".45"/>` + upright(X, y0, plotH, o.ref, green) + `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${green}" stroke-width="4" stroke-linejoin="round"/>`) + svg +
+        `<path d="M${x} ${y + 8}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), W - halfWidth(text)), y, text) + label(clamp(X(o.ref), halfWidth(name), W - halfWidth(name)), LH - 4, name, green));
+    }
+    const GRAPH_K = [...new Set(Array.from({ length: 56 }, (_, i) => Math.round(2 * 5000 ** (i / 55))))];
+    const powerCurveBetween = recent((d, alpha) => GRAPH_K.map(n => [n, powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha)]));
+    const powerCurveWithin = recent((d, r, alpha) => GRAPH_K.map(n => [n, powerT(d * Math.sqrt(n / (2 - 2 * r)), n - 1, alpha)]));
+
+    // ===== Touching confidence intervals: result and figures =====
+    const Q = [0.025, 0.5, 0.975];
+    let lastTable = "";
+    // for the overview tables, with fewer decimals on a phone
+    const shortP = (p, digits) => p >= 0.001 || digits === 6 ? pText(p, 0) : `<span class="nb">${p.toExponential(digits).replace("e-", "&#8201;×&#8201;10<sup>−")}</sup></span>`;
+    function showTouching(v, alpha) {
+      const between = mode === "between";
+      $("touch-alpha").textContent = plain(alpha);
+      const D = between ? touchingDistribution(v.k1, v.k2, alpha) : touchingWithin(v.kn, v.rp, alpha), q = Q.map(x => D.p(D.psi(x)));
+      $("median").innerHTML = pText(q[1], 0); $("range").innerHTML = pText(q[0], 0) + " to " + pText(q[2], 0);
+      if (changed("plot-t", mode, v.k1, v.k2, v.kn, v.rp, level)) {
+        drawPicture(between ? [v.k1, v.k2] : [v.kn, v.kn], alpha, between ? "group " : "condition ");
+        drawDistribution(D, q, alpha);
+      }
+      const digits = innerWidth < 380 ? 1 : innerWidth < 640 ? 2 : 6, key = mode + level + digits; // room for four columns on a phone
+      if (lastTable === key) return;
+      lastTable = key;
+      if (between) $("sizes").innerHTML = [5, 10, 20, 50, 100, 1000].map(n => {
+        const E = touchingDistribution(n, n, alpha), s = Q.map(x => pText(E.p(E.psi(x)), 0));
+        return `<tr><th scope="row">${n}</th><td class="num"><strong>${s[1]}</strong></td><td class="num">${s[0]} to ${s[2]}</td></tr>`;
+      }).join("");
+      else $("correlations").innerHTML = [10, 20, 50, 100].map(n => `<tr><th scope="row">${n}</th>${[0, 0.3, 0.5, 0.7].map(r => { const E = touchingWithin(n, r, alpha); return `<td class="num">${shortP(E.p(E.psi(0.5)), digits)}</td>`; }).join("")}</tr>`).join("");
+    }
+    // two intervals that touch, with the widths that follow from the group sizes for equal SDs
+    function drawPicture(n, alpha, word) {
+      const W = figureWidth("picture"), a = tCritical(alpha, n[0] - 1) / Math.sqrt(n[0]), b = tCritical(alpha, n[1] - 1) / Math.sqrt(n[1]), need = 2 * halfWidth(word + 2) + 10;
+      let left = 30, right = 30, w1, w2;
+      for (let i = 0; i < 20; i++) { // keep room for each name on its own side of the dashed line
+        const k = (W - left - right) / 2 / (a + b);
+        w1 = Math.max(5, k * a); w2 = Math.max(5, k * b); left = Math.max(30, need - 2 * w1); right = Math.max(30, need - 2 * w2);
+      }
+      const x = left + 2 * w1, y1 = 52, y2 = 86;
+      const bar = (m, w, y, color) => `<path d="M${m - w} ${y}H${m + w}M${m - w} ${y - 10}v20M${m + w} ${y - 10}v20" stroke="${color}" stroke-width="4"/><circle cx="${m}" cy="${y}" r="7" fill="${color}"/>`;
+      const name = (m, y, t, color, a = 0, b = W) => label(clamp(m, a + halfWidth(t), b - halfWidth(t)), y, t, color);
+      show("picture", W, 104, `<path d="M${x} 24V102" stroke="#000" stroke-width="2" stroke-dasharray="6 5"/>` + bar(x - w1, w1, y1, "#0a4bff") + bar(x + w2, w2, y2, "#e3000f") +
+        name(x - w1, y1 - 16, word + 1, "#0a4bff", 0, x - 6) + name(x + w2, y2 - 16, word + 2, "#e3000f", x + 6) + name(x, 16, "the intervals touch", "#000"));
+    }
+
+    // Horizontal axis: a fixed range per confidence level, wider or narrower only if the distribution does not fit
+    const BASE = { 90: 0.1, 95: 0.05, 99: 0.002, 99.5: 5e-4, 99.9: 2.5e-5 };
+
+    // The curve gives the exact probability per step of 1.5 pixels
+    function drawDistribution(D, q, alpha) {
+      const W = figureWidth("plot-t"), far = D.p(D.psi(0.99)), base = BASE[level], xmax = mode === "within" && far > 0.5 * alpha ? alpha : far > 0.95 * base ? niceUp(1.1 * far, [1, 2, 2.5, 5, 10]) : far > base / 10 ? base : niceUp(1.15 * far, [1, 2, 2.5, 5, 10]);
+      if (!(xmax > 1e-200)) { show("plot-t", W, 60, `<text x="4" y="30">The p-values are too small to draw.</text>`); return; }
+      const pow = xmax < 3e-4 ? Math.ceil(-Math.log10(xmax) - 1e-9) : 0, M = 10 ** pow, unit = pow ? ` (× 10<tspan dy="-6" font-size="12">−${pow}</tspan><tspan dy="6">)</tspan>` : "";
+      const top = LH + 14, plotH = W < 420 ? 160 : 190, y0 = top + plotH;
+      const { X, svg } = valueAxis(W, y0, 0, xmax * M, "p-value" + unit), x0 = X(0), x1 = X(xmax * M), steps = Math.round((x1 - x0) / (mode === "between" ? 1.5 : 2.5)), P = x => D.cumulative(x), pts = [];
+      let before = 0;
+      for (let i = 1; i <= steps; i++) { const c = P(xmax * i / steps); pts.push([x0 + (i - 0.5) * (x1 - x0) / steps, c - before]); before = c; }
+      const high = Math.max(...pts.map(p => p[1])), xy = pts.map(([x, h]) => [x, y0 - h / high * plotH]), last = xy.length - 1;
+      const line = xy.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2)).join("");
+      show("plot-t", W, y0 + 2 * LH + 20, `<path d="M${X(q[1] * M)} ${top - 4}V${y0}" stroke="#0a4bff" stroke-width="3"/><path d="${line}L${xy[last][0]} ${y0}L${xy[0][0]} ${y0}Z" fill="#000" fill-opacity=".3"/><path d="${line}" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/>` + svg +
+        label(clamp(X(q[1] * M), halfWidth("median"), W - halfWidth("median")), LH - 6, "median", "#0a4bff"));
+    }
+
     // ===== Events =====
-    for (const w of ["ci", "pw"]) $("view-" + w).addEventListener("click", () => { view = w; layout(); });
-    for (const m of ["one", "two"]) $("tab-" + m).addEventListener("click", () => { mode = m; layout(); });
+    for (const x of ["corr", "mean"]) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
+    for (const x of ["ci", "touch", "pw"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
+    for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[x] = d; layout(); });
     addEventListener("resize", () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
     addEventListener("pageshow", e => { if (e.persisted) layout(); });
     layout();
