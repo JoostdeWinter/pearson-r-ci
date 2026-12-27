@@ -88,10 +88,12 @@ Example (within-subjects): Δ = 20, τ = 40, σ = 200, 5 minutes per participant
 The input is the observed *F*, the number of levels of factor A and factor B, and the number of participants. With two factors, the tested effect is main effect A, main effect B, or the interaction A × B.
 
 - **Exact p-value:** from the *F* distribution (**Fisher, 1925**).
-- **Exact confidence interval of the population partial η²:** from the noncentral *F* distribution (**Patnaik, 1949; Venables, 1975**). Partial η² is the variance of the effect divided by the sum of this variance and the error variance.
+- **Exact confidence interval of the population partial η²:** from the noncentral *F* distribution (**Patnaik, 1949; Venables, 1975**). Partial η² is the sum of squares of the effect divided by the sum of squares of the effect plus that of the error. The population value is this ratio for an unlimited number of participants.
 - **Repeated measures:** *F* has exactly this distribution with sphericity, which means that all differences between the conditions have the same population SD (**Huynh & Feldt, 1970**).
 
 Example (between-subjects): *F* = 5.00, one factor with 3 levels, 20 participants per condition → degrees of freedom 2, 57, p = **0.009984**, partial η² = 0.149254, 95% CI = **[0.009900, 0.299978]**.
+
+Example (repeated measures): *F* = 5.00, one factor with 3 levels, 20 participants → degrees of freedom 2, 38, p = **0.011811**, partial η² = 0.208333, 95% CI = **[0.012293, 0.394686]**.
 
 ## ANOVA: number of participants for a given power
 The input is the assumed population Cohen's *f*, the number of levels, the significance level α, and the power. A repeated measures or mixed design also needs the assumed population correlation between the conditions. The power follows from the noncentral *F* distribution.
@@ -104,6 +106,7 @@ The input is the assumed population mean of the four conditions, the population 
 Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
 
 ## Version history
+- **3.9 (2026):** corrected confidence interval of the population partial η² for repeated measures and for mixed designs. In version 3.8, both limits were too low for these designs, because the noncentrality was divided by the total number of scores. Between-subjects intervals, p-values, and power are the same as in version 3.8. Also in this version: exact values at every point of the power graph for two correlations, and correct results for extreme input.
 - **3.8 (2026):** ANOVA with one or two factors: between-subjects, repeated measures, and mixed designs, and the power for a 2 × 2 interaction.
 - **3.7 (2026):** participants versus trials, typical effect sizes, the power for the chosen sample sizes, and a tick box that keeps two sample sizes equal.
 - **3.6 (2026):** lighter sliders and figures, so that they move more smoothly. All shown numbers are the same as in version 3.5.
@@ -121,7 +124,7 @@ Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 wi
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 3.8) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 3.9) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
