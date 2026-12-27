@@ -1,4 +1,4 @@
-# Pearson r and t test — Confidence Intervals
+# Pearson r and t test
 
 [**Live tool**](https://joostdewinter.github.io/pearson-r-ci/)  
 
@@ -77,11 +77,11 @@ The tool gives the exact power of a between-subjects and a within-subjects desig
 Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.05 → power **33.7939%** (between-subjects, 40 participants) and **56.4504%** (within-subjects, 20 participants). Both designs have equal power at a population correlation of **0.050915**.
 
 ## t test: participants versus trials
-The power of an experiment depends on the number of participants *n* and on the number of trials *m*. For a within-subjects design with *m* trials per condition, the observed difference of a participant has the variance τ² + 2σ² / *m*. Here, τ is the SD of the true difference between participants, and σ is the SD between trials. For a between-subjects design, the mean score of a participant has the variance τ² + σ² / *m*, where τ is the SD between participants. The exact power then follows from the noncentral *t* distribution (**Johnson & Welch, 1940**).
+The power of an experiment depends on the number of participants *n* and on the number of trials *m*. For a within-subjects design with *m* trials per condition, the observed difference of a participant has the variance τ² + 2σ² / *m*. Here, τ is the SD of the true difference across participants, and σ is the SD of the score across trials of one participant. For a between-subjects design, the mean score of a participant has the variance τ² + σ² / *m*, where τ is the SD of the true score across participants. The exact power then follows from the noncentral *t* distribution (**Johnson & Welch, 1940**).
 
-The tool gives the required number of participants for each number of trials, and the combination with the least total time. The total time follows from the fixed time per participant and the time per trial. For a given total time, the variance of the observed difference between the means is lowest at *m* = (σ / τ) √(fixed time per participant / time per trial).
+The tool gives the required number of participants for each number of trials, and the combination with the least total time. The total time follows from the setup time per participant and the time per trial. For a given total time, the variance of the observed difference between the means is lowest at *m* = (σ / τ) √(setup time per participant / time per trial).
 
-Example (within-subjects): population difference 20, τ = 40, σ = 200, 5 minutes per participant, 3 seconds per trial, α = 0.05, 80% power → least total time with *m* = **53** trials per condition and *n* = **63** participants. With 10 trials per condition, *n* = **191**. With an unlimited number of trials, *n* = **34**.
+Example (within-subjects): difference between the population means 20, τ = 40, σ = 200, 5 minutes of setup time per participant, 3 seconds per trial, α = 0.05, 80% power → least total time with *m* = **53** trials per condition and *n* = **63** participants. With 10 trials per condition, *n* = **191**. With an unlimited number of trials, *n* = **34**.
 
 ## Version history
 - **3.7 (2026):** participants versus trials, typical effect sizes, the power for the chosen sample sizes, and a tick box that keeps two sample sizes equal.
@@ -100,7 +100,7 @@ Example (within-subjects): population difference 20, τ = 40, σ = 200, 5 minute
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.7) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test (Version 3.7) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl

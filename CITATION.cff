@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Pearson r and t test — Confidence Intervals"
+title: "Pearson r and t test"
 message: "If you use this tool, please cite it using the metadata below."
 type: software
 authors:
@@ -12,7 +12,7 @@ version: "3.7"
 date-released: "2026-12-27"
 preferred-citation:
   type: software
-  title: "Pearson r and t test — confidence intervals (web tool)"
+  title: "Pearson r and t test (web tool)"
   authors:
     - family-names: "de Winter"
       given-names: "J. C. F."
