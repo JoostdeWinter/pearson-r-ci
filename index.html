@@ -3707,15 +3707,15 @@
         show("plot-po", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [0, 0.2, 0.4, 0.6, 0.8, 1], "", "Pre-study probability π", "Share true") + s + (D ? lineOf(D, colors[0]) + lineOf(C, colors[1]) : lineOf(C, colors[0])) + upLine(P, x, "chosen π") + (D ? nameBoth(P, D, C, wall, ["without bias", "with bias", "with and without bias", "no bias", "bias", "both"]) : ""));
       });
     }
-    // Circle with the four outcomes. The significant findings are at the right and slightly apart from the rest. Each part has its name beside it.
+    // Circle with the four outcomes. The significant findings are at the right. Each part has its name beside it.
     function drawOutcomes(n) {
       const W = figureWidth("plot-pie"), R = Math.min(105, (W - 210) / 2), H = 2 * R + 60, cx = W / 2, cy = H / 2, turn = x => 2 * Math.PI * x / 1000, start = -(turn(n.tp) + turn(n.fp)) / 2;
-      const parts = [["fn", start - turn(n.fn)], ["tp", start], ["fp", start + turn(n.tp)], ["tn", start + turn(n.tp) + turn(n.fp)]].filter(([k]) => n[k] > 0).map(([k, a]) => ({ k, a, b: a + turn(n[k]), middle: a + turn(n[k]) / 2, shift: k === "tp" || k === "fp" ? 6 : 0 }));
+      const parts = [["fn", start - turn(n.fn)], ["tp", start], ["fp", start + turn(n.tp)], ["tn", start + turn(n.tp) + turn(n.fp)]].filter(([k]) => n[k] > 0).map(([k, a]) => ({ k, a, b: a + turn(n[k]), middle: a + turn(n[k]) / 2 }));
       let s = "";
-      const point = (a, r, shift) => `${(cx + shift + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+      const point = (a, r) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
       for (const p of parts) {
         const whole = p.b - p.a > 2 * Math.PI - 1e-9, half = (p.a + p.b) / 2;
-        s += `<path d="${whole ? "" : `M${cx + p.shift} ${cy}L`}${whole ? "M" : ""}${point(p.a, R, p.shift)}A${R} ${R} 0 0 1 ${point(half, R, p.shift)}A${R} ${R} 0 0 1 ${point(p.b, R, p.shift)}Z" fill="${OUTCOMES[p.k][2]}"/>`;
+        s += `<path d="${whole ? "" : `M${cx} ${cy}L`}${whole ? "M" : ""}${point(p.a, R)}A${R} ${R} 0 0 1 ${point(half, R)}A${R} ${R} 0 0 1 ${point(p.b, R)}Z" fill="${OUTCOMES[p.k][2]}" stroke="${OUTCOMES[p.k][2]}" stroke-width=".6"/>`;
       }
       for (const side of [-1, 1]) { // names at the left and at the right, in the order of their parts and without overlap
         const list = parts.filter(p => (Math.cos(p.middle) >= 0 ? 1 : -1) === side).map(p => ({ ...p, y: cy + (R + 8) * Math.sin(p.middle) })).sort((a, b) => a.y - b.y), gap = 46;
@@ -3725,7 +3725,7 @@
         if (list.length && list[0].y < 24) { const up = 24 - list[0].y; for (const p of list) p.y += up; }
         for (const p of list) {
           const x = cx + side * (R + 22), t = OUTCOMES[p.k];
-          s += `<path d="M${point(p.middle, R, p.shift)}L${x} ${p.y.toFixed(2)}" fill="none" stroke="#5f6368" stroke-width="1.5"/><text x="${x + side * 5}" y="${(p.y - 3).toFixed(2)}" text-anchor="${side > 0 ? "start" : "end"}"><tspan font-weight="700">${countText(n[p.k])}</tspan> ${t[0]}</text><text x="${x + side * 5}" y="${(p.y + 17).toFixed(2)}" text-anchor="${side > 0 ? "start" : "end"}">${t[1]}</text>`;
+          s += `<path d="M${point(p.middle, R)}L${x} ${p.y.toFixed(2)}" fill="none" stroke="#5f6368" stroke-width="1.5"/><text x="${x + side * 5}" y="${(p.y - 3).toFixed(2)}" text-anchor="${side > 0 ? "start" : "end"}"><tspan font-weight="700">${countText(n[p.k])}</tspan> ${t[0]}</text><text x="${x + side * 5}" y="${(p.y + 17).toFixed(2)}" text-anchor="${side > 0 ? "start" : "end"}">${t[1]}</text>`;
         }
       }
       show("plot-pie", W, H, s);
