@@ -86,8 +86,8 @@
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .nb { white-space: nowrap; }
     /* a line between the settings, so that each number is seen with its own slider */
-    #rows .row, .a-input .row.pw:not(.last) { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-    .a-input .row.pw:not(.last) { padding-bottom: 16px; }
+    #rows .row, #source-row, .a-input .row.pw:not(.last) { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .a-input .row.pw:not(.last), #source-row { padding-bottom: 16px; }
     .num.wide { width: 34%; }
     .need-num { font-weight: 700; }
     .row > span { grid-column: 1 / -1; }
@@ -201,6 +201,8 @@
   <section class="a-input">
   <h2>Input</h2>
   <div class="in">
+  <div class="row mean ci" id="source-row" style="grid-template-rows:auto" hidden>
+    <div class="choices" role="group" aria-label="Input" id="sources"><button type="button" data-source="d">Cohen’s <i>d</i></button><button type="button" data-source="raw">Means and SDs</button></div></div>
   <div id="rows"></div>
   <div class="row ci touch last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
@@ -276,7 +278,7 @@
   </div>
   </section>
 
-  <section class="a-figure mean ci" hidden>
+  <section class="a-figure mean ci byraw" hidden>
   <h2><span class="level"></span>% confidence intervals for the population means</h2>
   <div class="in">
   <svg id="plot-m1" class="result" role="img" aria-labelledby="caption-m"></svg>
@@ -292,7 +294,7 @@
   </div>
   </section>
 
-  <section class="a-figure mean ci" hidden>
+  <section class="a-figure mean ci byraw" hidden>
   <h2><span class="level"></span>% confidence interval for the difference between the population means</h2>
   <div class="in">
   <svg id="plot-dc" class="result" role="img" aria-labelledby="caption-dc"></svg>
@@ -305,19 +307,46 @@
   </section>
 
   <section class="a-figure mean ci" hidden>
+  <h2><span class="level"></span>% confidence interval for the population Cohen’s <span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span></h2>
+  <div class="in">
+  <svg id="plot-e" class="result" role="img" aria-labelledby="caption-e"></svg>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span></th><td class="num" id="e-lower"></td><td class="num" id="e-upper"></td></tr></tbody>
+  </table>
+  <p id="caption-e" class="result">Exact distributions of <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span> if <span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span> equals a limit of the confidence interval. Each shaded area is <span class="tail"></span>%.</p>
+  </div>
+  </section>
+
+  <section class="a-figure mean ci byraw" hidden>
   <h2>Two-sided <i>p</i>-value, compared with the reference difference</h2>
   <div class="in">
   <svg id="plot-dp" class="result" role="img" aria-labelledby="caption-dp"></svg>
   <table class="result">
     <tbody>
       <tr><th scope="row">Observed difference <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub></th><td class="num wide" id="d-raw"></td></tr>
-      <tr><th scope="row">Observed effect size <i>d</i></th><td class="num wide" id="d-size"></td></tr>
+      <tr><th scope="row">Observed Cohen’s <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span></th><td class="num wide" id="d-size"></td></tr>
       <tr><th scope="row"><i>t</i></th><td class="num wide" id="d-t"></td></tr>
       <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="d-df"></td></tr>
       <tr class="main" aria-live="polite"><th scope="row"><i>p</i>-value</th><td class="num wide" id="d-p"></td></tr>
     </tbody>
   </table>
   <p id="caption-dp" class="result">Student’s <i>t</i> distribution around the reference difference, scaled with the observed standard error. The shaded area is the <i>p</i>-value.</p>
+  </div>
+  </section>
+
+  <section class="a-figure mean ci byd" hidden>
+  <h2>Two-sided <i>p</i>-value, compared with the reference <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span></h2>
+  <div class="in">
+  <svg id="plot-ep" class="result" role="img" aria-labelledby="caption-ep"></svg>
+  <table class="result">
+    <tbody>
+      <tr><th scope="row"><i>t</i></th><td class="num wide" id="e-t"></td></tr>
+      <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="e-df"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row"><i>p</i>-value</th><td class="num wide" id="e-p"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-ep" class="result">Exact distribution of <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span> if <span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span> equals the reference. The shaded area is the <i>p</i>-value.</p>
   </div>
   </section>
 
@@ -508,28 +537,57 @@
       <div class="eq"><math displaystyle="true"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>artanh</mi><mspace width="0.2em"/><msub><mi>r</mi><mn>2</mn></msub></mrow><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>N</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></mrow></math></div>
     </div>
   </div>
-  <div class="mean ci" hidden>
+  <div class="mean ci byraw" hidden>
     <p>The confidence interval of a mean <i>M</i> follows from Student’s <i>t</i> distribution with <i>n</i> − 1 degrees of freedom (Student, 1908), where <i>α</i> is 1 minus the confidence level:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>M</mi><mo>±</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><mtext>SD</mtext><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
   </div>
-  <div class="between ci" hidden>
+  <div class="between ci byraw" hidden>
     <p>The <i>t</i> test compares the difference between the means with the reference difference <i>D</i><sub>ref</sub>. It has <i>n</i><sub>1</sub> + <i>n</i><sub>2</sub> − 2 degrees of freedom (Fisher, 1925):</p>
     <div class="eq pair"><math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow><mrow><msub><mtext>SD</mtext><mrow><mi>p</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></msqrt></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></mfrac></mrow></math></div>
     <p>The confidence interval of the difference uses the same standard error:</p>
     <div class="eq"><math displaystyle="true"><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>±</mo><msub><mi>t</mi><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><msub><mtext>SD</mtext><mrow><mi>p</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></msqrt></mrow></math></div>
-    <p>The <i>p</i>-value is below <i>α</i> if the reference difference lies outside this interval, and above <i>α</i> if it lies inside. The effect size <i>d</i> is (<i>M</i><sub>1</sub> − <i>M</i><sub>2</sub>) / SD<sub><i>p</i></sub>.</p>
+    <p>The <i>p</i>-value is below <i>α</i> if the reference difference lies outside this interval, and above <i>α</i> if it lies inside. Cohen’s <i>d</i> is (<i>M</i><sub>1</sub> − <i>M</i><sub>2</sub>) / SD<sub><i>p</i></sub>.</p>
     <p>The <i>p</i>-values were compared with a 40-digit calculation for 312 combinations of <i>t</i> and the degrees of freedom. The largest relative difference was 1.6 × 10<sup>−13</sup>.</p>
   </div>
-  <div class="within ci" hidden>
+  <div class="within ci byraw" hidden>
     <p>The <i>t</i> test compares the difference between the means with the reference difference <i>D</i><sub>ref</sub>. It has <i>n</i> − 1 degrees of freedom (Student, 1908). SD<sub><i>d</i></sub> is the SD of the differences, and <i>r</i> is the observed correlation between the two conditions:</p>
     <div class="eq pair"><math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow><mrow><msub><mtext>SD</mtext><mrow><mi>d</mi></mrow></msub><mo>/</mo><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>d</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mspace width="0.2em"/><mi>r</mi><mspace width="0.2em"/><msub><mtext>SD</mtext><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><msub><mtext>SD</mtext><mrow><mn>2</mn></mrow></msub></mrow></math></div>
     <p>The confidence interval of the difference uses the same standard error:</p>
     <div class="eq"><math displaystyle="true"><mrow><msub><mi>M</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mn>2</mn></mrow></msub><mo>±</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><msub><mtext>SD</mtext><mrow><mi>d</mi></mrow></msub><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
-    <p>The <i>p</i>-value is below <i>α</i> if the reference difference lies outside this interval, and above <i>α</i> if it lies inside. The effect size <i>d</i> is the difference divided by the square root of the mean of the two variances.</p>
+    <p>The <i>p</i>-value is below <i>α</i> if the reference difference lies outside this interval, and above <i>α</i> if it lies inside. Cohen’s <i>d<sub>z</sub></i> is the difference divided by SD<sub><i>d</i></sub>.</p>
     <p>The <i>p</i>-values were compared with a 40-digit calculation for 312 combinations of <i>t</i> and the degrees of freedom. The largest relative difference was 1.6 × 10<sup>−13</sup>.</p>
   </div>
+  <div class="between ci byd" hidden>
+    <p>Cohen’s <i>d</i> is the difference between the two sample means divided by the pooled sample SD.</p>
+  </div>
+  <div class="within ci byd" hidden>
+    <p>Cohen’s <i>d<sub>z</sub></i> is the mean of the differences between the two conditions divided by the SD of these differences. If both conditions have the same SD, it equals <i>d</i> / <span class="nb">√(2(1 − <i>r</i>))</span>, where <i>r</i> is the correlation between the conditions and <i>d</i> is the difference between the means divided by this SD.</p>
+  </div>
+  <div class="between ci" hidden>
+    <p>The confidence interval of <i>d</i><sub>pop</sub> follows from the noncentral <i>t</i> distribution (Johnson &amp; Welch, 1940). The observed value <i>d</i> gives the test statistic <i>t</i>, and <i>d</i><sub>pop</sub> the noncentrality <i>δ</i>:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mi>d</mi><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></math></div>
+    <p>The lower limit <i>δ</i><sub>L</sub> and the upper limit <i>δ</i><sub>U</sub> are the values for which:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>T</mi><mrow><mi>ν</mi><mo>,</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">L</mi></mrow></msub></mrow></msub><mo>≥</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>T</mi><mrow><mi>ν</mi><mo>,</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">U</mi></mrow></msub></mrow></msub><mo>≤</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math></div>
+    <p>Here, <i>T</i> has a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom, and <i>α</i> is 1 minus the confidence level. The limits are divided by the square root in the equation of <i>δ</i>.</p>
+  </div>
+  <div class="within ci" hidden>
+    <p>The confidence interval of <i>d</i><sub><i>z</i>,pop</sub> follows from the noncentral <i>t</i> distribution (Johnson &amp; Welch, 1940). The observed value <i>d<sub>z</sub></i> gives the test statistic <i>t</i>, and <i>d</i><sub><i>z</i>,pop</sub> the noncentrality <i>δ</i>:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><msub><mi>d</mi><mrow><mi>z</mi></mrow></msub><mspace width="0.2em"/><msqrt><mi>n</mi></msqrt></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><msub><mi>d</mi><mrow><mi>z</mi><mo>,</mo><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mi>n</mi></msqrt></mrow></math><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math></div>
+    <p>The lower limit <i>δ</i><sub>L</sub> and the upper limit <i>δ</i><sub>U</sub> are the values for which:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>T</mi><mrow><mi>ν</mi><mo>,</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">L</mi></mrow></msub></mrow></msub><mo>≥</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>T</mi><mrow><mi>ν</mi><mo>,</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">U</mi></mrow></msub></mrow></msub><mo>≤</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math></div>
+    <p>Here, <i>T</i> has a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom, and <i>α</i> is 1 minus the confidence level. The limits are divided by the square root in the equation of <i>δ</i>.</p>
+  </div>
+  <div class="between ci byd" hidden>
+    <p>The two-sided <i>p</i>-value is twice the smaller of the two tail probabilities <i>P</i>(<i>T</i> ≥ <i>t</i>) and <i>P</i>(<i>T</i> ≤ <i>t</i>), if <i>d</i><sub>pop</sub> equals the reference. It is below <i>α</i> if the reference lies outside the confidence interval. For a reference of 0, it is the <i>p</i>-value of the <i>t</i> test (Fisher, 1925).</p>
+  </div>
+  <div class="within ci byd" hidden>
+    <p>The two-sided <i>p</i>-value is twice the smaller of the two tail probabilities <i>P</i>(<i>T</i> ≥ <i>t</i>) and <i>P</i>(<i>T</i> ≤ <i>t</i>), if <i>d</i><sub><i>z</i>,pop</sub> equals the reference. It is below <i>α</i> if the reference lies outside the confidence interval. For a reference of 0, it is the <i>p</i>-value of the paired <i>t</i> test (Student, 1908).</p>
+  </div>
+  <div class="mean ci" hidden>
+    <p>The limits, <i>t</i> and the <i>p</i>-values were compared with separate code for 300 combinations of settings, and all shown values were the same. The largest relative error of the tail probabilities at the limits was <span class="nb">1.8 × 10<sup>−12</sup></span>. In 5,000,000 simulated experiments with raw data, the 95% interval contained the population value in 94.98% to 95.04% of the experiments.</p>
+  </div>
   <div class="mean pw" hidden>
-    <p>The power analysis gives the smallest number of participants with at least the chosen power, up to 1,000,000,000. The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population effect size equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
+    <p>The power analysis gives the smallest number of participants with at least the chosen power, up to 1,000,000,000. The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population Cohen’s <i>d</i> equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
   </div>
   <div class="between pw" hidden>
     <div class="eq pair"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>T</mi><mo stretchy="false">|</mo><mo>≥</mo><msub><mi>t</mi><mrow><mi>ν</mi><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math></div>
@@ -543,7 +601,7 @@
   </div>
   <div class="cmp" hidden>
     <p>The number of participants per condition <i>n</i> is the same in both designs. The between-subjects design therefore needs 2<i>n</i> participants, and the within-subjects design <i>n</i>.</p>
-    <p>The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population effect size equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
+    <p>The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population Cohen’s <i>d</i> equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
     <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>T</mi><mo stretchy="false">|</mo><mo>≥</mo><msub><mi>t</mi><mrow><mi>ν</mi><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
     <p>Between-subjects:</p>
     <div class="eq pair"><math displaystyle="true"><mrow><msub><mi>ν</mi><mi mathvariant="normal">b</mi></msub><mo>=</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><msub><mi>δ</mi><mi mathvariant="normal">b</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></msqrt></mrow></math></div>
@@ -618,8 +676,10 @@
     <p class="corr ci">Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
     <p class="two between ci touch" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
     <p class="corr">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
-    <p class="mean pw cmp" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
-    <p class="mean ci touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
+    <p class="mean ci pw cmp" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
+    <p class="within ci touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
+    <p class="between touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
+    <p class="between ci byraw" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
   </div>
   </div>
   </section>
@@ -627,7 +687,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.3) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.4) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -1020,6 +1080,42 @@
     // and delta exp(z) that of the within-subjects design, 1 - r = exp(-2z).
     const equalPower = recent((d, n, alpha) => { const delta = d * Math.sqrt(n / 2), target = lnMiss(delta, 2 * n - 2, alpha); return -Math.expm1(-2 * solveIncreasing(z => target - lnMiss(delta * Math.exp(z), n - 1, alpha), 0.5 / n, 0.5 / n)); });
 
+    // ===== Noncentral t distribution, for the confidence interval of Cohen's d =====
+    // T = (Z + delta) / s, with s = sample SD / population SD. As in powerT, the integral is over x = ln s.
+    // Logarithm of P(T >= t), summed from the highest point of the integrand to both sides, so that small probabilities are accurate too.
+    function lnUpper(t, delta, df) {
+      const lnW = x => df * (x - Math.expm1(2 * x) / 2), side = Math.sqrt(42 / df);
+      let h = Math.min(0.13, 0.5 / Math.sqrt(2 * df + Math.max(t * t, delta * delta)));
+      const f = i => lnW(i * h) + lnBelow(delta - t * Math.exp(i * h));
+      const top = () => { let k = 0, high = f(0); for (const step of [1, -1]) for (let y; (y = f(k + step)) > high; k += step) high = y; return [k, high]; };
+      let [k, high] = top();
+      if (k * h > 0.2) { h /= Math.exp(k * h); [k, high] = top(); } // the integrand is narrower for a larger s
+      let total = 0, sum = 1;
+      for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) total += Math.exp(lnW(i * h));
+      for (const step of [1, -1]) for (let i = k + step, y; (y = f(i) - high) > -42; i += step) sum += Math.exp(y);
+      return Math.min(0, high + Math.log(sum / total));
+    }
+    const lnLower = (t, delta, df) => lnUpper(-t, -delta, df); // P(T <= t)
+
+    // Exact equal-tailed interval for the noncentrality: P(T >= t | lower) = alpha / 2 and P(T <= t | upper) = alpha / 2
+    const noncentralInterval = recent((t, df, alpha) => {
+      const goal = Math.log(alpha / 2), z = invNorm(1 - alpha / 2), se = Math.sqrt(1 + t * t / (2 * df));
+      return [solveIncreasing(delta => lnUpper(t, delta, df) - goal, t - z * se, se / 4), solveIncreasing(delta => goal - lnLower(t, delta, df), t + z * se, se / 4)];
+    }, 50);
+    // Two-sided p-value of t for a given noncentrality: twice the smaller tail
+    const noncentralP = recent((t, delta, df) => {
+      if (delta === 0) return { p: pStudent(t, df), upper: t >= 0 };
+      const up = lnUpper(t, delta, df), low = lnLower(t, delta, df);
+      return { p: Math.min(1, 2 * Math.exp(Math.min(up, low))), upper: up <= low };
+    }, 50);
+    // Density of T
+    const noncentralDensity = recent((delta, df) => {
+      const side = Math.sqrt(42 / df), h = Math.min(0.13, 0.4 / Math.sqrt(2 * df + (Math.abs(delta) + 8) ** 2)), s = [], w = [];
+      let total = 0;
+      for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) { const y = Math.exp(df * (i * h - Math.expm1(2 * i * h) / 2)); total += y; if (y > 1e-14) { s.push(Math.exp(i * h)); w.push(y * s[s.length - 1]); } }
+      return t => { let sum = 0; for (let i = 0; i < s.length; i++) { const u = t * s[i] - delta; if (u * u < 80) sum += w[i] * Math.exp(-u * u / 2); } return sum / total / Math.sqrt(2 * Math.PI); };
+    }, 12);
+
     // ===== Touching confidence intervals: distribution of the p-value =====
     // Distribution function of a beta(a, b) variable at u, with w = 1 - u (continued fraction, modified Lentz)
     function betaDistribution(u, w, a, b, lnB) {
@@ -1146,7 +1242,7 @@
     const SIZES = { n: sizesFrom(3), k: sizesFrom(2) };
     const sizeIndex = (type, n) => { const s = SIZES[type]; let i = 0; while (i < s.length - 1 && s[i + 1] <= n) i++; return i; };
 
-    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e effect size
+    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d
     const FIELDS = {
       r:     { type: "r", value: "0.42", label: "Observed correlation <i>r</i>" },
       n:     { type: "n", value: "80",   label: "Sample size <i>N</i>" },
@@ -1162,6 +1258,8 @@
       pn1:   { type: "n", value: "200",  label: "Sample size <i>N</i><sub>1</sub>, if fixed" },
       pn2:   { type: "n", value: "300",  label: "Sample size <i>N</i><sub>2</sub>, if fixed" },
       // t test
+      od:    { type: "c", value: "0.70", label: "Observed Cohen’s <i>d</i>" },
+      oz:    { type: "c", value: "0.70", label: "Observed Cohen’s <i>d<sub>z</sub></i>" },
       m1:    { type: "m", value: "60",   label: "Observed mean <i>M</i><sub>1</sub>" },
       s1:    { type: "s", value: "16",   label: "Observed SD<sub>1</sub>" },
       k1:    { type: "k", value: "20",   label: "Participants <i>n</i><sub>1</sub>" },
@@ -1170,9 +1268,11 @@
       k2:    { type: "k", value: "25",   label: "Participants <i>n</i><sub>2</sub>" },
       kn:    { type: "k", value: "20",   label: "Participants <i>n</i>" },
       ro:    { type: "o", value: "0.50", label: "Observed correlation <i>r</i> between the conditions" },
+      dd:    { type: "c", value: "0.00", label: "Reference <i>d</i>" },
+      dz:    { type: "c", value: "0.00", label: "Reference <i>d<sub>z</sub></i>" },
       dref:  { type: "d", value: "0",    label: "Reference difference" },
       // power analysis of the t test
-      pd:    { type: "e", value: "0.50", label: "Assumed population effect size <i>d</i><sub>pop</sub>" },
+      pd:    { type: "e", value: "0.50", label: "Assumed population Cohen’s <i>d</i><sub>pop</sub>" },
       kc:    { type: "k", value: "20",   label: "Participants per condition <i>n</i>" },
       rp:    { type: "r", value: "0.50", label: "Assumed population correlation <i>r</i><sub>pop</sub>" },
       pk1:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>1</sub>, if fixed" },
@@ -1185,6 +1285,9 @@
       within: { ci: ["m1", "s1", "m2", "s2", "kn", "ro", "dref"], touch: ["kn", "rp"], pw: ["pd", "rp"] },
       both: { cmp: ["pd", "kc", "rp"] } // both designs together
     };
+    const DIRECT = { between: ["od", "k1", "k2", "dd"], within: ["oz", "kn", "dz"] }; // with Cohen's d as input
+    let source = "d"; // input of the confidence interval of the t test: Cohen's d, or means and SDs
+    const direct = () => topic === "mean" && view === "ci" && source === "d", fieldsNow = () => direct() ? DIRECT[mode] : VISIBLE[mode][view];
     const TOPICS = { corr: ["one", "two"], mean: ["between", "within"] };
     let topic = "corr", view = "ci", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
     const designs = { corr: "one", mean: "between" };
@@ -1197,7 +1300,7 @@
     function sliderRange(f) {
       if (isSize(f)) return [0, SIZES[f.type].length - 1, 1];
       const step = scale / 200;
-      return { r: [-0.99, 0.99, 0.01], o: [-1, 1, 0.01], e: [0, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
+      return { r: [-0.99, 0.99, 0.01], o: [-1, 1, 0.01], e: [0, 2, 0.01], c: [-2, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
     }
     function rescale() {
       const [m1, s1, m2, s2, d] = ["m1", "s1", "m2", "s2", "dref"].map(id => parseNumber(FIELDS[id].input.value));
@@ -1210,7 +1313,7 @@
     for (const id in FIELDS) {
       const f = FIELDS[id], row = document.createElement("div"), [min, max, step] = sliderRange(f);
       row.className = "row"; row.id = "row-" + id;
-      row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "o" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
+      row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
         `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
@@ -1259,7 +1362,8 @@
       m: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the mean as a number." },
       s: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter the SD as a number above 0." },
       d: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the reference difference as a number." },
-      e: { ok: x => x >= 0 && x <= 100, text: () => "Enter the effect size as a number from 0 to 100." }
+      c: { ok: x => Math.abs(x) <= 100, text: () => "Enter Cohen’s d as a number from −100 to 100." },
+      e: { ok: x => x >= 0 && x <= 100, text: () => "Enter Cohen’s d as a number from 0 to 100." }
     };
 
     // blue part of the slider, up to the marker
@@ -1267,7 +1371,7 @@
     function read() {
       const v = { level }, bad = [];
       let text = "";
-      for (const id of VISIBLE[mode][view]) {
+      for (const id of fieldsNow()) {
         const f = FIELDS[id], x = v[id] = parseNumber(f.input.value.replace(/\s/g, ""));
         if (!RULES[f.type].ok(x)) { bad.push(id); text = text || RULES[f.type].text(); continue; }
         f.slider.value = isSize(f) ? sizeIndex(f.type, x) : x;
@@ -1293,11 +1397,12 @@
       waiting.clear();
       if (topic === "corr" && !VISIBLE.one[view]) view = "ci";
       mode = view === "cmp" ? "both" : designs[topic];
-      for (const id in FIELDS) $("row-" + id).hidden = !VISIBLE[mode][view].includes(id);
-      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw", "cmp"], view], [["one", "two", "between", "within"], mode]];
-      for (const e of all(".corr, .mean, .ci, .touch, .pw, .cmp, .one, .two, .between, .within"))
+      for (const id in FIELDS) $("row-" + id).hidden = !fieldsNow().includes(id);
+      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw", "cmp"], view], [["one", "two", "between", "within"], mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
+      for (const e of all(".corr, .mean, .byd, .byraw, .ci, .touch, .pw, .cmp, .one, .two, .between, .within"))
         e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
       for (const x of ["corr", "mean"]) $("topic-" + x).setAttribute("aria-selected", x === topic);
+      for (const b of all("[data-source]")) mark(b, "aria-pressed", b.dataset.source === source);
       $("alpha-row").classList.toggle("last", view === "cmp");
       for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).setAttribute("aria-selected", x === view);
       for (const x of [...TOPICS.corr, ...TOPICS.mean]) $("tab-" + x).setAttribute("aria-selected", x === mode);
@@ -1320,7 +1425,7 @@
       if (shown.level !== lev) { shown.level = lev; for (const e of all(".level")) e.textContent = lev; }
       if (view === "touch") showTouching(v, alpha);
       else if (view === "cmp") showDesigns(v);
-      else if (topic === "mean") showMeans(v, alpha);
+      else if (topic === "mean") direct() ? showDirect(v, alpha) : showMeans(v, alpha);
       else if (mode === "one") showOne(v.r, v.n, v.ref, alpha);
       else showTwo(v, alpha);
     }
@@ -1448,10 +1553,10 @@
       const svg = $(id); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
       svg.innerHTML = `<g font-size="${FS}" fill="#000">${content}</g>`;
     }
-    // subscripts: ₁, ₂ and ₚ for "pop"
-    const subText = p => p.replace("ₚ₁", "pop,1").replace("ₚ₂", "pop,2").replace("ₚ", "pop").replace("₁", "1").replace("₂", "2");
+    // subscripts: ₁, ₂, ₓ for "z" and ₚ for "pop"
+    const subText = p => p.replace("ₓₚ", "z,pop").replace("ₓ", "z").replace("ₚ₁", "pop,1").replace("ₚ₂", "pop,2").replace("ₚ", "pop").replace("₁", "1").replace("₂", "2");
     function subscripts(t) {
-      return t.split(/([₁₂ₚ]+)/).map((p, i) => i % 2 ? `<tspan dy="4" font-size="12">${subText(p)}</tspan>` : i && p ? `<tspan dy="-4">${p}</tspan>` : p).join("");
+      return t.split(/([₁₂ₚₓ]+)/).map((p, i) => i % 2 ? `<tspan dy="4" font-size="12">${subText(p)}</tspan>` : i && p ? `<tspan dy="-4">${p}</tspan>` : p).join("");
     }
     const halfWidth = t => subText(t).length * FS * 0.28 + 4;
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -1611,18 +1716,20 @@
     // ===== t test: intervals, p-value and power =====
     // number with d decimals, and more if rounding would hide on which side of 0 it lies
     const score = (x, d) => Math.abs(x) > 1e-12 * scale && Number(x.toFixed(d)) === 0 ? fixed(x, 1 - Math.floor(Math.log10(Math.abs(x)))) : fixed(x, d);
+    function showTails(alpha) { if (shown.tail !== alpha) { shown.tail = alpha; for (const e of all(".tail")) e.textContent = plain(+(50 * alpha).toPrecision(7)); } }
     function showMeans(v, alpha) {
       const within = mode === "within", n = within ? [v.kn, v.kn] : [v.k1, v.k2], M = [v.m1, v.m2], SD = [v.s1, v.s2];
       const se = SD.map((s, i) => s / Math.sqrt(n[i])), half = se.map((s, i) => s * tCritical(alpha, n[i] - 1));
       const df = within ? v.kn - 1 : v.k1 + v.k2 - 2, pooled = within ? Math.sqrt((v.s1 ** 2 + v.s2 ** 2) / 2) : Math.sqrt(((v.k1 - 1) * v.s1 ** 2 + (v.k2 - 1) * v.s2 ** 2) / df);
       const seD = within ? Math.sqrt(((v.s1 - v.s2) ** 2 + 2 * v.s1 * v.s2 * (1 - v.ro)) / v.kn) : pooled * Math.sqrt(1 / v.k1 + 1 / v.k2);
       const D = v.m1 - v.m2, w = seD * tCritical(alpha, df), t = (D - v.dref) / seD;
-      const d = widthDecimals(Math.min(...half, w));
+      const d = widthDecimals(Math.min(...half, w)), root = within ? Math.sqrt(v.kn) : Math.sqrt(v.k1 / (v.k1 + v.k2) * v.k2);
+      showEffect(D / seD / root, root, df, alpha);
       for (const i of [0, 1]) { put("ml" + (i + 1), score(M[i] - half[i], d)); put("mu" + (i + 1), score(M[i] + half[i], d)); }
       put("dl", score(D - w, d)); put("du", score(D + w, d));
-      put("d-raw", score(D, 6)); put("d-size", score(D / pooled, 6)); put("d-t", score(t, 6)); put("d-df", df);
+      put("d-raw", score(D, 6)); put("d-size", score(within ? D / (seD * Math.sqrt(v.kn)) : D / pooled, 6)); put("d-t", score(t, 6)); put("d-df", df);
       put("d-p", pText(pStudent(t, df), alpha));
-      if (shown.tail !== alpha) { shown.tail = alpha; for (const e of all(".tail")) e.textContent = plain(+(50 * alpha).toPrecision(7)); }
+      showTails(alpha);
 
       // the same axis for both means, wider only if a limit lies outside it
       const wide = (x, usual) => Math.abs(x) <= Math.abs(usual) || x * usual < 0 ? usual : Math.sign(x) * niceUp(Math.abs(x));
@@ -1632,6 +1739,58 @@
       if (changed("plot-dc", D, w, seD, df, high)) draw("plot-dc", () => drawLimits({ id: "plot-dc", obs: D, half: w, se: seD, df, range: [-high, high], title: "Difference M₁ − M₂", name: "observed difference" }));
       if (changed("plot-dp", D, v.dref, seD, df, high)) draw("plot-dp", () => drawCompared({ obs: D, ref: v.dref, se: seD, df, range: [-high, high] }));
     }
+    // ===== Cohen's d: confidence interval and p-value =====
+    // d = t / root, with root = sqrt(n1 n2 / (n1 + n2)) for different participants, and sqrt(n) for the same participants (d_z)
+    function showEffect(d, root, df, alpha) {
+      const t = d * root, limits = noncentralInterval(t, df, alpha).map(x => x / root), k = mode === "within" ? "ₓ" : "", digits = widthDecimals(limits[1] - limits[0]);
+      put("e-lower", exactly(limits[0], digits)); put("e-upper", exactly(limits[1], digits));
+      const high = effectAxis([...limits, d]);
+      if (changed("plot-e", d, root, df, alpha, k, high)) draw("plot-e", () => drawEffectLimits(d, limits, root, df, k, high));
+    }
+    function showDirect(v, alpha) {
+      const within = mode === "within", root = within ? Math.sqrt(v.kn) : Math.sqrt(v.k1 / (v.k1 + v.k2) * v.k2), df = within ? v.kn - 1 : v.k1 + v.k2 - 2, d = within ? v.oz : v.od, ref = within ? v.dz : v.dd;
+      showTails(alpha);
+      showEffect(d, root, df, alpha);
+      const e = noncentralP(d * root, ref * root, df), k = within ? "ₓ" : "";
+      put("e-t", exactly(d * root, 6)); put("e-df", df); put("e-p", pText(e.p, alpha));
+      const high = effectAxis([d, ref]);
+      if (changed("plot-ep", d, ref, root, df, k, high)) draw("plot-ep", () => drawEffectReference(d, ref, root, df, k, high, e));
+    }
+    // d decimals, and more if rounding would hide on which side of 0 the value lies
+    const exactly = (x, d) => Math.abs(x) > 1e-12 && Number(x.toFixed(d)) === 0 ? fixed(x, 1 - Math.floor(Math.log10(Math.abs(x)))) : fixed(x, d);
+    // the axis runs from -3 to 3, and is longer only if a value does not fit
+    const effectAxis = values => { const far = Math.max(...values.map(Math.abs)); return far <= 3 ? 3 : niceUp(far * 1.02, [1, 2, 4, 6, 10]); };
+    const effectPoints = (f, center, root, df, extra, high) => { // d from the density of t, denser around the center
+      const width = Math.sqrt(1 + (center * root) ** 2 / (2 * df)) / root, pts = [];
+      for (let i = -90; i <= 90; i++) pts.push(center + width * Math.sinh(i / 26) * 0.75);
+      for (let i = -60; i <= 60; i++) pts.push(high * i / 60);
+      return [...pts, ...extra].filter(x => Math.abs(x) <= high).sort((a, b) => a - b).map(x => [x, f(x * root)]);
+    };
+    function drawEffectLimits(d, limits, root, df, k, high) {
+      const W = figureWidth("plot-e"), text = ["lower limit", "upper limit"].map(t => W < 440 ? t : "d" + k + "ₚ = " + t), name = "observed d" + k;
+      const top = 2 * LH + 12 + (needsLine(W, text) ? LH : 0), plotH = W < 420 ? 140 : 170, y0 = top + plotH, { X, svg } = valueAxis(W, y0, -high, high, subscripts("Cohen’s d" + k), 12), { path, area, inside } = makePaths("plot-e", X, y0, plotH);
+      const curves = limits.map(c => effectPoints(noncentralDensity(c * root, df), c, root, df, [d, c], high)), peaks = curves.map(c => Math.max(...c.map(p => p[1]))), peak = Math.max(...peaks);
+      let fill = "", lines = "";
+      curves.forEach((c, i) => {
+        const pts = c.map(([x, y]) => [x, y / peak]), at = pts.find(p => p[0] === limits[i]);
+        fill += `<path d="${area(pts.filter(([x]) => i ? x <= d : x >= d))}" fill="${colors[i]}" fill-opacity=".45"/>`;
+        lines += (at ? upright(X, y0, plotH * at[1], limits[i], colors[i]) : "") + `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${colors[i]}" stroke-width="4" stroke-linejoin="round"/>`;
+      });
+      const x = X(d), y = top - 10;
+      show("plot-e", W, y0 + 2 * LH + 20, inside(W, fill + lines) + svg + `<path d="M${x} ${y + 8}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(name), W - halfWidth(name)), y, name) + pairLabels(W, LH - 4, limits.map(X), text));
+    }
+    // Distribution of d at the reference value, with the p-value as the area of both tails
+    function drawEffectReference(d, ref, root, df, k, high, e) {
+      const W = figureWidth("plot-ep"), top = 2 * LH + 12, plotH = W < 420 ? 84 : 110, y0 = top + plotH, { X, svg } = valueAxis(W, y0, -high, high, subscripts("Cohen’s d" + k), 12), { path, area, inside } = makePaths("plot-ep", X, y0, plotH);
+      const half = Math.log(e.p / 2), delta = ref * root, start = 2 * ref - d, step = 1 / root;
+      let other = ref === 0 ? -d : e.upper ? -high * 9 : high * 9; // the other tail starts where its area equals that of the observed tail
+      if (ref !== 0 && half > -20) other = e.upper ? solveIncreasing(x => lnLower(x * root, delta, df) - half, start, step, 1e-6) : solveIncreasing(x => half - lnUpper(x * root, delta, df), start, step, 1e-6);
+      const [low, up] = d <= other ? [d, other] : [other, d], f = noncentralDensity(delta, df), all = effectPoints(f, ref, root, df, [ref, low, up], high), peak = Math.max(...all.map(p => p[1])), pts = all.map(([x, y]) => [x, y / peak]);
+      const shade = low === up ? area(pts) : area(pts.filter(([x]) => x <= low)) + area(pts.filter(([x]) => x >= up)), at = pts.find(p => p[0] === ref), x = X(d), y = top - 10, text = "observed d" + k, name = (W < 440 ? "" : "d" + k + "ₚ = ") + "reference";
+      show("plot-ep", W, y0 + 2 * LH + 20, inside(W, `<path d="${shade}" fill="${green}" fill-opacity=".45"/>` + (at ? upright(X, y0, plotH * at[1], ref, green) : "") + `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${green}" stroke-width="4" stroke-linejoin="round"/>`) + svg +
+        `<path d="M${x} ${y + 8}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), W - halfWidth(text)), y, text) + label(clamp(X(ref), halfWidth(name), W - halfWidth(name)), LH - 4, name, green));
+    }
+
     function showNeededMeans(v) {
       const target = power / 100, d = v.pd;
       if (mode === "within") {
@@ -1864,6 +2023,7 @@
     }
 
     // ===== Events =====
+    for (const b of all("[data-source]")) b.addEventListener("click", () => { source = b.dataset.source; layout(); });
     for (const x of ["corr", "mean"]) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
     for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
     for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[x] = d; layout(); });

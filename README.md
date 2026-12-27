@@ -32,9 +32,20 @@ The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% powe
 - **Two correlations:** the required N2 for a fixed N1, the required N1 for a fixed N2, and the required N for equal sample sizes. Example: population correlations 0.50 and 0.30, α = 0.05, 80% power → N2 = **437** for N1 = 200, N1 = **254** for N2 = 300, and N1 = N2 = **276**.
 
 ## t test: confidence intervals and p-value
-The input consists of the means, the SDs, and the numbers of participants. A within-subjects design also needs the observed correlation between the two conditions.
+The input is either Cohen's *d* with the numbers of participants, or the means, the SDs, and the numbers of participants.
 
-- **Confidence intervals:** for each population mean and for the difference between the population means, from Student's *t* distribution.
+**Cohen's d**
+- **Exact confidence interval of the population value:** from the noncentral *t* distribution (**Johnson & Welch, 1940**). The lower limit is the population *d* for which an observed *d* of this size or higher has probability α/2. The upper limit is the population *d* for which an observed *d* of this size or lower has probability α/2.
+- **Exact p-value:** two-sided, compared with a reference *d*, which is 0 or any other value. For 0, it is the p-value of the *t* test.
+- **Between-subjects:** *d* is the difference between the means divided by the pooled SD.
+- **Within-subjects:** *d*z is the mean of the differences divided by the SD of the differences.
+
+Example (between-subjects): *d* = 0.70, 20 and 25 participants → 95% CI = **[0.089964, 1.302383]**, p = **0.024376**.
+
+Example (within-subjects): *d*z = 0.70, 20 participants → 95% CI = **[0.201823, 1.183520]**, p = **0.005507**.
+
+**Means and SDs**
+- **Confidence intervals:** for each population mean and for the difference between the population means, from Student's *t* distribution, and for the population Cohen's *d*. A within-subjects design also needs the observed correlation between the two conditions.
 - **p-value:** two-sided, for the observed difference compared with a reference difference, which is 0 or any other value.
 - **Between-subjects:** *t* test with the pooled SD and n1 + n2 − 2 degrees of freedom. It assumes equal population SDs.
 - **Within-subjects:** paired *t* test with n − 1 degrees of freedom.
@@ -56,7 +67,7 @@ If the confidence intervals of two means touch, the p-value of the difference st
 For equal group sizes, the median p-value is about 0.005. For unequal group sizes, it can be above 0.05.
 
 ## t test: number of participants for a given power
-The power follows from the noncentral *t* distribution (**Johnson & Welch, 1940**). The input is the assumed population effect size *d*, the significance level α, and the power. A within-subjects design also needs the assumed population correlation.
+The power follows from the noncentral *t* distribution (**Johnson & Welch, 1940**). The input is the assumed population Cohen's *d*, the significance level α, and the power. A within-subjects design also needs the assumed population correlation.
 
 Example: *d* = 0.50, α = 0.05, 80% power → n = **64** per group for a between-subjects design, and n = **34** for a within-subjects design with a population correlation of 0.50.
 
@@ -72,11 +83,13 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - **Statistical power:** compared with separate code for 280 combinations of correlations, sample sizes, α, and power. The largest difference was 1.2 × 10⁻¹¹.
 
 - **t test:** p-values compared with a 40-digit calculation for 312 combinations of *t* and the degrees of freedom. The largest relative difference was 1.6 × 10⁻¹³. The confidence limits, *t*, and *d* were the same as those of separate code for 240 random data sets.
+- **Cohen's d:** the limits, *t*, and the p-values were the same as those of separate code for 300 combinations of settings. In 5,000,000 simulated experiments with raw data, the 95% interval contained the population value in 94.98% to 95.04% of the experiments.
 - **Power of the t test:** the required number of participants was the same as that of separate code in 450 cases. The largest difference in power was 2.2 × 10⁻¹¹.
 - **Between versus within:** both powers and their difference compared with separate code for 300 combinations of *d*, *n*, the population correlation, and α. All shown values were the same. The correlation with equal power was compared with a 120-digit calculation for 30 combinations. The largest difference was 6.6 × 10⁻¹¹.
 - **Touching confidence intervals:** compared with separate code for 440 designs. The largest difference in probability was 9.5 × 10⁻¹⁰. Simulations with 320,000,000 experiments with raw data agreed within sampling error for seven designs.
 
 ## Version history
+- **3.4 (2026):** Cohen's *d* as input of the *t* test, with its exact confidence interval and p-value.
 - **3.3 (2026):** faster calculations and drawing. All shown numbers are the same as in version 3.2.
 - **3.2 (2026):** the p-values for touching confidence intervals now apply to experiments in which the intervals touch. In versions 3.0 and 3.1, all combinations of sample SDs had the same frequency as among all experiments, and the means were placed such that the intervals touch. The difference is small for equal group sizes and large for unequal group sizes. Also in this version: observed correlations of −1 and 1 for the within-subjects *t* test, and a faster power analysis for two correlations.
 - **3.1 (2026):** comparison of the power of between-subjects and within-subjects designs.
@@ -89,7 +102,7 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.3) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.4) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
