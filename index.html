@@ -31,20 +31,13 @@
       .many button, .many button:first-child { flex: 1 0 40%; margin: 0 0 -1px -1px; }
     }
     .assume, .work, .box { margin-top: 20px; }
+    .assume { margin-bottom: 0; }
     .assume.cmp { margin-top: 28px; }
-    .assume, .work section, .box { border: 1px solid var(--ink); }
-    .a-figure, .box, .assume { contain: content; } /* a change in one block does not affect the layout of the others */
+    .work section, .box { border: 1px solid var(--ink); }
+    .a-figure, .a-typical, .box { contain: content; } /* a change in one block does not affect the layout of the others */
     .in { padding: 16px; }
     .in > :last-child, .in > :last-child > :last-child { margin-bottom: 0; }
 
-    .assume ul { display: grid; margin: 0; padding: 0; list-style: none; }
-    .assume li { padding: 9px 16px; border-top: 1px solid var(--line); }
-    .assume li:first-child { border-top: 0; }
-    @media (min-width: 820px) {
-      .assume ul { grid-auto-flow: column; }
-      .assume li { border-top: 0; border-left: 1px solid var(--line); }
-      .assume li:first-child { border-left: 0; }
-    }
 
     /* input beside the figure, so that the effect of a slider is visible while it moves */
     .work { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "figure" "input" "result"; }
@@ -62,7 +55,7 @@
     /* two separate columns on a wide screen, one column in the given order on a narrow screen */
     .work.cols { display: flex; flex-direction: column; }
     .cols .col { display: contents; }
-    .cols .a-figure { order: 1; } .cols .a-input { order: 2; } .cols .a-result { order: 3; }
+    .cols .a-figure { order: 1; } .cols .a-input, .cols .a-typical { order: 2; } .cols .a-result { order: 3; }
     @media (min-width: 700px) {
       .work.cols { display: grid; grid-template-areas: none; grid-template-rows: none; align-items: start; }
       .cols .col { display: flex; flex-direction: column; gap: 20px; }
@@ -96,7 +89,9 @@
     .row > span { grid-column: 1 / -1; }
     .row > .named { grid-column: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .small { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; line-height: 1; white-space: nowrap; }
-    .small[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .tick { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; white-space: nowrap; }
+    .tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+    .free[hidden] { display: none; }
     .small:disabled { visibility: hidden; }
     .choices { grid-column: 1 / -1; display: flex; margin-top: 4px; }
     .choices button { flex: 1; height: 36px; padding: 0; border: 1px solid var(--ink); margin-left: -1px; background: #fff; color: var(--ink); cursor: pointer; }
@@ -143,13 +138,22 @@
     .fifth, #correlations td { width: 20%; padding-left: 3px; }
     .six .num { width: 22%; padding-left: 3px; white-space: nowrap; }
     .table-wrap th:first-child { padding-right: 0; }
+    .typical :is(th, td) { vertical-align: middle; }
+    .typical .num { width: 62px; padding-left: 4px; }
+    .typical td:last-child:nth-child(5) { width: 80px; }
+    @media (max-width: 640px) { .typical tr > :nth-child(5):last-child { width: 66px; } .typical tr:has(> :nth-child(5)) > .num:not(:last-child) { width: 48px; } .typical .group th { overflow-wrap: normal; } }
+    .typical .group:not(:first-child) > th { padding-top: 10px; }
+    .pick { min-width: 52px; height: 28px; padding: 0 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .combos .num { width: 24%; }
+    .grid .num { width: 15%; }
+    @media (max-width: 640px) { .grid :is(th, td):nth-child(even) { display: none; } .grid .num { width: 27%; } .combos .num { width: auto; padding-left: 8px; } .combos th { overflow-wrap: normal; } }
     .table-wrap { overflow: auto hidden; }
     .table-wrap table { margin-bottom: 20px; }
     @media (max-width: 640px) { .fifth, #correlations td { width: 21%; } .fifth:nth-child(n+4), #correlations td:nth-child(n+4) { width: 25%; } }
     @media (max-width: 380px) { .eq { margin-left: -8px; margin-right: -8px; } }
     @media (max-width: 400px) {
       main { padding: 18px 8px 40px; }
-      .in, h2, .assume li { padding-left: 12px; padding-right: 12px; }
+      .in, h2 { padding-left: 12px; padding-right: 12px; }
     }
   </style>
 
@@ -168,40 +172,26 @@
     <button id="view-touch" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Touching confidence intervals</span></button>
     <button id="view-pw" type="button" role="tab" aria-selected="false"><span>Power analysis</span></button>
     <button id="view-cmp" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Between versus within</span></button>
+    <button id="view-tr" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Participants versus trials</span></button>
   </div>
   <div class="tabs corr" role="tablist" aria-label="Number of correlations">
     <button id="tab-one" type="button" role="tab" aria-selected="true"><span>One correlation</span></button>
     <button id="tab-two" type="button" role="tab" aria-selected="false"><span>Two correlations</span></button>
   </div>
-  <div class="tabs mean ci touch pw" role="tablist" aria-label="Design" hidden>
+  <div class="tabs mean ci touch pw tr" role="tablist" aria-label="Design" hidden>
     <button id="tab-between" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
     <button id="tab-within" type="button" role="tab" aria-selected="false"><span>Within-subjects</span></button>
   </div>
 
-  <div class="assume one">
-    <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution</li><li>Independent observations</li></ul>
-  </div>
-  <div class="assume two" hidden>
-    <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution in both samples</li><li>Independent observations</li><li>Different participants in the two samples</li></ul>
-  </div>
-  <div class="assume between" hidden>
-    <h2>Assumptions</h2>
-    <ul><li>Normally distributed scores</li><li>Independent observations</li><li>Different participants in the two groups</li><li class="ci pw">Equal population SDs</li><li class="touch" hidden>Equal population means and SDs</li></ul>
-  </div>
-  <div class="assume within ci" hidden>
-    <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution</li><li>Independent participants</li><li>Same participants in both conditions</li></ul>
-  </div>
-  <div class="assume within touch pw" hidden>
-    <h2>Assumptions</h2>
-    <ul><li>Bivariate normal distribution</li><li>Independent participants</li><li>Same participants in both conditions</li><li class="pw">Equal population SDs</li><li class="touch" hidden>Equal population means and SDs</li></ul>
-  </div>
-  <div class="assume cmp" hidden>
-    <h2>Assumptions</h2>
-    <ul><li>Normally distributed scores and differences</li><li>Independent participants</li><li>Equal population SDs</li><li>No carry-over between conditions</li></ul>
-  </div>
+  <p class="assume one"><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent observations</span>.</p>
+  <p class="assume two" hidden><b>Assumptions:</b> <span>bivariate normal distribution in both samples</span><span>, independent observations</span><span>, different participants in the two samples</span>.</p>
+  <p class="assume between ci touch pw" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent observations</span><span>, different participants in the two groups</span><span class="ci pw">, equal population SDs</span><span class="touch" hidden>, equal population means and SDs</span>.</p>
+  <p class="assume within ci" hidden><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent participants</span><span>, same participants in both conditions</span>.</p>
+  <p class="assume within touch pw" hidden><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent participants</span><span>, same participants in both conditions</span><span class="pw">, equal population SDs</span><span class="touch" hidden>, equal population means and SDs</span>.</p>
+  <p class="assume cmp" hidden><b>Assumptions:</b> <span>normally distributed scores and differences</span><span>, independent participants</span><span>, equal population SDs</span><span>, no carry-over between conditions</span>.</p>
+
+  <p class="assume within tr" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants and trials</span><span>, same participants in both conditions</span><span>, same SD between trials for all participants and conditions</span><span>, same effect during the whole session (no practice or fatigue)</span><span>, same effect for all stimuli</span>.</p>
+  <p class="assume between tr" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants and trials</span><span>, different participants in the two groups</span><span>, same SD between participants in both groups</span><span>, same SD between trials for all participants</span><span>, same effect during the whole session and for all stimuli</span>.</p>
 
   <div class="work cols">
   <div class="col">
@@ -213,9 +203,9 @@
   <div id="rows"></div>
   <div class="row ci touch last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
-  <div id="alpha-row" class="row pw cmp" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i> (two-sided)</span>
+  <div id="alpha-row" class="row pw cmp tr" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i> (two-sided)</span>
     <div class="choices" role="group" aria-labelledby="alpha-label" id="alphas"></div></div>
-  <div class="row pw last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span></span>
+  <div class="row pw tr last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span></span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <p id="error" role="alert" hidden></p>
   </div>
@@ -407,8 +397,30 @@
   </div>
   </section>
 
+  <section class="a-figure tr" hidden>
+  <h2>Participants and trials for <span class="target"></span>% power</h2>
+  <div class="in">
+  <svg id="plot-tn" class="result" role="img" aria-label="Required number of participants for each number of trials"></svg>
+  <table class="result">
+    <tbody>
+      <tr class="group"><th colspan="2" scope="rowgroup">Least total time</th></tr>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="within">Trials per condition <i>m</i></span><span class="between" hidden>Trials per participant <i>m</i></span></th><td class="num wide" id="tr-m"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="within">Participants <i>n</i></span><span class="between" hidden>Participants per group <i>n</i></span></th><td class="num wide" id="tr-n"></td></tr>
+      <tr><th scope="row">Total time (hours)</th><td class="num wide" id="tr-h"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="a-figure tr" hidden>
+  <h2>Total time for <span class="target"></span>% power</h2>
+  <div class="in">
+  <svg id="plot-tt" class="result" role="img" aria-label="Total time for each number of trials, as a percentage of the least total time"></svg>
+  </div>
+  </section>
+
   <section class="a-figure pw" hidden>
-  <h2><span class="corr">Required sample size</span><span class="mean" hidden>Required number of participants</span></h2>
+  <h2><span class="one">Required sample size</span><span class="two" hidden>Power and required sample sizes</span><span class="between" hidden>Power and required number of participants</span><span class="within" hidden>Required number of participants</span></h2>
   <div class="in">
   <svg id="plot-p" class="result" role="img" aria-label="Statistical power for each sample size"></svg>
   <table class="one pw result" hidden>
@@ -416,20 +428,132 @@
   </table>
   <table class="two pw result" hidden>
     <tbody>
-      <tr><th scope="row"><i>N</i><sub>2</sub>, if <i>N</i><sub>1</sub> is fixed</th><td class="num wide need-num" id="need-2"></td></tr>
-      <tr><th scope="row"><i>N</i><sub>1</sub>, if <i>N</i><sub>2</sub> is fixed</th><td class="num wide need-num" id="need-1"></td></tr>
-      <tr><th scope="row"><i>N</i><sub>1</sub> = <i>N</i><sub>2</sub></th><td class="num wide need-num" id="equal"></td></tr>
+      <tr><th scope="row">Power for <i>N</i><sub>1</sub> = <span id="power-n-1"></span> and <i>N</i><sub>2</sub> = <span id="power-n-2"></span></th><td class="num wide need-num" id="power-n"></td></tr>
+      <tr><th scope="row">Required <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub> for <span class="target"></span>% power</th><td class="num wide need-num" id="equal"></td></tr>
+      <tr class="free" hidden><th scope="row">Required <i>N</i><sub>2</sub> for <span class="target"></span>% power, if <i>N</i><sub>1</sub> = <span id="need-2-1"></span></th><td class="num wide need-num" id="need-2"></td></tr>
+      <tr class="free" hidden><th scope="row">Required <i>N</i><sub>1</sub> for <span class="target"></span>% power, if <i>N</i><sub>2</sub> = <span id="need-1-2"></span></th><td class="num wide need-num" id="need-1"></td></tr>
     </tbody>
   </table>
   <table class="between pw result" hidden>
     <tbody>
-      <tr><th scope="row"><i>n</i><sub>2</sub>, if <i>n</i><sub>1</sub> is fixed</th><td class="num wide need-num" id="need-k2"></td></tr>
-      <tr><th scope="row"><i>n</i><sub>1</sub>, if <i>n</i><sub>2</sub> is fixed</th><td class="num wide need-num" id="need-k1"></td></tr>
-      <tr><th scope="row"><i>n</i><sub>1</sub> = <i>n</i><sub>2</sub></th><td class="num wide need-num" id="need-k"></td></tr>
+      <tr><th scope="row">Power for <i>n</i><sub>1</sub> = <span id="power-k-1"></span> and <i>n</i><sub>2</sub> = <span id="power-k-2"></span></th><td class="num wide need-num" id="power-k"></td></tr>
+      <tr><th scope="row">Required <i>n</i><sub>1</sub> = <i>n</i><sub>2</sub> for <span class="target"></span>% power</th><td class="num wide need-num" id="need-k"></td></tr>
+      <tr class="free" hidden><th scope="row">Required <i>n</i><sub>2</sub> for <span class="target"></span>% power, if <i>n</i><sub>1</sub> = <span id="need-k2-1"></span></th><td class="num wide need-num" id="need-k2"></td></tr>
+      <tr class="free" hidden><th scope="row">Required <i>n</i><sub>1</sub> for <span class="target"></span>% power, if <i>n</i><sub>2</sub> = <span id="need-k1-2"></span></th><td class="num wide need-num" id="need-k1"></td></tr>
     </tbody>
   </table>
   <table class="within pw result" hidden>
     <tbody><tr class="main" aria-live="polite"><th scope="row"><i>n</i></th><td class="num wide" id="need-kn"></td></tr></tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="a-typical one pw" hidden>
+  <h2>Typical values of <i>r</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th><td class="num"><button type="button" class="pick" data-set="pr=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.30">0.30</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.50">0.50</button></td></tr>
+      <tr><th scope="row">The same questionnaire scale on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="pr=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.88">0.88</button></td></tr>
+      <tr><th scope="row">Self-report and behavior (Dang et al., 2020)</th><td class="num">0</td><td class="num"><button type="button" class="pick" data-set="pr=0.10">0.10</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.20">0.20</button></td></tr>
+      <tr><th scope="row">Individual differences in general (Gignac &amp; Szodorai, 2016)</th><td class="num"><button type="button" class="pick" data-set="pr=0.11">0.11</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.19">0.19</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.29">0.29</button></td></tr>
+      <tr><th scope="row">Social psychology in general (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pr=0.12">0.12</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.24">0.24</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.41">0.41</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical between pw" hidden>
+  <h2>Typical values of <i>d</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
+      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
+      <tr><th scope="row">Preregistered studies in psychology (Schäfer &amp; Schwarz, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.08">0.08</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.24">0.24</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.63">0.63</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical within pw" hidden>
+  <h2>Typical values of <i>d</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
+      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical within pw" hidden>
+  <h2>Typical values of <i>r</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><th scope="col">Trials per condition <i>m</i></th><th scope="col" class="num">1</th><th scope="col" class="num">10</th><th scope="col" class="num">100</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Reaction time (judgment)</th><td class="num"><button type="button" class="pick" data-set="rp=0.19">0.19</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.69">0.69</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.93">0.93</button></td></tr>
+      <tr><th scope="row">Rating from 0 to 100 (judgment)</th><td class="num"><button type="button" class="pick" data-set="rp=0.28">0.28</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.66">0.66</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.76">0.76</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical cmp" hidden>
+  <h2>Typical values of <i>d</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
+      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical cmp" hidden>
+  <h2>Typical values of <i>r</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><th scope="col">Trials per condition <i>m</i></th><th scope="col" class="num">1</th><th scope="col" class="num">10</th><th scope="col" class="num">100</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Reaction time (judgment)</th><td class="num"><button type="button" class="pick" data-set="rp=0.19">0.19</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.69">0.69</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.93">0.93</button></td></tr>
+      <tr><th scope="row">Rating from 0 to 100 (judgment)</th><td class="num"><button type="button" class="pick" data-set="rp=0.28">0.28</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.66">0.66</button></td><td class="num"><button type="button" class="pick" data-set="rp=0.76">0.76</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical within tr" hidden>
+  <h2>Typical values</h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num"><i>Δ</i></th><th scope="col" class="num"><i>τ</i></th><th scope="col" class="num"><i>σ</i></th><td></td></tr></thead>
+    <tbody>
+      <tr class="group"><th colspan="5" scope="rowgroup">Reaction time in ms (Rouder et al., 2023)</th></tr>
+      <tr><th scope="row">Stroop</th><td class="num">69</td><td class="num">36</td><td class="num">198</td><td class="num"><button type="button" class="pick" data-set="td=69;tw=36;ts=198">Fill in</button></td></tr>
+      <tr><th scope="row">Simon</th><td class="num">67</td><td class="num">23</td><td class="num">194</td><td class="num"><button type="button" class="pick" data-set="td=67;tw=23;ts=194">Fill in</button></td></tr>
+      <tr><th scope="row">Flanker</th><td class="num">36</td><td class="num">15</td><td class="num">152</td><td class="num"><button type="button" class="pick" data-set="td=36;tw=15;ts=152">Fill in</button></td></tr>
+      <tr class="group"><th colspan="5" scope="rowgroup">Rating from 0 to 100 (judgment)</th></tr>
+      <tr><th scope="row">Small effect</th><td class="num">3</td><td class="num">10</td><td class="num">20</td><td class="num"><button type="button" class="pick" data-set="td=3;tw=10;ts=20">Fill in</button></td></tr>
+      <tr><th scope="row">Medium effect</th><td class="num">7</td><td class="num">10</td><td class="num">20</td><td class="num"><button type="button" class="pick" data-set="td=7;tw=10;ts=20">Fill in</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical between tr" hidden>
+  <h2>Typical values</h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num"><i>Δ</i></th><th scope="col" class="num"><i>τ</i></th><th scope="col" class="num"><i>σ</i></th><td></td></tr></thead>
+    <tbody>
+      <tr class="group"><th colspan="5" scope="rowgroup">Choice reaction time in ms (judgment)</th></tr>
+      <tr><th scope="row">Small effect</th><td class="num">20</td><td class="num">100</td><td class="num">200</td><td class="num"><button type="button" class="pick" data-set="td=20;tb=100;ts=200">Fill in</button></td></tr>
+      <tr><th scope="row">Medium effect</th><td class="num">50</td><td class="num">100</td><td class="num">200</td><td class="num"><button type="button" class="pick" data-set="td=50;tb=100;ts=200">Fill in</button></td></tr>
+      <tr class="group"><th colspan="5" scope="rowgroup">Rating from 0 to 100 (judgment)</th></tr>
+      <tr><th scope="row">Small effect</th><td class="num">3</td><td class="num">15</td><td class="num">20</td><td class="num"><button type="button" class="pick" data-set="td=3;tb=15;ts=20">Fill in</button></td></tr>
+      <tr><th scope="row">Medium effect</th><td class="num">7</td><td class="num">15</td><td class="num">20</td><td class="num"><button type="button" class="pick" data-set="td=7;tb=15;ts=20">Fill in</button></td></tr>
+    </tbody>
   </table>
   </div>
   </section>
@@ -461,6 +585,25 @@
   <table class="six">
     <thead><tr><th scope="col"><i>n</i></th><th scope="col" class="num">0</th><th scope="col" class="num">.30</th><th scope="col" class="num">.50</th><th scope="col" class="num">.70</th></tr></thead>
     <tbody id="designs"></tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="box tr" hidden>
+  <h2>Combinations of trials and participants with <span class="target"></span>% power</h2>
+  <div class="in result">
+  <table class="combos">
+    <thead><tr><th scope="col"><span class="within">Trials per condition <i>m</i></span><span class="between" hidden>Trials per participant <i>m</i></span></th><th scope="col" class="num"><span class="within">Participants <i>n</i></span><span class="between" hidden>Participants per group <i>n</i></span></th><th scope="col" class="num">Total number of trials</th><th scope="col" class="num">Total time (hours)</th></tr></thead>
+    <tbody id="combos"></tbody>
+  </table>
+  </div>
+  </section>
+  <section class="box tr" hidden>
+  <h2>Power for <i>n</i> participants<span class="between" hidden> per group</span> and <i>m</i> trials per <span class="within">condition</span><span class="between" hidden>participant</span></h2>
+  <div class="in result">
+  <table class="grid">
+    <thead><tr><th scope="col"><i>n</i></th><th scope="col" class="num"><i>m</i> = 5</th><th scope="col" class="num"><i>m</i> = 10</th><th scope="col" class="num"><i>m</i> = 20</th><th scope="col" class="num"><i>m</i> = 50</th><th scope="col" class="num"><i>m</i> = 100</th><th scope="col" class="num"><i>m</i> = 200</th></tr></thead>
+    <tbody id="grid"></tbody>
   </table>
   </div>
   </section>
@@ -509,7 +652,7 @@
     </div>
   </div>
   <div class="two pw" hidden>
-    <p>The power analysis gives the smallest sample sizes with at least the chosen power, for a fixed <i>N</i><sub>1</sub>, for a fixed <i>N</i><sub>2</sub>, and for <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub>, up to 1,000,000,000. “Not attainable” means that the power stays below the chosen value for any size of the other sample. The power is the probability that the difference is significant, if the population correlations equal the assumed values <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub>. It follows from the exact probability density <i>f</i> of <i>r</i> for a bivariate normal distribution (Hotelling, 1953). The test is the exact test described under “Confidence interval and <i>p</i>-value”, and <i>c</i> is the scaled difference with a <i>p</i>-value of <i>α</i>:</p>
+    <p>The power analysis gives the power for the chosen <i>N</i><sub>1</sub> and <i>N</i><sub>2</sub>, and the smallest sample sizes with at least the chosen power, up to 1,000,000,000. If the box <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub> is not ticked, it also gives the required size of each sample for the chosen size of the other sample. “Not attainable” means that the power stays below the chosen value for any size of the other sample. The power is the probability that the difference is significant, if the population correlations equal the assumed values <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub>. It follows from the exact probability density <i>f</i> of <i>r</i> for a bivariate normal distribution (Hotelling, 1953). The test is the exact test described under “Confidence interval and <i>p</i>-value”, and <i>c</i> is the scaled difference with a <i>p</i>-value of <i>α</i>:</p>
     <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mspace width="0.2em"/><mi mathvariant="normal">∬</mi><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mtext>pop,1</mtext></msub><mo>,</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>;</mo><msub><mi>r</mi><mtext>pop,2</mtext></msub><mo>,</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mi>d</mi><mi>y</mi></mrow></math>
       <math displaystyle="true"><mrow><mtext>for all&nbsp;</mtext><mi>x</mi><mo>,</mo><mi>y</mi><mtext>&nbsp;with&nbsp;</mtext><mrow><mo>|</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>y</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>x</mi><mspace width="0.15em"/><mi>y</mi></mrow></mfrac><mo>|</mo></mrow><mo>≥</mo><mi>c</mi></mrow></math></div>
   </div>
@@ -589,7 +732,7 @@
   <div class="mean ci" hidden>
   </div>
   <div class="mean pw" hidden>
-    <p>The power analysis gives the smallest number of participants with at least the chosen power, up to 1,000,000,000. The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population Cohen’s <i>d</i> equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
+    <p>The power analysis gives <span class="between" hidden>the power for the chosen <i>n</i><sub>1</sub> and <i>n</i><sub>2</sub>, and </span>the smallest number of participants with at least the chosen power, up to 1,000,000,000. The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population Cohen’s <i>d</i> equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
   </div>
   <div class="between pw" hidden>
     <div class="eq pair"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>T</mi><mo stretchy="false">|</mo><mo>≥</mo><msub><mi>t</mi><mrow><mi>ν</mi><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math></div>
@@ -611,6 +754,53 @@
     <p>A higher <i>r</i><sub>pop</sub> increases <i>δ</i><sub>w</sub>, and therefore the power of the within-subjects design. With <i>r</i><sub>pop</sub> = 0, both designs have the same <i>δ</i>. The between-subjects design then has more power, because it has more degrees of freedom. Both designs have equal power at:</p>
     <div class="eq"><math displaystyle="true"><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>δ</mi><mi mathvariant="normal">b</mi></msub><mo>/</mo><msub><mi>δ</mi><mi mathvariant="normal">e</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math></div>
     <p>Here, <i>δ</i><sub>e</sub> is the noncentrality at which the within-subjects design has the power of the between-subjects design. It is calculated numerically.</p>
+  </div>
+  <div class="tr" hidden>
+    <div class="within">
+    <p>Each participant completes <i>m</i> trials in each of the two conditions. The true difference between the conditions varies between participants, with mean <i>Δ</i> and SD <i>τ</i>. The scores of one participant in one condition vary between trials, with SD <i>σ</i>. The observed difference of a participant then has the variance:</p>
+    <div class="eq"><math displaystyle="true"><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow><mrow><mi>m</mi></mrow></mfrac></mrow></math></div>
+    </div>
+    <div class="between" hidden>
+    <p>Each participant completes <i>m</i> trials in one of the two conditions. The true score varies between the participants of a group, with SD <i>τ</i>. The population means of the two groups differ by <i>Δ</i>. The scores of one participant vary between trials, with SD <i>σ</i>. The mean score of a participant then has the variance:</p>
+    <div class="eq"><math displaystyle="true"><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><msup><mi>σ</mi><mn>2</mn></msup></mrow><mrow><mi>m</mi></mrow></mfrac></mrow></math></div>
+    </div>
+    <p>The power is the probability that the two-sided <i>t</i> test of the participants’ means is significant. The test statistic <i>T</i> follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
+    <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>T</mi><mo stretchy="false">|</mo><mo>≥</mo><msub><mi>t</mi><mrow><mi>ν</mi><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+    <div class="within">
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mi>m</mi></mrow></mfrac></mrow></msqrt></mrow></math></div>
+    </div>
+    <div class="between" hidden>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></msqrt></mrow></math></div>
+    </div>
+    <p>More participants increase <i>δ</i> without limit. More trials increase <i>δ</i> to at most the value for <i>m</i> = ∞, which depends on <i>τ</i>.</p>
+    <p>The total time follows from the fixed time per participant <i>c</i><sub>P</sub> and the time per trial <i>c</i><sub>T</sub>:</p>
+    <div class="within">
+    <div class="eq"><math displaystyle="true"><mrow><mtext>total time</mtext><mo>=</mo><mi>n</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub><mo>+</mo><mn>2</mn><mi>m</mi><mspace width="0.2em"/><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+    </div>
+    <div class="between" hidden>
+    <div class="eq"><math displaystyle="true"><mrow><mtext>total time</mtext><mo>=</mo><mn>2</mn><mi>n</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub><mo>+</mo><mi>m</mi><mspace width="0.2em"/><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+    </div>
+    <p>For each whole number <i>m</i>, the smallest <i>n</i> with at least the chosen power is calculated. The table below the first graph gives the combination with the least total time. The curves in the graphs also use the values between the whole numbers.</p>
+    <p>For a given total time, the variance of the observed difference between the means is lowest at:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>m</mi><mo>=</mo><mfrac><mrow><mi>σ</mi></mrow><mrow><mi>τ</mi></mrow></mfrac><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub></mrow><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math></div>
+    <p>This number of trials does not depend on <i>Δ</i>, <i>α</i>, the power or the total time. The least total time can be at a slightly different <i>m</i>, because <i>m</i> and <i>n</i> are whole numbers and <i>ν</i> depends on <i>n</i>. Without a fixed time per participant, one trial <span class="within">per condition</span><span class="between" hidden>per participant</span> is best: for a given total number of trials, more participants give a lower variance (if <i>τ</i> &gt; 0).</p>
+  </div>
+  <div class="one pw" hidden>
+    <p>Typical values: the first row gives the recommended range of the average correlation between the items, and 0.30 as a middle value (judgment). The second row gives the median correlation over 13 days for items, facets and domains of a personality questionnaire. The third row gives the reported range and its midpoint. The last two rows give the 25th, 50th and 75th percentile of the correlations in published meta-analyses. All values are correlations between observed scores, so they include the effect of measurement error.</p>
+  </div>
+  <div class="between pw" hidden>
+    <p>Typical values: the first two rows give the 25th, 50th and 75th percentile of the effect sizes in published meta-analyses. The third row gives the 17th, 50th and 83rd percentile of between-subjects studies, converted from <i>r</i> with <i>d</i> = 2<i>r</i> / √(1 − <i>r</i>²).</p>
+  </div>
+  <div class="within both pw cmp" hidden>
+    <p>Typical values: the values of <i>d</i><sub>pop</sub> are the 25th, 50th and 75th percentile of the effect sizes in published meta-analyses. Both <i>d</i><sub>pop</sub> and <i>r</i><sub>pop</sub> apply to the mean scores of the participants, so both depend on the number of trials <i>m</i> per condition. The correlation between the mean scores equals the correlation between the true scores times the reliability of the mean scores (Spearman, 1904):</p>
+    <div class="eq"><math displaystyle="true"><mrow><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><msup><mi>τ</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>ω</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false">)</mo><mspace width="0.2em"/><mfrac><mrow><msup><mi>ω</mi><mn>2</mn></msup></mrow><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mi>m</mi></mrow></mfrac></mrow></math></div>
+    <p>Here, <i>ω</i> is the SD of the true scores between participants, <i>τ</i> is the SD of the true difference between participants, and <i>σ</i> is the SD between trials. The table uses <i>ω</i> = 100, <i>τ</i> = 25 and <i>σ</i> = 200 ms for reaction time, and <i>ω</i> = 15, <i>τ</i> = 10 and <i>σ</i> = 20 for ratings. These values are a judgment.</p>
+  </div>
+  <div class="within tr" hidden>
+    <p>Typical values: the values for reaction time are the medians of the 9 Stroop, 6 Simon and 7 flanker data sets in Rouder et al. (2023). The values for ratings are a judgment.</p>
+  </div>
+  <div class="between tr" hidden>
+    <p>Typical values: all values are a judgment.</p>
   </div>
   <div class="mean touch" hidden>
   <p>The confidence interval of a mean <i>M</i> follows from Student’s <i>t</i> distribution with <i>n</i> − 1 degrees of freedom (Student, 1908), where <i>α</i> is 1 minus the confidence level:</p>
@@ -673,10 +863,19 @@
   <h2>References</h2>
   <div class="in">
   <div class="refs">
+    <p class="mean pw cmp" hidden>Brydges, C. R. (2019). Effect size guidelines, sample size calculations, and statistical power in gerontology. <i>Innovation in Aging, 3</i>, igz036. <a href="https://doi.org/10.1093/geroni/igz036">https://doi.org/10.1093/geroni/igz036</a></p>
+    <p class="one pw" hidden>Clark, L. A., &amp; Watson, D. (1995). Constructing validity: Basic issues in objective scale development. <i>Psychological Assessment, 7</i>, 309–319. <a href="https://doi.org/10.1037/1040-3590.7.3.309">https://doi.org/10.1037/1040-3590.7.3.309</a></p>
+    <p class="one pw" hidden>Dang, J., King, K. M., &amp; Inzlicht, M. (2020). Why are self-report and behavioral measures weakly correlated? <i>Trends in Cognitive Sciences, 24</i>, 267–269. <a href="https://doi.org/10.1016/j.tics.2020.01.007">https://doi.org/10.1016/j.tics.2020.01.007</a></p>
     <p class="corr ci">Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
     <p class="two between ci touch" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
+    <p class="one pw" hidden>Gignac, G. E., &amp; Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. <i>Personality and Individual Differences, 102</i>, 74–78. <a href="https://doi.org/10.1016/j.paid.2016.06.069">https://doi.org/10.1016/j.paid.2016.06.069</a></p>
+    <p class="one pw" hidden>Henry, S., Thielmann, I., Booth, T., &amp; Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. <i>PLoS ONE, 17</i>, e0262465. <a href="https://doi.org/10.1371/journal.pone.0262465">https://doi.org/10.1371/journal.pone.0262465</a></p>
     <p class="corr">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
-    <p class="mean ci pw cmp" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
+    <p class="mean ci pw cmp tr" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
+    <p class="one between within both pw cmp" hidden>Lovakov, A., &amp; Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. <i>European Journal of Social Psychology, 51</i>, 485–504. <a href="https://doi.org/10.1002/ejsp.2752">https://doi.org/10.1002/ejsp.2752</a></p>
+    <p class="within tr" hidden>Rouder, J. N., Kumar, A., &amp; Haaf, J. M. (2023). Why many studies of individual differences with inhibition tasks may not localize correlations. <i>Psychonomic Bulletin &amp; Review, 30</i>, 2049–2066. <a href="https://doi.org/10.3758/s13423-023-02293-3">https://doi.org/10.3758/s13423-023-02293-3</a></p>
+    <p class="within both pw cmp" hidden>Spearman, C. (1904). The proof and measurement of association between two things. <i>American Journal of Psychology, 15</i>, 72–101. <a href="https://doi.org/10.2307/1412159">https://doi.org/10.2307/1412159</a></p>
+    <p class="between pw" hidden>Schäfer, T., &amp; Schwarz, M. A. (2019). The meaningfulness of effect sizes in psychological research: Differences between sub-disciplines and the impact of potential biases. <i>Frontiers in Psychology, 10</i>, 813. <a href="https://doi.org/10.3389/fpsyg.2019.00813">https://doi.org/10.3389/fpsyg.2019.00813</a></p>
     <p class="within ci touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
     <p class="between touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
     <p class="between ci byraw" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
@@ -687,7 +886,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.6) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.7) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -1080,6 +1279,78 @@
     // and delta exp(z) that of the within-subjects design, 1 - r = exp(-2z).
     const equalPower = recent((d, n, alpha) => { const delta = d * Math.sqrt(n / 2), target = lnMiss(delta, 2 * n - 2, alpha); return -Math.expm1(-2 * solveIncreasing(z => target - lnMiss(delta * Math.exp(z), n - 1, alpha), 0.5 / n, 0.5 / n)); });
 
+    // ===== Participants versus trials =====
+    // Noncentrality that gives the chosen power, as a function of the degrees of freedom. It is calculated for a series of values and interpolated
+    // over 1 / df, with a relative error below 1e-9 from 30 degrees of freedom. Whole numbers of participants that are close to the limit are tested with the power itself.
+    const demand = recent((alpha, target) => {
+      const df = Array.from({ length: 30 }, (_, i) => i + 1), z = invNorm(1 - alpha / 2);
+      while (df[df.length - 1] < 3e6) df.push(Math.ceil(df[df.length - 1] * 1.3));
+      const limit = solveIncreasing(x => below0(x - z) + below0(-x - z) - target, z + invNorm(target), 0.1), u = [...df.map(v => 1 / v), 0], y = [];
+      let guess = limit;
+      for (let i = df.length - 1; i >= 0; i--) y[i] = guess = solveIncreasing(x => powerT(x, df[i], alpha) - target, guess, 0.02 * guess);
+      y.push(limit);
+      const last = u.length - 1;
+      return v => {
+        let i;
+        if (v < 30) i = Math.floor(v) - 1; else { let a = 29, b = last; while (b - a > 1) { const k = (a + b) >> 1; if (df[k] <= v) a = k; else b = k; } i = a; }
+        i = Math.min(last - 3, Math.max(0, i - 1));
+        const x = 1 / v, a = x - u[i], b = x - u[i + 1], c = x - u[i + 2], d = x - u[i + 3], p = u[i], q = u[i + 1], r = u[i + 2], s = u[i + 3];
+        return y[i] * b * c * d / ((p - q) * (p - r) * (p - s)) + y[i + 1] * a * c * d / ((q - p) * (q - r) * (q - s)) + y[i + 2] * a * b * d / ((r - p) * (r - q) * (r - s)) + y[i + 3] * a * b * c / ((s - p) * (s - q) * (s - r));
+      };
+    }, 20);
+    // diff: population difference, tau: SD between participants, sigma: SD between trials, fixed: seconds per participant, each: seconds per trial
+    const trialPlan = recent((diff, tau, sigma, fixed, each, between, alpha, target) => {
+      const k = between ? 1 : 2, c = between ? 2 : 1, lambda = demand(alpha, target), dfOf = n => between ? 2 * n - 2 : n - 1;
+      const unit = m => { const v = c * (tau * tau + k * sigma * sigma / m); return v > 0 ? diff * diff / v : Infinity; }; // the squared noncentrality is n times this value
+      const power = (n, m) => powerT(Math.sqrt(n * unit(m)), dfOf(n), alpha);
+      // number of participants, also between the whole numbers
+      const realFor = q => {
+        if (!(q > 0)) return Infinity;
+        const f = n => n * q - lambda(dfOf(n)) ** 2;
+        if (q === Infinity || f(2) >= 0) return 2;
+        let n = lambda(1e9) ** 2 / q;
+        if (n > 40) { for (let i = 0; i < 30; i++) { const next = lambda(dfOf(n)) ** 2 / q; if (Math.abs(next - n) <= 1e-13 * n) return next; n = next; } return n; }
+        let a = 2, b = 4;
+        while (f(b) < 0) { a = b; b *= 2; }
+        for (let i = 0; i < 52; i++) { const mid = (a + b) / 2; if (f(mid) >= 0) b = mid; else a = mid; }
+        return b;
+      };
+      const real = m => realFor(unit(m));
+      const quick = m => { const n = real(m), near = Math.round(n); if (n > MAX_N) return Infinity; return near >= 2 && Math.abs(n - near) < 1e-7 * n + 1e-7 ? (power(near, m) >= target ? near : near + 1) : Math.ceil(n); };
+      const need = m => diff > 0 ? unit(m) === Infinity ? 2 : smallestSize(n => power(n, m), target, Math.ceil(real(m)), 2) : NaN;
+      const seconds = (n, m) => n * (between ? 2 : 1) * (fixed + k * m * each), cost = m => seconds(real(m), m);
+      // number of trials with the least total time if both numbers need not be whole
+      const middle = recent(() => {
+        let a = 0, b = Math.log(1e9);
+        const g = (Math.sqrt(5) - 1) / 2, f = x => cost(Math.exp(x));
+        let x1 = b - g * (b - a), x2 = a + g * (b - a), f1 = f(x1), f2 = f(x2);
+        for (let i = 0; i < 60; i++) if (f1 <= f2) { b = x2; x2 = x1; f2 = f1; x1 = b - g * (b - a); f1 = f(x1); } else { a = x1; x1 = x2; f1 = f2; x2 = a + g * (b - a); f2 = f(x2); }
+        return Math.max(1, Math.exp((a + b) / 2));
+      });
+      // Best whole numbers. The total time with whole numbers is at least that without this restriction, so only a limited range has to be searched.
+      const best = recent(() => {
+        if (!(diff > 0) || real(Infinity) > MAX_N) return null;
+        let top = null;
+        const test = (n, m) => { if (!(n <= MAX_N) || !(m >= 1)) return; const t = seconds(n, m); if (!top || t < top.t * (1 - 1e-12) || (t < top.t * (1 + 1e-12) && m < top.m)) top = { n, m, t }; };
+        const centre = middle(), near = Math.max(1, Math.floor(centre));
+        for (const m of [near, near + 1]) test(quick(m), m);
+        if (!top) return null;
+        const bound = top.t * (1 + 1e-9), edge = (a, b) => { for (let i = 0; i < 60; i++) { const mid = Math.sqrt(a * b); if (cost(mid) <= bound) a = mid; else b = mid; } return b; };
+        const low = cost(1) <= bound ? 1 : Math.floor(edge(centre, 1)), high = Math.ceil(edge(centre, 1e12)), first = Math.max(2, Math.floor(real(high))), last = Math.ceil(real(low));
+        if (high - low <= last - first) for (let m = Math.max(1, low); m <= high; m++) test(quick(m), m);
+        else for (let n = first; n <= last; n++) {
+          const rest = diff * diff * n / (c * lambda(dfOf(n)) ** 2) - tau * tau;
+          if (!(rest > 0)) continue;
+          let m = k * sigma * sigma / rest; const whole = Math.round(m);
+          m = Math.max(1, whole >= 1 && Math.abs(m - whole) < 1e-7 * m + 1e-7 ? (power(n, whole) >= target ? whole : whole + 1) : Math.ceil(m));
+          test(n, m);
+        }
+        top.n = need(top.m);
+        return top;
+      });
+      return { power, real, need, cost, middle, best, hours: (n, m) => seconds(n, m) / 3600 };
+    }, 8);
+
     // ===== Noncentral t distribution, for the confidence interval of Cohen's d =====
     // T = (Z + delta) / s, with s = sample SD / population SD. As in powerT, the integral is over x = ln s.
     // Logarithm of P(T >= t), summed from the highest point of the integrand to both sides, so that small probabilities are accurate too.
@@ -1262,7 +1533,7 @@
     const SIZES = { n: sizesFrom(3), k: sizesFrom(2) };
     const sizeIndex = (type, n) => { const s = SIZES[type]; let i = 0; while (i < s.length - 1 && s[i + 1] <= n) i++; return i; };
 
-    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d
+    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d, x assumed difference, y SD between participants, z SD between trials, u minutes, v seconds
     const FIELDS = {
       r:     { type: "r", value: "0.42", label: "Observed correlation <i>r</i>" },
       n:     { type: "n", value: "80",   label: "Sample size <i>N</i>" },
@@ -1272,11 +1543,11 @@
       r2:    { type: "r", value: "0.20", label: "Observed correlation <i>r</i><sub>2</sub>" },
       n2:    { type: "n", value: "100",  label: "Sample size <i>N</i><sub>2</sub>" },
       // power analysis of correlations
-      pr:    { type: "r", value: "0.30", label: "Assumed population correlation <i>r</i><sub>pop</sub>" },
-      pr1:   { type: "r", value: "0.50", label: "Assumed population correlation <i>r</i><sub>pop,1</sub>" },
-      pr2:   { type: "r", value: "0.30", label: "Assumed population correlation <i>r</i><sub>pop,2</sub>" },
-      pn1:   { type: "n", value: "200",  label: "Sample size <i>N</i><sub>1</sub>, if fixed" },
-      pn2:   { type: "n", value: "300",  label: "Sample size <i>N</i><sub>2</sub>, if fixed" },
+      pr:    { type: "r", value: "0.30", label: "Assumed population correlation&nbsp;<i>r</i><sub>pop</sub>" },
+      pr1:   { type: "r", value: "0.50", label: "Assumed population correlation&nbsp;<i>r</i><sub>pop,1</sub>" },
+      pr2:   { type: "r", value: "0.30", label: "Assumed population correlation&nbsp;<i>r</i><sub>pop,2</sub>" },
+      pn1:   { type: "n", value: "200",  label: "Sample size <i>N</i><sub>1</sub>" },
+      pn2:   { type: "n", value: "200",  label: "Sample size <i>N</i><sub>2</sub>" },
       // t test
       od:    { type: "c", value: "0.70", label: "Observed Cohen’s <i>d</i>" },
       oz:    { type: "c", value: "0.70", label: "Observed Cohen’s <i>d<sub>z</sub></i>" },
@@ -1292,17 +1563,24 @@
       dz:    { type: "c", value: "0.00", label: "Reference <i>d<sub>z</sub></i>" },
       dref:  { type: "d", value: "0",    label: "Reference difference" },
       // power analysis of the t test
-      pd:    { type: "e", value: "0.50", label: "Assumed population Cohen’s <i>d</i><sub>pop</sub>" },
+      pd:    { type: "e", value: "0.50", label: "Assumed population Cohen’s&nbsp;<i>d</i><sub>pop</sub>" },
       kc:    { type: "k", value: "20",   label: "Participants per condition <i>n</i>" },
-      rp:    { type: "r", value: "0.50", label: "Assumed population correlation <i>r</i><sub>pop</sub>" },
-      pk1:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>1</sub>, if fixed" },
-      pk2:   { type: "k", value: "100",  label: "Participants <i>n</i><sub>2</sub>, if fixed" }
+      rp:    { type: "r", value: "0.50", label: "Assumed population correlation&nbsp;<i>r</i><sub>pop</sub>" },
+      pk1:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>1</sub>" },
+      pk2:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>2</sub>" },
+      // participants versus trials
+      td:    { type: "x", value: "20",   label: "Assumed population difference&nbsp;<i>Δ</i>" },
+      tw:    { type: "y", value: "40",   label: "Assumed SD of <i>Δ</i> between participants&nbsp;<i>τ</i>" },
+      tb:    { type: "y", value: "100",  label: "Assumed SD between participants&nbsp;<i>τ</i>" },
+      ts:    { type: "z", value: "200",  label: "Assumed SD between trials&nbsp;<i>σ</i>" },
+      tf:    { type: "u", value: "5",    label: "Fixed time per participant (minutes)" },
+      tt:    { type: "v", value: "3",    label: "Time per trial (seconds)" }
     };
     const isSize = f => f.type === "n" || f.type === "k", isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
     const VISIBLE = {
       one: { ci: ["r", "n", "ref"], pw: ["pr"] }, two: { ci: ["r1", "n1", "r2", "n2"], pw: ["pr1", "pr2", "pn1", "pn2"] },
-      between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"] },
-      within: { ci: ["m1", "s1", "m2", "s2", "kn", "ro", "dref"], touch: ["kn", "rp"], pw: ["pd", "rp"] },
+      between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"], tr: ["td", "tb", "ts", "tf", "tt"] },
+      within: { ci: ["m1", "s1", "m2", "s2", "kn", "ro", "dref"], touch: ["kn", "rp"], pw: ["pd", "rp"], tr: ["td", "tw", "ts", "tf", "tt"] },
       both: { cmp: ["pd", "kc", "rp"] } // both designs together
     };
     const DIRECT = { between: ["od", "k1", "k2", "dd"], within: ["oz", "kn", "dz"] }; // with Cohen's d as input
@@ -1310,15 +1588,28 @@
     const direct = () => topic === "mean" && view === "ci" && source === "d", fieldsNow = () => direct() ? DIRECT[mode] : VISIBLE[mode][view];
     const TOPICS = { corr: ["one", "two"], mean: ["between", "within"] };
     let topic = "corr", view = "ci", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
-    const designs = { corr: "one", mean: "between" };
+    const designs = { corr: "one", mean: "between", trials: "within" };
     let mode = "one"; // the design that is shown
 
     // Range of the sliders for means, SDs and differences: 0 to scale, or -scale to scale. It follows typed values only, so that the figures keep their axis while a slider moves.
     let scale = 100, below = false;
     const stepDecimals = step => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
     function niceUp(x, steps = [1, 2, 5, 10]) { const p = 10 ** Math.floor(Math.log10(x) + 1e-12); return steps.find(k => k * p >= x * (1 - 1e-9)) * p; }
+    // The same for the page with trials. The SD between trials is the largest of the three values.
+    let span = 500;
+    const isTrial = f => "xyz".includes(f.type);
+    function respan() {
+      const [d, t, s] = ["td", mode === "between" ? "tb" : "tw", "ts"].map(id => parseNumber(FIELDS[id].input.value)), high = Math.max(5 * d, 2.5 * t, s);
+      if (!(high > 0) || !Number.isFinite(high)) return;
+      span = niceUp(1.25 * high);
+      for (const id in FIELDS) if (isTrial(FIELDS[id])) { [FIELDS[id].slider.min, FIELDS[id].slider.max, FIELDS[id].slider.step] = sliderRange(FIELDS[id]); FIELDS[id].place = NaN; }
+    }
     function sliderRange(f) {
       if (isSize(f)) return [0, SIZES[f.type].length - 1, 1];
+      if (f.type === "u") return [0, 30, 0.5];
+      if (f.type === "v") return [0.5, 60, 0.5];
+      const part = k => +(span / k).toPrecision(12), fine = part(Math.round(span / 10 ** Math.floor(Math.log10(span) + 1e-9)) === 5 ? 250 : 200);
+      if (isTrial(f)) return { x: [0, part(5), part(1000)], y: [0, part(2.5), part(500)], z: [fine, span, fine] }[f.type];
       const step = scale / 200;
       return { r: [-0.99, 0.99, 0.01], o: [-1, 1, 0.01], e: [0, 2, 0.01], c: [-2, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
     }
@@ -1331,7 +1622,7 @@
     }
 
     // Two sample sizes that can be kept equal. The other one then takes over each new value.
-    const PAIRS = { n1: "n2", k1: "k2" }, linked = { n1: false, k1: false };
+    const PAIRS = { n1: "n2", k1: "k2", pn1: "pn2", pk1: "pk2" }, linked = { n1: false, k1: false, pn1: true, pk1: true };
     function follow(id) {
       const first = PAIRS[id] ? id : Object.keys(PAIRS).find(a => PAIRS[a] === id);
       if (first && linked[first]) FIELDS[first === id ? PAIRS[id] : first].input.value = FIELDS[id].input.value;
@@ -1362,31 +1653,31 @@
       const f = FIELDS[id], row = document.createElement("div"), [min, max, step] = sliderRange(f);
       row.className = "row"; row.id = "row-" + id;
       const zero = ["ref", "dd", "dz", "dref"].includes(id), first = Object.keys(PAIRS).find(a => PAIRS[a] === id), letter = f.type === "n" ? "N" : "n";
-      const button = zero ? `<button type="button" class="small">Set to 0</button>` : first ? `<button type="button" class="small" aria-pressed="false"><i>${letter}</i><sub>1</sub> = <i>${letter}</i><sub>2</sub></button>` : "";
+      const button = zero ? `<button type="button" class="small">Set to 0</button>` : first ? `<label class="tick"><input type="checkbox" /><span><i>${letter}</i><sub>1</sub> = <i>${letter}</i><sub>2</sub></span></label>` : "";
       row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
         `<div class="slide"><div class="bar"></div><div class="done"></div><div class="knob"></div><input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" /></div>`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
       if (zero) { f.zero = row.querySelector(".small"); f.zero.addEventListener("click", () => { f.input.value = f.value; queueUpdate(); f.slider.focus({ preventScroll: true }); }); }
-      if (first) { f.link = row.querySelector(".small"); f.link.addEventListener("click", () => { linked[first] = !linked[first]; follow(first); queueUpdate(); }); }
+      if (first) { f.link = row.querySelector(".tick input"); f.link.addEventListener("change", () => { linked[first] = f.link.checked; follow(first); queueUpdate(); }); }
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
       f.done = row.querySelector(".done"); f.knob = row.querySelector(".knob");
       const slide = v => { // new value from the slider
-        const text = isSize(f) ? String(SIZES[f.type][v]) : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : 2);
+        const text = isSize(f) ? String(SIZES[f.type][v]) : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : "xyzuv".includes(f.type) ? stepDecimals(Number(f.slider.step)) : 2);
         if (f.input.value === text) return;
         f.input.value = text; follow(id); queueUpdate();
       };
       f.slider.addEventListener("input", () => slide(Number(f.slider.value)));
       f.slider.addEventListener("keydown", () => { if (frame) update(true); clearTimeout(rest); settle(); }); // the keys start from the value that is shown
       drag(row.querySelector(".slide"), f, slide);
-      f.input.addEventListener("input", () => { if (isScore(f)) rescale(); follow(id); queueUpdate(); });
+      f.input.addEventListener("input", () => { if (isScore(f)) rescale(); if (isTrial(f)) respan(); follow(id); queueUpdate(); });
       f.input.addEventListener("keydown", e => { // arrow keys step the value
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
         const v = parseNumber(f.input.value);
         if (!Number.isFinite(v)) return;
         e.preventDefault();
-        const next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : 0.01) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1)).toFixed(10);
-        if (RULES[f.type].ok(next)) { f.input.value = String(next); if (isScore(f)) rescale(); follow(id); queueUpdate(); }
+        const next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : "xyzuv".includes(f.type) ? Number(f.slider.step) : 0.01) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1)).toFixed(10);
+        if (RULES[f.type].ok(next)) { f.input.value = String(next); if (isScore(f)) rescale(); if (isTrial(f)) respan(); follow(id); queueUpdate(); }
       });
     }
     $("levels").innerHTML = LEVELS.map(v => `<button type="button" data-level="${v}">${v}%</button>`).join("");
@@ -1418,7 +1709,12 @@
       s: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter the SD as a number above 0." },
       d: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the reference difference as a number." },
       c: { ok: x => Math.abs(x) <= 100, text: () => "Enter Cohen’s d as a number from −100 to 100." },
-      e: { ok: x => x >= 0 && x <= 100, text: () => "Enter Cohen’s d as a number from 0 to 100." }
+      e: { ok: x => x >= 0 && x <= 100, text: () => "Enter Cohen’s d as a number from 0 to 100." },
+      x: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter the difference as a number from 0." },
+      y: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter the SD between participants as a number from 0." },
+      z: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter the SD between trials as a number above 0." },
+      u: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter the fixed time as a number from 0." },
+      v: { ok: x => x >= 0.001 && x <= 1e6, text: () => "Enter the time per trial as a number above 0." }
     };
 
     // blue part of the slider, up to the marker
@@ -1452,7 +1748,7 @@
       if (state !== buttons) {
         buttons = state;
         for (const id in FIELDS) mark(FIELDS[id].input, "aria-invalid", bad.includes(id));
-        for (const first in PAIRS) mark(FIELDS[PAIRS[first]].link, "aria-pressed", linked[first]);
+        for (const first in PAIRS) FIELDS[PAIRS[first]].link.checked = linked[first];
         for (const b of all("[data-level]")) mark(b, "aria-pressed", Number(b.dataset.level) === level);
         for (const b of all("[data-power]")) mark(b, "aria-pressed", Number(b.dataset.power) === power);
         for (const b of all("[data-alpha]")) mark(b, "aria-pressed", Number(b.dataset.alpha) === sig);
@@ -1467,15 +1763,16 @@
       for (const id of waiting.keys()) delete drawn[id];
       waiting.clear();
       if (topic === "corr" && !VISIBLE.one[view]) view = "ci";
-      mode = view === "cmp" ? "both" : designs[topic];
+      mode = view === "cmp" ? "both" : view === "tr" ? designs.trials : designs[topic];
+      if (view === "tr") respan();
       for (const id in FIELDS) $("row-" + id).hidden = !fieldsNow().includes(id);
-      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw", "cmp"], view], [["one", "two", "between", "within"], mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
-      for (const e of all(".corr, .mean, .byd, .byraw, .ci, .touch, .pw, .cmp, .one, .two, .between, .within"))
+      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw", "cmp", "tr"], view], [["one", "two", "between", "within"], mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
+      for (const e of all(".corr, .mean, .byd, .byraw, .ci, .touch, .pw, .cmp, .tr, .one, .two, .between, .within"))
         e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
       for (const x of ["corr", "mean"]) $("topic-" + x).setAttribute("aria-selected", x === topic);
       for (const b of all("[data-source]")) mark(b, "aria-pressed", b.dataset.source === source);
       $("alpha-row").classList.toggle("last", view === "cmp");
-      for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).setAttribute("aria-selected", x === view);
+      for (const x of ["ci", "touch", "pw", "cmp", "tr"]) $("view-" + x).setAttribute("aria-selected", x === view);
       for (const x of [...TOPICS.corr, ...TOPICS.mean]) $("tab-" + x).setAttribute("aria-selected", x === mode);
       moving = "open"; update(); moving = false;
     }
@@ -1491,6 +1788,7 @@
       const v = read();
       if (stale !== !v) { stale = !v; for (const e of all(".result")) e.classList.toggle("stale", stale); }
       if (!v) return;
+      if (view === "tr") return showTrials(v);
       if (view === "pw") return topic === "mean" ? showNeededMeans(v) : showNeeded(v);
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
       if (shown.level !== lev) { shown.level = lev; for (const e of all(".level")) e.textContent = lev; }
@@ -1526,8 +1824,12 @@
 
     // Power analysis, with its own input
     const sizeText = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> 1,000,000,000" : String(n);
+    const showTarget = () => { if (shown.target !== power) { shown.target = power; for (const e of all(".target")) e.textContent = power; } };
+    // The sizes for one given sample size are shown only if the two sizes are set separately
+    const free = first => { const now = !linked[first]; if (shown.free !== now) { shown.free = now; for (const e of all(".free")) e.hidden = !now; } return now; };
     function showNeeded(v) {
       const target = power / 100, text = sizeText;
+      showTarget();
       if (mode === "one") {
         const n = v.pr === 0 ? NaN : neededOne(Math.abs(v.pr), sig, target);
         put("need-n", text(n));
@@ -1535,8 +1837,11 @@
         return;
       }
       const same = v.pr1 === v.pr2, equal = same ? NaN : neededEqual(v.pr1, v.pr2, sig, target);
-      put("need-2", text(same ? NaN : neededSecond(v.pr1, v.pn1, v.pr2, sig, target)));
-      put("need-1", text(same ? NaN : neededSecond(v.pr2, v.pn2, v.pr1, sig, target)));
+      put("power-n", percent(powerTwo(v.pr1, v.pn1, v.pr2, v.pn2, sig))); put("power-n-1", v.pn1); put("power-n-2", v.pn2);
+      if (free("pn1")) {
+        put("need-2", text(same ? NaN : neededSecond(v.pr1, v.pn1, v.pr2, sig, target))); put("need-2-1", v.pn1);
+        put("need-1", text(same ? NaN : neededSecond(v.pr2, v.pn2, v.pr1, sig, target))); put("need-1-2", v.pn2);
+      }
       put("equal", text(equal));
       drawPower(powerCurveTwo, [v.pr1, v.pr2, sig], equal, target, "Sample size N₁ = N₂");
     }
@@ -1894,14 +2199,18 @@
 
     function showNeededMeans(v) {
       const target = power / 100, d = v.pd;
+      showTarget();
       if (mode === "within") {
         const n = d === 0 ? NaN : neededWithin(d, v.rp, sig, target);
         put("need-kn", sizeText(n));
         return drawPower(powerCurveWithin, [d, v.rp, sig], n, target, "Participants n", 2, "required n");
       }
       const equal = d === 0 ? NaN : neededBetween(d, sig, target);
-      put("need-k2", sizeText(d === 0 ? NaN : neededOther(d, v.pk1, sig, target)));
-      put("need-k1", sizeText(d === 0 ? NaN : neededOther(d, v.pk2, sig, target)));
+      put("power-k", percent(powerT(d * Math.sqrt(v.pk1 / (v.pk1 + v.pk2) * v.pk2), v.pk1 + v.pk2 - 2, sig))); put("power-k-1", v.pk1); put("power-k-2", v.pk2);
+      if (free("pk1")) {
+        put("need-k2", sizeText(d === 0 ? NaN : neededOther(d, v.pk1, sig, target))); put("need-k2-1", v.pk1);
+        put("need-k1", sizeText(d === 0 ? NaN : neededOther(d, v.pk2, sig, target))); put("need-k1-2", v.pk2);
+      }
       put("need-k", sizeText(equal));
       drawPower(powerCurveBetween, [d, sig], equal, target, "Participants per group n₁ = n₂", 2, "required n");
     }
@@ -2123,15 +2432,58 @@
       if (changed("designs", d, sig)) draw("designs", () => { put("designs", [5, 10, 20, 50, 100, 200].map(m => { const q = powerT(d * Math.sqrt(m / 2), 2 * m - 2, sig); return `<tr><th scope="row">${m}</th>${SHOWN_R.map(c => `<td class="num">${fixed(100 * (powerT(withinDelta(d, m, c), m - 1, sig) - q), 4)}</td>`).join("")}</tr>`; }).join("")); });
     }
 
+    // ===== Participants versus trials: figures and tables =====
+    const TRIALS = Array.from({ length: 91 }, (_, i) => 1000 ** (i / 90)), grouped = n => n >= 1000 ? String(n).replace(/\B(?=(\d{3})+$)/g, ",") : String(n);
+    const sizeX3 = P => m => P.left + Math.log(m) / Math.log(1000) * (P.right - P.left);
+    const logTicks = (X, y0, top) => { let s = ""; for (let size = 1; size <= top; size *= 10) for (let k = 1; k < 10 && k * size <= top; k++) s += tick(X(k * size), y0, grouped(size), k === 1); return s; };
+    function showTrials(v) {
+      const between = mode === "between", tau = between ? v.tb : v.tw, target = power / 100, plan = trialPlan(v.td, tau, v.ts, 60 * v.tf, v.tt, between, sig, target), key = [mode, v.td, tau, v.ts, sig, power];
+      showTarget();
+      const b = plan.best();
+      put("tr-m", b ? b.m : "not attainable"); put("tr-n", b ? b.n : "not attainable"); put("tr-h", b ? hoursText(plan.hours(b.n, b.m)) : "not attainable");
+      const titleX = between ? "Trials per participant m" : "Trials per condition m", mark = (P, X) => !b ? "" : b.m > 1000 ? label(P.W - halfWidth("least total time > 1,000"), P.top - 12, "least total time &gt; 1,000") : upLine(P, X(b.m), "least total time");
+      if (changed("plot-tn", ...key, v.tf, v.tt)) draw("plot-tn", () => {
+        const P = plotSize("plot-tn"), X = sizeX3(P), Y = n => P.y0 - Math.log10(n) / 4 * P.H, { inside } = makePaths("plot-tn", X, P.y0, P.H);
+        let s = `<path d="M${P.left} ${P.top}V${P.y0}H${P.right}" fill="none" stroke="#000" stroke-width="2"/>`;
+        for (let size = 1; size <= 10000; size *= 10) for (let k = 1; k < 10 && k * size <= 10000; k++) s += `<path d="M${P.left} ${Y(k * size)}h-${k === 1 ? 7 : 4}" stroke="#000" stroke-width="${k === 1 ? 2 : 1}"/>` + (k === 1 ? `<text x="${P.left - 11}" y="${Y(size) + 6}" text-anchor="end">${grouped(size)}</text>` : "");
+        s += `<text x="${(P.left + P.right) / 2}" y="${P.y0 + 12 + 2 * LH}" text-anchor="middle">${titleX}</text><text transform="translate(16 ${P.y0 - P.H / 2}) rotate(-90)" text-anchor="middle">${between ? "Participants per group n" : "Participants n"}</text>`;
+        let line = "", name = "";
+        if (v.td > 0) {
+          const C = TRIALS.map(m => [X(m), Y(Math.min(1e12, plan.real(m)))]), least = plan.real(Infinity), y = Y(least), wall = b && b.m <= 1000 ? [[[X(b.m), P.top], [X(b.m), P.y0]]] : [];
+          line = inside(P.W, lineOf(C, colors[0]) + (least > 2 && least < 10000 ? `<path d="M${P.left} ${y}H${P.right}" stroke="#000" stroke-width="2" stroke-dasharray="6 5"/>` : ""));
+          const p = least > 2 && least < 10000 && placeName(P, "unlimited trials", [[P.left, y], [P.right, y]], [C.filter(q => q[1] > P.top - 20), ...wall], [], ["below", "above"]);
+          if (p) name = nameAt(p, "unlimited trials", "#000");
+        }
+        show("plot-tn", P.W, P.y0 + 2 * LH + 20, s + logTicks(X, P.y0, 1000) + line + mark(P, X) + name);
+      });
+      if (changed("plot-tt", ...key, v.tf, v.tt)) draw("plot-tt", () => {
+        const P = plotSize("plot-tt"), X = sizeX3(P), Y = q => P.y0 - q / 500 * P.H, { inside } = makePaths("plot-tt", X, P.y0, P.H), least = v.td > 0 ? plan.cost(plan.middle()) : 0;
+        const C = v.td > 0 ? TRIALS.map(m => [X(m), Y(Math.min(5000, 100 * plan.cost(m) / least))]) : [];
+        show("plot-tt", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [0, 100, 200, 300, 400, 500], "%", titleX, "Total time (% of the least)") + logTicks(X, P.y0, 1000) + (C.length ? inside(P.W, lineOf(C, colors[0])) : "") + mark(P, X));
+      });
+      if (changed("combos", ...key, v.tf, v.tt)) draw("combos", () => put("combos", [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, Infinity].map(m => {
+        const n = v.td > 0 ? plan.need(m) : NaN, fits = Number.isFinite(n) && Number.isFinite(m);
+        return `<tr><th scope="row">${m === Infinity ? "unlimited" : m}</th><td class="num">${sizeText(n).replace(">", "&gt;")}</td><td class="num">${fits ? 2 * n * m : ""}</td><td class="num">${fits ? hoursText(plan.hours(n, m)) : ""}</td></tr>`;
+      }).join("")));
+      if (changed("grid", ...key)) draw("grid", () => put("grid", [10, 20, 50, 100, 200, 500].map(n => `<tr><th scope="row">${n}</th>${[5, 10, 20, 50, 100, 200].map(m => `<td class="num">${gridText(plan.power(n, m))}</td>`).join("")}</tr>`).join("")));
+    }
+    const gridText = p => p > 0.9999995 ? "&gt; 99.9999%" : (100 * p).toFixed(4) + "%";
+    const hoursText = h => h >= 1e9 ? h.toExponential(2) : h.toFixed(2);
+
     // ===== Events =====
+    for (const b of all("[data-set]")) b.addEventListener("click", () => { // a typical value
+      for (const part of b.dataset.set.split(";")) { const [id, x] = part.split("="); FIELDS[id].input.value = x; }
+      if (view === "tr") respan();
+      queueUpdate();
+    });
     for (const b of all("[data-source]")) b.addEventListener("click", () => { source = b.dataset.source; layout(); });
     for (const x of ["corr", "mean"]) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
-    for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
-    for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[x] = d; layout(); });
+    for (const x of ["ci", "touch", "pw", "cmp", "tr"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
+    for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[view === "tr" && x === "mean" ? "trials" : x] = d; layout(); });
     addEventListener("resize", () => { stick(); for (const id in widths) delete widths[id]; if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
     if (window.IntersectionObserver) {
       const watch = new IntersectionObserver(list => { for (const e of list) hiddenPart[e.isIntersecting ? "delete" : "add"](e.target.id); }, { rootMargin: "120px" });
-      for (const e of all(".a-figure svg, #sizes, #correlations, #designs")) watch.observe(e);
+      for (const e of all(".a-figure svg, #sizes, #correlations, #designs, #combos, #grid")) watch.observe(e);
     }
     if (window.ResizeObserver) {
       let wide = 0;
@@ -2141,7 +2493,7 @@
     addEventListener("pageshow", e => { if (e.persisted) layout(); });
     layout();
     // calculated in spare time after the start, so that the power analysis opens at once
-    const spare = [() => powerCurveOne(0.3, sig), () => powerCurveTwo(0.5, 0.3, sig), () => powerCurveBetween(0.5, sig), () => powerCurveWithin(0.5, 0.5, sig), () => differences(0.5, sig)];
+    const spare = [() => powerCurveOne(0.3, sig), () => powerCurveTwo(0.5, 0.3, sig), () => powerCurveBetween(0.5, sig), () => powerCurveWithin(0.5, 0.5, sig), () => differences(0.5, sig), () => trialPlan(20, 40, 200, 300, 3, false, sig, power / 100).best()];
     (function next() { if (spare.length) setTimeout(() => { spare.shift()(); next(); }, 120); })();
 </script>
 </body>

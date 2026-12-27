@@ -7,7 +7,7 @@ Interactive tool for exact confidence intervals, p-values, and required sample s
 - **Pearson correlation:** one correlation, or the difference between two correlations.
 - ***t* test:** the difference between two means, for a between-subjects or a within-subjects design.
 
-Each topic has a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For two means, a third analysis gives the p-value if the two confidence intervals touch, and a fourth compares the power of a between-subjects and a within-subjects design.
+Each topic has a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For two means, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages list typical effect sizes from published overviews.
 
 ## Pearson correlation: one correlation
 - **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
@@ -29,7 +29,7 @@ Example: `r1 = 0.42`, `N1 = 80`, `r2 = 0.20`, `N2 = 100` → exact p = **0.10843
 The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% power. Power is the probability of a significant result. The power analysis has its own input: the assumed population correlations, the significance level α of the two-sided test, and the power. A graph shows the exact power for sample sizes from 3 to 10,000.
 
 - **One correlation:** the required N for detecting a correlation significantly different from 0. Example: population correlation 0.30, α = 0.05, 80% power → N = **84**.
-- **Two correlations:** the required N2 for a fixed N1, the required N1 for a fixed N2, and the required N for equal sample sizes. Example: population correlations 0.50 and 0.30, α = 0.05, 80% power → N2 = **437** for N1 = 200, N1 = **254** for N2 = 300, and N1 = N2 = **276**.
+- **Two correlations:** the power for the chosen N1 and N2, and the required N for equal sample sizes. If the box N1 = N2 is not ticked, also the required N2 for the chosen N1, and the required N1 for the chosen N2. Example: population correlations 0.50 and 0.30, α = 0.05, 80% power → N1 = N2 = **276**, N2 = **437** for N1 = 200, and N1 = **254** for N2 = 300.
 
 ## t test: confidence intervals and p-value
 The input is either Cohen's *d* with the numbers of participants, or the means, the SDs, and the numbers of participants.
@@ -67,7 +67,7 @@ If the confidence intervals of two means touch, the p-value of the difference st
 For equal group sizes, the median p-value is about 0.005. For unequal group sizes, it can be above 0.05.
 
 ## t test: number of participants for a given power
-The power follows from the noncentral *t* distribution (**Johnson & Welch, 1940**). The input is the assumed population Cohen's *d*, the significance level α, and the power. A within-subjects design also needs the assumed population correlation.
+The power follows from the noncentral *t* distribution (**Johnson & Welch, 1940**). The input is the assumed population Cohen's *d*, the significance level α, and the power. A within-subjects design also needs the assumed population correlation. For a between-subjects design, the tool also gives the power for the chosen n1 and n2.
 
 Example: *d* = 0.50, α = 0.05, 80% power → n = **64** per group for a between-subjects design, and n = **34** for a within-subjects design with a population correlation of 0.50.
 
@@ -76,7 +76,15 @@ The tool gives the exact power of a between-subjects and a within-subjects desig
 
 Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.05 → power **33.7939%** (between-subjects, 40 participants) and **56.4504%** (within-subjects, 20 participants). Both designs have equal power at a population correlation of **0.050915**.
 
+## t test: participants versus trials
+The power of an experiment depends on the number of participants *n* and on the number of trials *m*. For a within-subjects design with *m* trials per condition, the observed difference of a participant has the variance τ² + 2σ² / *m*. Here, τ is the SD of the true difference between participants, and σ is the SD between trials. For a between-subjects design, the mean score of a participant has the variance τ² + σ² / *m*, where τ is the SD between participants. The exact power then follows from the noncentral *t* distribution (**Johnson & Welch, 1940**).
+
+The tool gives the required number of participants for each number of trials, and the combination with the least total time. The total time follows from the fixed time per participant and the time per trial. For a given total time, the variance of the observed difference between the means is lowest at *m* = (σ / τ) √(fixed time per participant / time per trial).
+
+Example (within-subjects): population difference 20, τ = 40, σ = 200, 5 minutes per participant, 3 seconds per trial, α = 0.05, 80% power → least total time with *m* = **53** trials per condition and *n* = **63** participants. With 10 trials per condition, *n* = **191**. With an unlimited number of trials, *n* = **34**.
+
 ## Version history
+- **3.7 (2026):** participants versus trials, typical effect sizes, the power for the chosen sample sizes, and a tick box that keeps two sample sizes equal.
 - **3.6 (2026):** lighter sliders and figures, so that they move more smoothly. All shown numbers are the same as in version 3.5.
 - **3.5 (2026):** a switch that keeps two sample sizes equal, a button that sets the reference to 0, and faster drawing.
 - **3.4 (2026):** Cohen's *d* as input of the *t* test, with its exact confidence interval and p-value.
@@ -92,18 +100,36 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.6) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.7) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
 
 ## References
+Brydges, C. R. (2019). Effect size guidelines, sample size calculations, and statistical power in gerontology. _Innovation in Aging, 3_, igz036. https://doi.org/10.1093/geroni/igz036
+
+Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues in objective scale development. _Psychological Assessment, 7_, 309–319. https://doi.org/10.1037/1040-3590.7.3.309
+
+Dang, J., King, K. M., & Inzlicht, M. (2020). Why are self-report and behavioral measures weakly correlated? _Trends in Cognitive Sciences, 24_, 267–269. https://doi.org/10.1016/j.tics.2020.01.007
+
 Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. _Metron, 1_, 3–32. http://hdl.handle.net/2440/15169
 
 Fisher, R. A. (1925). _Statistical methods for research workers_. Oliver and Boyd.
 
+Gignac, G. E., & Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. _Personality and Individual Differences, 102_, 74–78. https://doi.org/10.1016/j.paid.2016.06.069
+
+Henry, S., Thielmann, I., Booth, T., & Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. _PLoS ONE, 17_, e0262465. https://doi.org/10.1371/journal.pone.0262465
+
 Hotelling, H. (1953). New light on the correlation coefficient and its transforms. _Journal of the Royal Statistical Society. Series B (Methodological), 15_, 193–232. https://doi.org/10.1111/j.2517-6161.1953.tb00135.x
 
 Johnson, N. L., & Welch, B. L. (1940). Applications of the non-central t-distribution. _Biometrika, 31_, 362–389. https://doi.org/10.1093/biomet/31.3-4.362
+
+Lovakov, A., & Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. _European Journal of Social Psychology, 51_, 485–504. https://doi.org/10.1002/ejsp.2752
+
+Rouder, J. N., Kumar, A., & Haaf, J. M. (2023). Why many studies of individual differences with inhibition tasks may not localize correlations. _Psychonomic Bulletin & Review, 30_, 2049–2066. https://doi.org/10.3758/s13423-023-02293-3
+
+Schäfer, T., & Schwarz, M. A. (2019). The meaningfulness of effect sizes in psychological research: Differences between sub-disciplines and the impact of potential biases. _Frontiers in Psychology, 10_, 813. https://doi.org/10.3389/fpsyg.2019.00813
+
+Spearman, C. (1904). The proof and measurement of association between two things. _American Journal of Psychology, 15_, 72–101. https://doi.org/10.2307/1412159
 
 Student. (1908). The probable error of a mean. _Biometrika, 6_, 1–25. https://doi.org/10.1093/biomet/6.1.1
