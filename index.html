@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pearson r, t test and ANOVA</title>
-  <meta name="description" content="Exact confidence intervals, p-values and required sample sizes for Pearson correlations, for the difference between two means (t test) and for ANOVA." />
+  <meta name="description" content="Exact confidence intervals, p-values and required sample sizes for Pearson correlations, for the difference between two means (t test) and for ANOVA. Also reliability (Cronbach’s alpha and intraclass correlation) and the share of significant findings that are true." />
   <style>
     /* one font and one font size for the whole page, with approximations smaller and gray */
     :root { color-scheme: light; --ink:#000; --line:#bbb; --blue:#0a4bff; --red:#e3000f; }
@@ -32,7 +32,7 @@
     }
     .assume, .work, .box { margin-top: 20px; }
     .assume { margin-bottom: 0; }
-    .assume.cmp { margin-top: 28px; }
+    .assume:is(.cmp, .items, .measures, .tests) { margin-top: 28px; }
     .work section, .box { border: 1px solid var(--ink); }
     .a-figure, .a-typical, .box { contain: content; } /* a change in one block does not affect the layout of the others */
     .in { padding: 16px; }
@@ -144,6 +144,9 @@
     .typical td:last-child:nth-child(5) { width: 80px; }
     @media (max-width: 640px) { .typical tr > :nth-child(5):last-child { width: 66px; } .typical tr:has(> :nth-child(5)) > .num:not(:last-child) { width: 48px; } .typical .group th { overflow-wrap: normal; } }
     .typical .group:not(:first-child) > th { padding-top: 10px; }
+    @media (max-width: 640px) { .study thead td:first-child { display: none; } .study tr { display: grid; grid-template-columns: repeat(4, 1fr) 82px; align-items: center; } .study tbody th { grid-column: 1 / -1; padding-bottom: 0; } .study tbody td { border-top: 0; } .typical.study .num { width: auto !important; padding: 6px 0; } .study thead th:first-of-type { grid-column: 1; } }
+    .typical.study .num { width: 46px; } .typical.study .num:nth-child(2) { width: 54px; } .typical.study .num:nth-child(5) { width: 62px; } .typical.study td { white-space: nowrap; } .typical.study .num:nth-child(3) { width: 62px; } .typical.study .num:last-child { width: 68px; }
+    .define > p:first-child { margin-bottom: 6px; }
     .pick { min-width: 52px; height: 28px; padding: 0 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .effects .num { width: 23%; padding-left: 8px; } .effects tbody th, .effects td, .dfs td { white-space: nowrap; }
     .dfs { width: auto; margin: 0 0 14px; } .dfs :is(th, td) { padding: 5px 28px 5px 0; text-align: left; }
@@ -166,18 +169,22 @@
 <body>
 <main>
   <h1>Pearson <i>r</i>, <i>t</i> test and ANOVA</h1>
-  <div class="tabs views" role="tablist" aria-label="Topic">
+  <div class="tabs views many" role="tablist" aria-label="Topic">
     <button id="topic-corr" type="button" role="tab" aria-selected="true"><span>Pearson correlation</span></button>
     <button id="topic-mean" type="button" role="tab" aria-selected="false"><span><i>t</i> test</span></button>
     <button id="topic-anova" type="button" role="tab" aria-selected="false"><span>ANOVA</span></button>
+    <button id="topic-rel" type="button" role="tab" aria-selected="false"><span>Reliability</span></button>
+    <button id="topic-pos" type="button" role="tab" aria-selected="false"><span>True and false positives</span></button>
   </div>
-  <div class="tabs views many" role="tablist" aria-label="Analysis">
+  <div class="tabs views many corr mean anova rel" role="tablist" aria-label="Analysis">
     <button id="view-ci" type="button" role="tab" aria-selected="true"><span>Confidence interval and <span class="nb"><i>p</i>-value</span></span></button>
     <button id="view-touch" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Touching confidence intervals</span></button>
-    <button id="view-pw" type="button" role="tab" aria-selected="false"><span>Power analysis</span></button>
+    <button id="view-pw" class="corr mean anova" type="button" role="tab" aria-selected="false"><span>Power analysis</span></button>
     <button id="view-cmp" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Between versus within</span></button>
     <button id="view-tr" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Participants versus trials</span></button>
     <button id="view-int" class="anova" type="button" role="tab" aria-selected="false" hidden><span>2 × 2 interaction</span></button>
+    <button id="view-sb" class="rel" type="button" role="tab" aria-selected="false" hidden><span>Number of items or trials</span></button>
+    <button id="view-att" class="rel" type="button" role="tab" aria-selected="false" hidden><span>Effect on correlations</span></button>
   </div>
   <div class="tabs corr" role="tablist" aria-label="Number of correlations">
     <button id="tab-one" type="button" role="tab" aria-selected="true"><span>One correlation</span></button>
@@ -191,6 +198,11 @@
     <button id="tab-groups" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
     <button id="tab-repeated" type="button" role="tab" aria-selected="false"><span>Repeated measures</span></button>
     <button id="tab-mixed" type="button" role="tab" aria-selected="false"><span>Mixed</span></button>
+  </div>
+  <div class="tabs rel ci" role="tablist" aria-label="Type of reliability" hidden>
+    <button id="tab-al" type="button" role="tab" aria-selected="true"><span>Cronbach’s alpha</span></button>
+    <button id="tab-icc3" type="button" role="tab" aria-selected="false"><span>ICC(3,1): same raters</span></button>
+    <button id="tab-icc1" type="button" role="tab" aria-selected="false"><span>ICC(1,1): different raters</span></button>
   </div>
 
   <p class="assume one"><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent observations</span>.</p>
@@ -206,6 +218,12 @@
   <p class="assume groups" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, different participants in all conditions</span><span>, equal population SDs</span><span>, equal numbers of participants</span>.</p>
   <p class="assume repeated" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, same participants in all conditions</span><span class="ci">, sphericity (equal population SDs of all differences between conditions)</span><span class="pw int" hidden>, equal population SDs</span><span class="pw int" hidden>, equal population correlations between all conditions</span>.</p>
   <p class="assume mixed" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, different participants for the levels of factor A</span><span>, same participants for all levels of factor B</span><span>, equal group sizes</span><span class="ci">, same population SDs and correlations in all groups</span><span class="ci">, sphericity (equal population SDs of all differences between the levels of factor B)</span><span class="pw int" hidden>, equal population SDs</span><span class="pw int" hidden>, equal population correlations between all levels of factor B</span>.</p>
+  <p class="assume al ci" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, equal population SDs of all items</span><span>, equal population correlations between all items</span>.</p>
+  <p class="assume icc3 ci" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, same raters for all participants</span><span>, equal population SDs of all raters</span><span>, equal population correlations between all raters</span>.</p>
+  <p class="assume icc1 ci" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, different, randomly chosen raters for each participant</span><span>, same population SD of the scores within every participant</span>.</p>
+  <p class="assume items" hidden><b>Assumptions:</b> <span>equal population SDs of all items</span><span>, equal population correlations between all items</span>.</p>
+  <p class="assume measures" hidden><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent participants</span><span>, measurement errors uncorrelated with each other and with the scores without measurement error</span>.</p>
+  <p class="assume tests" hidden><b>Assumptions:</b> <span>each hypothesis is tested once</span><span>, same statistical power for all effects that exist</span><span>, same significance level and same bias for all tests</span>.</p>
   <div class="work cols">
   <div class="col">
   <section class="a-input">
@@ -218,14 +236,22 @@
   <p class="define anova ci" hidden><b>Partial <i>η</i><sup>2</sup>:</b> the sum of squares of the effect divided by the sum of squares of the effect plus that of the error. The population value is this ratio for an unlimited number of participants.</p>
   <div class="define anova pw" hidden><b>Cohen’s <i>f</i>:</b> the SD of <span class="when-main">the population means<span class="only-two"> of the levels of factor <span class="factor"></span></span></span><span class="when-int" hidden>what remains of the population means after subtraction of both main effects</span>, divided by the population SD of the scores within a condition.</div>
   <p class="define anova int" hidden><b>Interaction:</b> the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>2</sub>, minus the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>1</sub>.</p>
+  <p class="define al ci" hidden><b>Cronbach’s alpha:</b> an estimate of the reliability of the mean score on the items. Reliability is the population correlation between this mean score and the mean score on <i>k</i> other items of the same kind.</p>
+  <p class="define icc3 ci" hidden><b>ICC(3,1):</b> intraclass correlation, an estimate of the population correlation between the scores of two raters. The same raters judge all participants. A difference between the mean scores of the raters does not count as error.</p>
+  <p class="define icc1 ci" hidden><b>ICC(1,1):</b> intraclass correlation, an estimate of the population correlation between two scores of the same participant. Each participant is judged by different raters. Differences between raters count as error.</p>
+  <p class="define items" hidden><b>Reliability:</b> the population correlation between the mean score on <i>k</i> items (or trials) and the mean score on <i>k</i> other items of the same kind.</p>
+  <p class="define measures" hidden><b>Correlation without measurement error:</b> the population correlation between the mean scores on both measures over an unlimited number of items (or trials).</p>
+  <div class="define tests" hidden><p><b>Pre-study probability <i>π</i>:</b> the share of the tested hypotheses for which the effect exists.</p><p><b>Bias <i>u</i>:</b> the share of the non-significant analyses that are reported as significant.</p></div>
   <div id="rows"></div>
   <div class="only-two" hidden><div class="row anova ci pw" id="effect-row" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="effect-label">Effect: main effect A, main effect B or interaction A × B</span>
     <div class="choices" role="group" aria-labelledby="effect-label" id="effects"><button type="button" data-effect="A">A</button><button type="button" data-effect="B">B</button><button type="button" data-effect="AB">A × B</button></div></div></div>
   <div class="row ci touch last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
-  <div id="alpha-row" class="row pw cmp tr int" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i><span class="corr mean"> (two-sided)</span></span>
+  <div id="alpha-row" class="row pw cmp tr int att ppv" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i><span class="corr mean rel"> (two-sided)</span></span>
     <div class="choices" role="group" aria-labelledby="alpha-label" id="alphas"></div></div>
-  <div class="row pw tr int last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span><span class="anova" hidden>Statistical power for detecting a significant effect</span></span>
+  <div class="row sb last" style="grid-template-rows:38px auto" hidden><span id="goal-label">Target reliability</span>
+    <div class="choices" role="group" aria-labelledby="goal-label" id="goals"></div></div>
+  <div class="row pw tr int att last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one measures">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span><span class="anova" hidden>Statistical power for detecting a significant effect</span></span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <p id="error" role="alert" hidden></p>
   </div>
@@ -488,6 +514,76 @@
   </div>
   </section>
 
+  <section class="a-figure rel ci" hidden>
+  <h2>Exact <span class="level"></span>% confidence interval for the population <span class="al">alpha</span><span class="icc3 icc1" hidden>ICC</span></h2>
+  <div class="in">
+  <svg id="plot-rc" class="result" role="img" aria-labelledby="caption-rc"></svg>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="al">Population alpha</span><span class="icc3" hidden>Population ICC(3,1), one rater</span><span class="icc1" hidden>Population ICC(1,1), one rater</span></th><td class="num" id="rc-lower"></td><td class="num" id="rc-upper"></td></tr>
+      <tr class="icc3 icc1" hidden><th scope="row"><span class="icc3">Population ICC(3,<i>k</i>)</span><span class="icc1" hidden>Population ICC(1,<i>k</i>)</span>, mean of <span class="nb"><i>k</i> = <span id="rc-k"></span></span> raters</th><td class="num" id="rk-lower"></td><td class="num" id="rk-upper"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-rc" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-figure rel ci" hidden>
+  <h2>Two-sided <i>p</i>-value, compared with the reference <span class="al">alpha</span><span class="icc3 icc1" hidden>ICC</span></h2>
+  <div class="in">
+  <svg id="plot-rp" class="result" role="img" aria-labelledby="caption-rp"></svg>
+  <table class="result">
+    <tbody><tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num wide" id="rp-p"></td></tr></tbody>
+  </table>
+  <p id="caption-rp" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-figure items" hidden>
+  <h2>Reliability for different numbers of items or trials</h2>
+  <div class="in">
+  <svg id="plot-sb" class="result" role="img" aria-label="Reliability of the mean score for each number of items or trials"></svg>
+  <table class="result">
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row">Reliability for <i>k</i> = <span id="sb-k"></span></th><td class="num wide" id="sb-r"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row">Required <i>k</i> for a reliability of <span id="sb-goal"></span></th><td class="num wide" id="sb-need"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="a-figure measures" hidden>
+  <h2>Power with and without measurement error</h2>
+  <div class="in">
+  <svg id="plot-at" class="result" role="img" aria-label="Power for each sample size, with and without measurement error"></svg>
+  <table class="result effects">
+    <thead><tr><td></td><th scope="col" class="num"><i>r</i><sub>pop</sub></th><th scope="col" class="num">Power for <span class="nb"><i>N</i> = <span id="at-n"></span></span></th><th scope="col" class="num"><i>N</i> for <span class="nb"><span class="target"></span>% power</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Without error</th><td class="num" id="at-r0"></td><td class="num" id="at-p0"></td><td class="num need-num" id="at-n0"></td></tr>
+      <tr><th scope="row">With error</th><td class="num" id="at-r1"></td><td class="num" id="at-p1"></td><td class="num need-num" id="at-n1"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="a-figure tests" hidden>
+  <h2>Expected outcomes of 1,000 tested hypotheses</h2>
+  <div class="in">
+  <svg id="plot-pie" class="result" role="img" aria-label="Expected numbers of true positives, false positives, true negatives and false negatives"></svg>
+  <table class="result">
+    <tbody><tr class="main" aria-live="polite"><th scope="row">Share of significant findings that are true</th><td class="num wide" id="po-share"></td></tr></tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="a-figure tests" hidden>
+  <h2>Share of significant findings that are true, for different pre-study probabilities</h2>
+  <div class="in">
+  <svg id="plot-po" class="result" role="img" aria-label="Share of significant findings that are true, for each pre-study probability"></svg>
+  </div>
+  </section>
+
   <section class="a-figure pw" hidden>
   <h2><span class="one">Required sample size</span><span class="two" hidden>Power and required sample sizes</span><span class="between" hidden>Power and required number of participants</span><span class="within" hidden>Required number of participants</span><span class="anova" hidden>Required number of participants</span></h2>
   <div class="in">
@@ -644,6 +740,56 @@
   </table>
   </div>
   </section>
+  <section class="a-typical items" hidden>
+  <h2>Typical values of <i>r</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <tbody>
+      <tr class="group"><th colspan="2" scope="rowgroup">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th></tr>
+      <tr><th scope="row">Low</th><td class="num"><button type="button" class="pick" data-set="ir=0.15">0.15</button></td></tr>
+      <tr><th scope="row">Middle</th><td class="num"><button type="button" class="pick" data-set="ir=0.30">0.30</button></td></tr>
+      <tr><th scope="row">High</th><td class="num"><button type="button" class="pick" data-set="ir=0.50">0.50</button></td></tr>
+      <tr class="group"><th colspan="2" scope="rowgroup">Difference in reaction time between two conditions, with one trial per condition (Rouder et al., 2023)</th></tr>
+      <tr><th scope="row">Flanker</th><td class="num"><button type="button" class="pick" data-set="ir=0.0048">0.0048</button></td></tr>
+      <tr><th scope="row">Simon</th><td class="num"><button type="button" class="pick" data-set="ir=0.0070">0.0070</button></td></tr>
+      <tr><th scope="row">Stroop</th><td class="num"><button type="button" class="pick" data-set="ir=0.0163">0.0163</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical measures" hidden>
+  <h2>Typical reliabilities</h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr class="group"><th colspan="4" scope="rowgroup">Measure 1</th></tr>
+      <tr><th scope="row">The same questionnaire scale on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="a1=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.88">0.88</button></td></tr>
+      <tr class="group"><th colspan="4" scope="rowgroup">Measure 2</th></tr>
+      <tr><th scope="row">Difference in reaction time between two conditions, on two occasions: SNARC, flanker and Stroop (Hedge et al., 2018)</th><td class="num"><button type="button" class="pick" data-set="a2=0.22">0.22</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.40">0.40</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.60">0.60</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+  <section class="a-typical tests" hidden>
+  <h2>Examples for <i>α</i> = 0.05 (Ioannidis, 2005)</h2>
+  <div class="in">
+  <table class="typical study">
+    <thead><tr><td></td><th scope="col" class="num">Power</th><th scope="col" class="num"><i>π</i></th><th scope="col" class="num"><i>u</i></th><th scope="col" class="num">Share true</th><td></td></tr></thead>
+    <tbody>
+      <tr><th scope="row">Randomized controlled trial, adequate power</th><td class="num">0.80</td><td class="num">0.50</td><td class="num">0.10</td><td class="num">0.85</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.50;bu=0.10;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Meta-analysis of good randomized controlled trials</th><td class="num">0.95</td><td class="num">0.667</td><td class="num">0.30</td><td class="num">0.85</td><td class="num"><button type="button" class="pick" data-set="po=0.95;pi=0.667;bu=0.30;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Meta-analysis of small, inconclusive studies</th><td class="num">0.80</td><td class="num">0.25</td><td class="num">0.40</td><td class="num">0.41</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.25;bu=0.40;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Small randomized controlled trial, performed well</th><td class="num">0.20</td><td class="num">0.167</td><td class="num">0.20</td><td class="num">0.23</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.167;bu=0.20;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Small randomized controlled trial, performed poorly</th><td class="num">0.20</td><td class="num">0.167</td><td class="num">0.80</td><td class="num">0.17</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.167;bu=0.80;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Exploratory epidemiological study, adequate power</th><td class="num">0.80</td><td class="num">0.0909</td><td class="num">0.30</td><td class="num">0.20</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.0909;bu=0.30;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Exploratory epidemiological study, low power</th><td class="num">0.20</td><td class="num">0.0909</td><td class="num">0.30</td><td class="num">0.12</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.0909;bu=0.30;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Search among very many associations</th><td class="num">0.20</td><td class="num">0.001</td><td class="num">0.80</td><td class="num">0.0010</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.001;bu=0.80;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">The same with less bias</th><td class="num">0.20</td><td class="num">0.001</td><td class="num">0.20</td><td class="num">0.0015</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.001;bu=0.20;sig=0.05">Fill in</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
   </div>
   </div>
 
@@ -695,9 +841,68 @@
   </div>
   </section>
 
+  <section class="box items" hidden>
+  <h2>Reliability of the mean score on <i>k</i> items or trials</h2>
+  <div class="in result">
+  <table class="combos">
+    <thead><tr><th scope="col"><i>k</i></th><th scope="col" class="num">Reliability</th><th scope="col" class="num" style="width:44%">Correlation with the mean score on an unlimited number of items</th></tr></thead>
+    <tbody id="items-table"></tbody>
+  </table>
+  </div>
+  </section>
+  <section class="box measures" hidden>
+  <h2>Required <i>N</i> for <span class="target"></span>% power, if both measures have the same reliability</h2>
+  <div class="in result">
+  <table class="combos">
+    <thead><tr><th scope="col">Reliability of both measures</th><th scope="col" class="num"><i>r</i><sub>pop</sub></th><th scope="col" class="num">Required <i>N</i></th></tr></thead>
+    <tbody id="measures-table"></tbody>
+  </table>
+  </div>
+  </section>
+
   <section class="box">
   <h2>Method</h2>
   <div class="in">
+  <div class="rel ci" hidden>
+    <div class="al">
+    <p>Cronbach’s alpha follows from the mean square between participants (MS<sub>P</sub>) and the mean square of the error (MS<sub>E</sub>), which is what remains after removal of the means of the participants and of the items (Cronbach, 1951):</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mtext>alpha</mtext><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>F</mi></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><msub><mtext>MS</mtext><mrow><mi mathvariant="normal">P</mi></mrow></msub></mrow><mrow><msub><mtext>MS</mtext><mrow><mi mathvariant="normal">E</mi></mrow></msub></mrow></mfrac></mrow></math></div>
+    </div>
+    <div class="icc3 icc1" hidden>
+    <p>The intraclass correlation of one rater and that of the mean of <i>k</i> raters follow from the mean square between participants (MS<sub>P</sub>) and the mean square of the error (MS<sub>E</sub>) (Shrout &amp; Fleiss, 1979):</p>
+    <div class="icc3"><div class="eq pair"><math displaystyle="true"><mrow><mtext>ICC(3,1)</mtext><mo>=</mo><mfrac><mrow><mi>F</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>F</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mtext>ICC(3,</mtext><mi>k</mi><mtext>)</mtext><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>F</mi></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><msub><mtext>MS</mtext><mrow><mi mathvariant="normal">P</mi></mrow></msub></mrow><mrow><msub><mtext>MS</mtext><mrow><mi mathvariant="normal">E</mi></mrow></msub></mrow></mfrac></mrow></math></div></div>
+    <div class="icc1" hidden><div class="eq pair"><math displaystyle="true"><mrow><mtext>ICC(1,1)</mtext><mo>=</mo><mfrac><mrow><mi>F</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>F</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mtext>ICC(1,</mtext><mi>k</mi><mtext>)</mtext><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>F</mi></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><msub><mtext>MS</mtext><mrow><mi mathvariant="normal">P</mi></mrow></msub></mrow><mrow><msub><mtext>MS</mtext><mrow><mi mathvariant="normal">E</mi></mrow></msub></mrow></mfrac></mrow></math></div></div>
+    <p><span class="icc3">The error is what remains after removal of the means of the participants and of the raters. ICC(3,<i>k</i>) equals Cronbach’s alpha with raters as items.</span><span class="icc1" hidden>The error is what remains after removal of the means of the participants.</span></p>
+    </div>
+    <p>The same equations relate <i>F</i><sub>pop</sub> to the population value. The ratio <i>F</i> / <i>F</i><sub>pop</sub> has exactly an <i>F</i> distribution, with the following degrees of freedom for <i>n</i> participants and <i>k</i> <span class="al">items (Kristof, 1963)</span><span class="icc3 icc1" hidden>raters (Shrout &amp; Fleiss, 1979)</span>:</p>
+    <div class="al icc3"><div class="eq pair"><math displaystyle="true"><mrow><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math><math displaystyle="true"><mrow><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></div></div>
+    <div class="icc1" hidden><div class="eq pair"><math displaystyle="true"><mrow><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math><math displaystyle="true"><mrow><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub><mo>=</mo><mi>n</mi><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></div></div>
+    <p>The limits of the interval, where <i>α</i> is 0.05 for a 95% interval, are:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,L</mtext></mrow></msub><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><msub><mi>F</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn><mo>;</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mo>,</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub></mrow></msub></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,U</mtext></mrow></msub><mo>=</mo><mi>F</mi><mo>×</mo><msub><mi>F</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn><mo>;</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub><mo>,</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub></mrow></msub></mrow></math></div>
+    <p>The <i>p</i>-value is twice the smaller of the two tail probabilities of <i>F</i> / <i>F</i><sub>pop</sub> if the population value equals the reference. It is below <i>α</i> if the reference lies outside the interval.</p>
+    <p class="icc3 icc1" hidden>ICC(2,1), for randomly chosen raters who judge all participants, is not included, because its confidence interval is an approximation (Shrout &amp; Fleiss, 1979).</p>
+  </div>
+  <div class="items" hidden>
+    <p>The reliability <i>R<sub>k</sub></i> of the mean score on <i>k</i> items follows from the population correlation <i>r</i><sub>pop</sub> between two items (Brown, 1910; Spearman, 1910):</p>
+    <div class="eq"><math displaystyle="true"><mrow><msub><mi>R</mi><mrow><mi>k</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>k</mi><mspace width="0.2em"/><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub></mrow></mfrac></mrow></math></div>
+    <p>The required number of items for a reliability <i>R</i> is the smallest whole number that is at least:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>k</mi><mo>=</mo><mfrac><mrow><mi>R</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
+    <p>The correlation with the mean score on an unlimited number of items is √<i>R<sub>k</sub></i>.</p>
+    <p>The typical values for reaction time follow from the median SD of the effect between participants (<i>τ</i>) and the median SD across trials (<i>σ</i>) in Rouder et al. (2023), as <i>r</i><sub>pop</sub> = <i>τ</i><sup>2</sup> / (<i>τ</i><sup>2</sup> + 2<i>σ</i><sup>2</sup>). There, <i>k</i> is the number of trials per condition.</p>
+  </div>
+  <div class="measures" hidden>
+    <p>Measurement error lowers the population correlation <i>r</i><sub>pop</sub> between two measures with the reliabilities <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub> (Spearman, 1904), where <i>r</i><sub>∞</sub> is the population correlation without measurement error:</p>
+    <div class="eq"><math displaystyle="true"><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mo>∞</mo></mrow></msub><mspace width="0.2em"/><msqrt><mrow><msub><mi>R</mi><mrow><mn>1</mn></mrow></msub><msub><mi>R</mi><mrow><mn>2</mn></mrow></msub></mrow></msqrt></mrow></math></div>
+    <p>The power is the probability of a significant <i>r</i>, calculated from the exact distribution of <i>r</i> for <i>r</i><sub>pop</sub> (Hotelling, 1953). The test is the two-sided <i>t</i> test of <i>r</i> with <i>N</i> − 2 degrees of freedom. The required <i>N</i> is the smallest sample size with at least the chosen power.</p>
+  </div>
+  <div class="tests" hidden>
+    <p>Of all tested hypotheses, the share <i>π</i> concerns an effect that exists. Such an effect is reported as significant with probability <i>A</i>. If there is no effect, the result is reported as significant with probability <i>B</i>. Bias <i>u</i> turns a share of the non-significant results into significant ones (Ioannidis, 2005):</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>A</mi><mo>=</mo><mtext>power</mtext><mo>+</mo><mi>u</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mtext>power</mtext><mo stretchy="false">)</mo></mrow></math><math displaystyle="true"><mrow><mi>B</mi><mo>=</mo><mi>α</mi><mo>+</mo><mi>u</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo></mrow></math></div>
+    <p>The share of significant findings that are true is:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mtext>Share true</mtext><mo>=</mo><mfrac><mrow><mi>π</mi><mspace width="0.2em"/><mi>A</mi></mrow><mrow><mi>π</mi><mspace width="0.2em"/><mi>A</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>B</mi></mrow></mfrac></mrow></math></div>
+    <p>The numbers in the first figure are expected values: 1,000<i>πA</i> true positives, 1,000(1 − <i>π</i>)<i>B</i> false positives, 1,000<i>π</i>(1 − <i>A</i>) false negatives and 1,000(1 − <i>π</i>)(1 − <i>B</i>) true negatives.</p>
+    <p>Ioannidis (2005) uses the pre-study odds <i>R</i>, with <i>π</i> = <i>R</i> / (<i>R</i> + 1).</p>
+  </div>
   <div class="one ci">
     <p>For a sample of size <i>N</i> from a bivariate normal distribution with population correlation <i>r</i><sub>pop</sub>, the probability density of <i>r</i> is (Hotelling, 1953):</p>
     <div class="eq">
@@ -1047,23 +1252,30 @@
   <h2>References</h2>
   <div class="in">
   <div class="refs">
+    <p class="items" hidden>Brown, W. (1910). Some experimental results in the correlation of mental abilities. <i>British Journal of Psychology, 3</i>, 296–322. <a href="https://doi.org/10.1111/j.2044-8295.1910.tb00207.x">https://doi.org/10.1111/j.2044-8295.1910.tb00207.x</a></p>
     <p class="mean pw cmp" hidden>Brydges, C. R. (2019). Effect size guidelines, sample size calculations, and statistical power in gerontology. <i>Innovation in Aging, 3</i>, igz036. <a href="https://doi.org/10.1093/geroni/igz036">https://doi.org/10.1093/geroni/igz036</a></p>
-    <p class="one pw" hidden>Clark, L. A., &amp; Watson, D. (1995). Constructing validity: Basic issues in objective scale development. <i>Psychological Assessment, 7</i>, 309–319. <a href="https://doi.org/10.1037/1040-3590.7.3.309">https://doi.org/10.1037/1040-3590.7.3.309</a></p>
+    <p class="one items pw sb" hidden>Clark, L. A., &amp; Watson, D. (1995). Constructing validity: Basic issues in objective scale development. <i>Psychological Assessment, 7</i>, 309–319. <a href="https://doi.org/10.1037/1040-3590.7.3.309">https://doi.org/10.1037/1040-3590.7.3.309</a></p>
     <p class="anova pw" hidden>Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2nd ed.). Lawrence Erlbaum Associates.</p>
+    <p class="al ci" hidden>Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <i>Psychometrika, 16</i>, 297–334. <a href="https://doi.org/10.1007/BF02310555">https://doi.org/10.1007/BF02310555</a></p>
     <p class="one pw" hidden>Dang, J., King, K. M., &amp; Inzlicht, M. (2020). Why are self-report and behavioral measures weakly correlated? <i>Trends in Cognitive Sciences, 24</i>, 267–269. <a href="https://doi.org/10.1016/j.tics.2020.01.007">https://doi.org/10.1016/j.tics.2020.01.007</a></p>
     <p class="corr ci">Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
     <p class="two between groups repeated mixed ci touch" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
     <p class="one pw" hidden>Gignac, G. E., &amp; Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. <i>Personality and Individual Differences, 102</i>, 74–78. <a href="https://doi.org/10.1016/j.paid.2016.06.069">https://doi.org/10.1016/j.paid.2016.06.069</a></p>
-    <p class="one pw" hidden>Henry, S., Thielmann, I., Booth, T., &amp; Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. <i>PLoS ONE, 17</i>, e0262465. <a href="https://doi.org/10.1371/journal.pone.0262465">https://doi.org/10.1371/journal.pone.0262465</a></p>
-    <p class="corr">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
+    <p class="measures" hidden>Hedge, C., Powell, G., &amp; Sumner, P. (2018). The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences. <i>Behavior Research Methods, 50</i>, 1166–1186. <a href="https://doi.org/10.3758/s13428-017-0935-1">https://doi.org/10.3758/s13428-017-0935-1</a></p>
+    <p class="one measures pw att" hidden>Henry, S., Thielmann, I., Booth, T., &amp; Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. <i>PLoS ONE, 17</i>, e0262465. <a href="https://doi.org/10.1371/journal.pone.0262465">https://doi.org/10.1371/journal.pone.0262465</a></p>
+    <p class="one two measures">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
     <p class="repeated mixed ci pw" hidden>Huynh, H., &amp; Feldt, L. S. (1970). Conditions under which mean square ratios in repeated measurements designs have exact <i>F</i>-distributions. <i>Journal of the American Statistical Association, 65</i>, 1582–1589. <a href="https://doi.org/10.1080/01621459.1970.10481187">https://doi.org/10.1080/01621459.1970.10481187</a></p>
+    <p class="tests" hidden>Ioannidis, J. P. A. (2005). Why most published research findings are false. <i>PLoS Medicine, 2</i>, e124. <a href="https://doi.org/10.1371/journal.pmed.0020124">https://doi.org/10.1371/journal.pmed.0020124</a></p>
     <p class="mean ci pw cmp tr" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
     <p class="anova int" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
+    <p class="al ci" hidden>Kristof, W. (1963). The statistical theory of stepped-up reliability coefficients when a test has been divided into several equivalent parts. <i>Psychometrika, 28</i>, 221–238. <a href="https://doi.org/10.1007/BF02289571">https://doi.org/10.1007/BF02289571</a></p>
     <p class="one between within both groups repeated mixed pw cmp" hidden>Lovakov, A., &amp; Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. <i>European Journal of Social Psychology, 51</i>, 485–504. <a href="https://doi.org/10.1002/ejsp.2752">https://doi.org/10.1002/ejsp.2752</a></p>
     <p class="anova ci pw" hidden>Patnaik, P. B. (1949). The non-central <i>χ</i><sup>2</sup>- and <i>F</i>-distributions and their applications. <i>Biometrika, 36</i>, 202–232. <a href="https://doi.org/10.1093/biomet/36.1-2.202">https://doi.org/10.1093/biomet/36.1-2.202</a></p>
-    <p class="within tr" hidden>Rouder, J. N., Kumar, A., &amp; Haaf, J. M. (2023). Why many studies of individual differences with inhibition tasks may not localize correlations. <i>Psychonomic Bulletin &amp; Review, 30</i>, 2049–2066. <a href="https://doi.org/10.3758/s13423-023-02293-3">https://doi.org/10.3758/s13423-023-02293-3</a></p>
-    <p class="within both pw cmp" hidden>Spearman, C. (1904). The proof and measurement of association between two things. <i>American Journal of Psychology, 15</i>, 72–101. <a href="https://doi.org/10.2307/1412159">https://doi.org/10.2307/1412159</a></p>
+    <p class="within items tr sb" hidden>Rouder, J. N., Kumar, A., &amp; Haaf, J. M. (2023). Why many studies of individual differences with inhibition tasks may not localize correlations. <i>Psychonomic Bulletin &amp; Review, 30</i>, 2049–2066. <a href="https://doi.org/10.3758/s13423-023-02293-3">https://doi.org/10.3758/s13423-023-02293-3</a></p>
     <p class="between pw" hidden>Schäfer, T., &amp; Schwarz, M. A. (2019). The meaningfulness of effect sizes in psychological research: Differences between sub-disciplines and the impact of potential biases. <i>Frontiers in Psychology, 10</i>, 813. <a href="https://doi.org/10.3389/fpsyg.2019.00813">https://doi.org/10.3389/fpsyg.2019.00813</a></p>
+    <p class="icc3 icc1 ci" hidden>Shrout, P. E., &amp; Fleiss, J. L. (1979). Intraclass correlations: Uses in assessing rater reliability. <i>Psychological Bulletin, 86</i>, 420–428. <a href="https://doi.org/10.1037/0033-2909.86.2.420">https://doi.org/10.1037/0033-2909.86.2.420</a></p>
+    <p class="within both measures pw cmp att" hidden>Spearman, C. (1904). The proof and measurement of association between two things. <i>American Journal of Psychology, 15</i>, 72–101. <a href="https://doi.org/10.2307/1412159">https://doi.org/10.2307/1412159</a></p>
+    <p class="items" hidden>Spearman, C. (1910). Correlation calculated from faulty data. <i>British Journal of Psychology, 3</i>, 271–295. <a href="https://doi.org/10.1111/j.2044-8295.1910.tb00206.x">https://doi.org/10.1111/j.2044-8295.1910.tb00206.x</a></p>
     <p class="within ci touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
     <p class="between touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
     <p class="between ci byraw" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
@@ -1075,7 +1287,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r, t test and ANOVA</i> (Version 3.9) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r, t test and ANOVA</i> (Version 4.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -1809,10 +2021,10 @@
     const LEVELS = [90, 95, 99, 99.5, 99.9], POWERS = [80, 90, 95, 99], ALPHAS = [0.1, 0.05, 0.01, 0.005, 0.001];
     // slider positions for sample sizes: steps of 1 to 100, of 10 to 1,000, of 100 to 10,000. A correlation needs at least 3 observations, a mean 2.
     const sizesFrom = first => { const s = []; for (let n = first; n <= 10000; n += n < 100 ? 1 : n < 1000 ? 10 : 100) s.push(n); return s; };
-    const SIZES = { n: sizesFrom(3), k: sizesFrom(2) };
+    const SIZES = { n: sizesFrom(3), k: sizesFrom(2), w: sizesFrom(3), j: sizesFrom(1).filter(k => k <= 1000), l: sizesFrom(2).filter(k => k <= 100) };
     const sizeIndex = (type, n) => { const s = SIZES[type]; let i = 0; while (i < s.length - 1 && s[i + 1] <= n) i++; return i; };
 
-    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d, x assumed difference, y SD between participants, z SD between trials, u minutes, v seconds, a or b number of levels, h observed F, i assumed Cohen’s f
+    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d, x assumed difference, y SD between participants, z SD between trials, u minutes, v seconds, a or b number of levels, h observed F, i assumed Cohen’s f, g observed or reference reliability, q assumed reliability, t assumed correlation between items, p probability, w participants, l items or raters, j items or trials
     const FIELDS = {
       r:     { type: "r", value: "0.42", label: "Observed correlation <i>r</i>" },
       n:     { type: "n", value: "80",   label: "Sample size <i>N</i>" },
@@ -1867,9 +2079,28 @@
       u22:   { type: "m", value: "75",   label: "Assumed population mean of A<sub>2</sub> with B<sub>2</sub>" },
       us:    { type: "s", value: "20",   label: "Assumed population SD of the scores within a condition" },
       rm:    { type: "r", value: "0.50", label: `<span class="groups"></span><span class="repeated" hidden>Assumed population correlation between two conditions&nbsp;<i>r</i><sub>pop</sub></span><span class="mixed" hidden>Assumed population correlation between two levels of factor B&nbsp;<i>r</i><sub>pop</sub></span>` },
-      gn:    { type: "k", value: "20",   label: `<span class="groups">Participants per condition <i>n</i></span><span class="repeated" hidden>Participants <i>n</i></span><span class="mixed" hidden>Participants per group <i>n</i></span>` }
+      gn:    { type: "k", value: "20",   label: `<span class="groups">Participants per condition <i>n</i></span><span class="repeated" hidden>Participants <i>n</i></span><span class="mixed" hidden>Participants per group <i>n</i></span>` },
+      // reliability
+      oa:    { type: "g", value: "0.80", label: "Observed Cronbach’s alpha" },
+      oi:    { type: "g", value: "0.85", label: `<span class="icc3">Observed ICC(3,1)</span><span class="icc1" hidden>Observed ICC(1,1)</span>` },
+      ik:    { type: "l", value: "5",    label: "Number of items <i>k</i>" },
+      rk:    { type: "l", value: "2",    label: "Number of raters <i>k</i> (or measurements) per participant" },
+      la:    { type: "w", value: "50",   label: "Participants <i>n</i>" },
+      li:    { type: "w", value: "30",   label: "Participants <i>n</i>" },
+      ra:    { type: "g", value: "0.70", label: "Reference alpha" },
+      ri:    { type: "g", value: "0.70", label: "Reference ICC" },
+      ir:    { type: "t", value: "0.30", label: "Assumed population correlation between two items (or trials)&nbsp;<i>r</i><sub>pop</sub>" },
+      jk:    { type: "j", value: "5",    label: "Number of items (or trials) <i>k</i>" },
+      rc:    { type: "r", value: "0.40", label: "Assumed population correlation without measurement error" },
+      a1:    { type: "q", value: "0.80", label: "Assumed reliability of measure 1&nbsp;<i>R</i><sub>1</sub>" },
+      a2:    { type: "q", value: "0.50", label: "Assumed reliability of measure 2&nbsp;<i>R</i><sub>2</sub>" },
+      an1:   { type: "n", value: "100",  label: "Sample size <i>N</i>" },
+      // true and false positives
+      pi:    { type: "p", value: "0.02", label: "Pre-study probability <i>π</i>" },
+      po:    { type: "p", value: "0.80", label: "Statistical power" },
+      bu:    { type: "p", value: "0.00", label: "Bias <i>u</i>" }
     };
-    const isSize = f => f.type === "n" || f.type === "k", isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
+    const isSize = f => "nkwlj".includes(f.type), isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
     const VISIBLE = {
       one: { ci: ["r", "n", "ref"], pw: ["pr"] }, two: { ci: ["r1", "n1", "r2", "n2"], pw: ["pr1", "pr2", "pn1", "pn2"] },
       between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"], tr: ["td", "tb", "ts", "tf", "tt"] },
@@ -1877,14 +2108,19 @@
       both: { cmp: ["pd", "kc", "rp"] }, // both designs together
       groups: { ci: ["af", "aa", "ab", "an"], pw: ["pf", "aa", "ab"], int: ["u11", "u12", "u21", "u22", "us", "gn"] },
       repeated: { ci: ["af", "aa", "ab", "an"], pw: ["pf", "aa", "ab", "rm"], int: ["u11", "u12", "u21", "u22", "us", "rm", "gn"] },
-      mixed: { ci: ["af", "aa", "am", "an"], pw: ["pf", "aa", "am", "rm"], int: ["u11", "u12", "u21", "u22", "us", "rm", "gn"] }
+      mixed: { ci: ["af", "aa", "am", "an"], pw: ["pf", "aa", "am", "rm"], int: ["u11", "u12", "u21", "u22", "us", "rm", "gn"] },
+      al: { ci: ["oa", "ik", "la", "ra"] }, icc3: { ci: ["oi", "rk", "li", "ri"] }, icc1: { ci: ["oi", "rk", "li", "ri"] },
+      items: { sb: ["ir", "jk"] }, measures: { att: ["rc", "a1", "a2", "an1"] }, tests: { ppv: ["pi", "po", "bu"] }
     };
     const DIRECT = { between: ["od", "k1", "k2", "dd"], within: ["oz", "kn", "dz"] }; // with Cohen's d as input
     let source = "d"; // input of the confidence interval of the t test: Cohen's d, or means and SDs
     const direct = () => topic === "mean" && view === "ci" && source === "d", fieldsNow = () => direct() ? DIRECT[mode] : VISIBLE[mode][view];
-    const TOPICS = { corr: ["one", "two"], mean: ["between", "within"], anova: ["groups", "repeated", "mixed"] };
+    const TOPICS = { corr: ["one", "two"], mean: ["between", "within"], anova: ["groups", "repeated", "mixed"], rel: ["al", "icc3", "icc1"], pos: [] };
+    const VIEWS = ["ci", "touch", "pw", "cmp", "tr", "int", "sb", "att", "ppv"], ALONE = { cmp: ["mean", "both"], sb: ["rel", "items"], att: ["rel", "measures"], ppv: ["pos", "tests"] }; // analyses without a choice of design: their topic, and the name in place of the design
     let topic = "corr", view = "ci", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
-    const designs = { corr: "one", mean: "between", trials: "within", anova: "groups" };
+    const designs = { corr: "one", mean: "between", trials: "within", anova: "groups", rel: "al", pos: "tests" };
+    const GOALS = [0.7, 0.8, 0.9, 0.95];
+    let goal = 0.8; // the target reliability
     let effect = "AB"; // the tested effect of an ANOVA with two factors
     let mode = "one"; // the design that is shown
 
@@ -1903,6 +2139,10 @@
     }
     function sliderRange(f) {
       if (isSize(f)) return [0, SIZES[f.type].length - 1, 1];
+      if (f.type === "g") return [0, 0.99, 0.01];
+      if (f.type === "q") return [0.01, 1, 0.01];
+      if (f.type === "t") return [0.01, 0.99, 0.01];
+      if (f.type === "p") return [0, 1, 0.01];
       if (f.type === "u") return [0, 30, 0.5];
       if (f.type === "a" || f.type === "b") return [f.type === "a" ? 2 : 1, 10, 1];
       if (f.type === "h") return [0, 20, 0.05];
@@ -1963,9 +2203,9 @@
     for (const id in FIELDS) {
       const f = FIELDS[id], row = document.createElement("div"), [min, max, step] = sliderRange(f);
       row.className = "row"; row.id = "row-" + id;
-      const zero = ["ref", "dd", "dz", "dref"].includes(id), first = Object.keys(PAIRS).find(a => PAIRS[a] === id), letter = f.type === "n" ? "N" : "n";
-      const button = zero ? `<button type="button" class="small">Set to 0</button>` : first ? `<label class="tick"><input type="checkbox" /><span><i>${letter}</i><sub>1</sub> = <i>${letter}</i><sub>2</sub></span></label>` : "";
-      row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
+      const zero = ["ref", "dd", "dz", "dref", "ra", "ri"].includes(id), first = Object.keys(PAIRS).find(a => PAIRS[a] === id), letter = f.type === "n" ? "N" : "n";
+      const button = zero ? `<button type="button" class="small">Set to ${Number(f.value) ? f.value : 0}</button>` : first ? `<label class="tick"><input type="checkbox" /><span><i>${letter}</i><sub>1</sub> = <i>${letter}</i><sub>2</sub></span></label>` : "";
+      row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "g" || f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
         `<div class="slide"><div class="bar"></div><div class="done"></div><div class="knob"></div><input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" /></div>`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
@@ -1998,6 +2238,9 @@
     $("alphas").innerHTML = ALPHAS.map(v => `<button type="button" data-alpha="${v}">${v === 0.1 ? "0.10" : v}</button>`).join("");
     for (const b of all("[data-alpha]")) b.addEventListener("click", () => { sig = Number(b.dataset.alpha); queueUpdate(); });
 
+    $("goals").innerHTML = GOALS.map(v => `<button type="button" data-goal="${v}">${v.toFixed(2)}</button>`).join("");
+    for (const b of all("[data-goal]")) b.addEventListener("click", () => { goal = Number(b.dataset.goal); queueUpdate(); });
+
     // Sum of the entered values times whole numbers. It is calculated with whole numbers of the last decimal, so that a difference between large values is not rounded.
     function exactSum(ids, weights) {
       const parts = ids.map(id => (FIELDS[id].input.value.replace(/[\s+]/g, "").replace(/[−–]/g, "-").replace(",", ".") + ".").split(".")), k = Math.max(...parts.map(p => p[1].length));
@@ -2017,6 +2260,7 @@
     const widthDecimals = w => Math.min(16, Math.max(6, Math.ceil(-Math.log10(w)) + 2));
 
     const topSize = () => view === "touch" || topic === "anova" ? 1e6 : 1e9;
+    const whole = (least, most, name) => ({ ok: x => x >= least && x <= most && x % 1 === 0, text: () => `Enter the number of ${name} as a whole number from ${least} to ${grouped(most)}.` });
     const RULES = {
       r: { ok: x => Math.abs(x) < 1, text: () => "Enter a correlation strictly between −1 and 1." },
       o: { ok: x => Math.abs(x) <= 1, text: () => "Enter a correlation from −1 to 1." },
@@ -2035,7 +2279,12 @@
       h: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter F as a number from 0." },
       i: { ok: x => x >= 0 && x <= 10, text: () => "Enter Cohen’s f as a number from 0 to 10." },
       u: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter the time per participant as a number from 0." },
-      v: { ok: x => x >= 0.001 && x <= 1e6, text: () => "Enter the time per trial as a number above 0." }
+      v: { ok: x => x >= 0.001 && x <= 1e6, text: () => "Enter the time per trial as a number above 0." },
+      g: { ok: x => x >= -1 && x < 1, text: () => "Enter a reliability from −1 to below 1." },
+      q: { ok: x => x > 0 && x <= 1, text: () => "Enter a reliability above 0 and at most 1." },
+      t: { ok: x => x > 0 && x < 1, text: () => "Enter a correlation above 0 and below 1." },
+      p: { ok: x => x >= 0 && x <= 1, text: () => "Enter a number from 0 to 1." },
+      w: whole(3, 1e6, "participants"), l: whole(2, 1000, "items or raters"), j: whole(1, 1e6, "items or trials")
     };
 
     // blue part of the slider, up to the marker
@@ -2056,7 +2305,7 @@
       let text = "";
       for (const id of fieldsNow()) {
         const f = FIELDS[id], x = v[id] = parseNumber(f.input.value.replace(/\s/g, ""));
-        if (f.zero && (f.zero.disabled !== (x === 0))) f.zero.disabled = x === 0;
+        if (f.zero && (f.zero.disabled !== (x === Number(f.value)))) f.zero.disabled = x === Number(f.value);
         if (!RULES[f.type].ok(x)) { bad.push(id); text = text || RULES[f.type].text(); continue; }
         const place = isSize(f) ? sizeIndex(f.type, x) : x;
         moveSlider(f, place);
@@ -2071,7 +2320,8 @@
         if (v.rm <= -1 / (m - 1)) { bad.push("rm"); text = `With ${m} equally correlated conditions, the correlation has to be above ${fixed(-1 / (m - 1), 4)}.`; }
       }
       if (!bad.length && "k1" in v && "s1" in v && Math.abs(exactSum(["m1", "m2"], [1, -1])) > 1000 * Math.max(v.s1, v.s2)) { bad.push("m1", "m2"); text = "The observed difference is more than 1,000 times the SD."; }
-      const state = [bad, level, power, sig, effect, ...Object.values(linked)].join();
+      if (!bad.length && "rk" in v) for (const id of ["oi", "ri"]) if (v[id] <= -1 / (v.rk - 1)) { bad.push(id); text = `With ${v.rk} raters, the intraclass correlation has to be above ${fixed(-1 / (v.rk - 1), 4)}.`; }
+      const state = [bad, level, power, sig, effect, goal, ...Object.values(linked)].join();
       if (state !== buttons) {
         buttons = state;
         for (const id in FIELDS) mark(FIELDS[id].input, "aria-invalid", bad.includes(id));
@@ -2079,30 +2329,32 @@
         for (const b of all("[data-level]")) mark(b, "aria-pressed", Number(b.dataset.level) === level);
         for (const b of all("[data-effect]")) mark(b, "aria-pressed", b.dataset.effect === effect);
         for (const b of all("[data-power]")) mark(b, "aria-pressed", Number(b.dataset.power) === power);
+        for (const b of all("[data-goal]")) mark(b, "aria-pressed", Number(b.dataset.goal) === goal);
         for (const b of all("[data-alpha]")) mark(b, "aria-pressed", Number(b.dataset.alpha) === sig);
       }
       if ($("error").textContent !== text) { $("error").textContent = text; $("error").hidden = !text; }
       return bad.length ? null : v;
     }
 
+    const DESIGNS = [...Object.values(TOPICS).flat(), ...Object.values(ALONE).map(a => a[1])], PARTS = [...Object.keys(TOPICS), ...VIEWS, ...DESIGNS, "byd", "byraw"].map(c => "." + c).join(", ");
     // Each part of the page names in its class the topic, the analysis and the design to which it belongs
     function layout() {
       for (const id in widths) delete widths[id];
       for (const id of waiting.keys()) delete drawn[id];
       waiting.clear();
-      if (view === "cmp" ? topic !== "mean" : !VISIBLE[designs[topic]][view]) view = "ci";
+      if (ALONE[view] ? ALONE[view][0] !== topic : !VISIBLE[designs[topic]][view]) view = topic === "pos" ? "ppv" : "ci";
       changeScale();
-      mode = view === "cmp" ? "both" : view === "tr" ? designs.trials : designs[topic];
+      mode = ALONE[view] ? ALONE[view][1] : view === "tr" ? designs.trials : designs[topic];
       if (view === "tr") respan();
       for (const id in FIELDS) $("row-" + id).hidden = !fieldsNow().includes(id);
-      const groups = [[["corr", "mean", "anova"], topic], [["ci", "touch", "pw", "cmp", "tr", "int"], view], [["one", "two", "between", "within", "groups", "repeated", "mixed"], mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
-      for (const e of all(".corr, .mean, .anova, .byd, .byraw, .ci, .touch, .pw, .cmp, .tr, .int, .one, .two, .between, .within, .groups, .repeated, .mixed"))
+      const groups = [[Object.keys(TOPICS), topic], [VIEWS, view], [DESIGNS, mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
+      for (const e of all(PARTS))
         e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
       for (const id of fieldsNow()) FIELDS[id].slider.setAttribute("aria-label", [...$("row-" + id).querySelector("label").childNodes].filter(e => !e.hidden).map(e => e.textContent).join(""));
       for (const x in TOPICS) $("topic-" + x).setAttribute("aria-selected", x === topic);
       for (const b of all("[data-source]")) mark(b, "aria-pressed", b.dataset.source === source);
-      $("alpha-row").classList.toggle("last", view === "cmp");
-      for (const x of ["ci", "touch", "pw", "cmp", "tr", "int"]) $("view-" + x).setAttribute("aria-selected", x === view);
+      $("alpha-row").classList.toggle("last", view === "cmp" || view === "ppv");
+      for (const x of VIEWS) if (x !== "ppv") $("view-" + x).setAttribute("aria-selected", x === view);
       for (const x of Object.values(TOPICS).flat()) $("tab-" + x).setAttribute("aria-selected", x === mode);
       moving = "open"; update(); moving = false;
     }
@@ -2120,12 +2372,16 @@
       if (!v) return;
       if (view === "tr") return showTrials(v);
       if (view === "int") return showInteraction(v);
+      if (view === "sb") return showItems(v);
+      if (view === "att") return showMeasures(v);
+      if (view === "ppv") return showOutcomes(v);
       if (view === "pw") return topic === "mean" ? showNeededMeans(v) : topic === "anova" ? showNeededAnova(v) : showNeeded(v);
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
       if (shown.level !== lev) { shown.level = lev; for (const e of all(".level")) e.textContent = lev; }
       if (view === "touch") showTouching(v, alpha);
       else if (view === "cmp") showDesigns(v);
       else if (topic === "anova") showAnova(v, alpha);
+      else if (topic === "rel") showReliability(v, alpha);
       else if (topic === "mean") direct() ? showDirect(v, alpha) : showMeans(v, alpha);
       else if (mode === "one") showOne(v.r, v.n, v.ref, alpha);
       else showTwo(v, alpha);
@@ -2727,18 +2983,21 @@
     }
     const nameAt = (p, text, color) => label(p[0], p[1] + 6, text, color);
     // names of both designs, or one name if the curves cannot be told apart
-    function nameBoth(P, between, within, walls) {
+    function nameBoth(P, between, within, walls, [first, second, one, ...short] = ["between", "within", "both designs"]) {
       const D = dense(within), same = dense(between).every(([x, y]) => D.some(q => Math.abs(q[0] - x) < 5 && Math.abs(q[1] - y) < 5)), all4 = ["right", "left", "above", "below"];
-      if (same) { const p = placeName(P, "both designs", within, walls, [], ["below", "above", "right"]); return p ? nameAt(p, "both designs", "#000") : ""; }
-      let a = placeName(P, "between", between, [within, ...walls], [], all4), b = placeName(P, "within", within, [between, ...walls], a ? [a] : [], all4);
+      if (same) { const p = placeName(P, one, within, walls, [], ["below", "above", "right"]); return p ? nameAt(p, one, "#000") : short.length ? nameBoth(P, between, within, walls, short) : ""; }
+      let a = placeName(P, first, between, [within, ...walls], [], all4), b = placeName(P, second, within, [between, ...walls], a ? [a] : [], all4);
+      if ((!a || !b) && short.length) return nameBoth(P, between, within, walls, short);
       // no room beside a curve: both names in the free part of the graph, in the order of the curves
       if (!a || !b) {
-        const x = P.right - 60, up = within[Math.floor(within.length / 4)][1] <= between[Math.floor(between.length / 4)][1], half = halfWidth("between");
-        const lines = [between, within, ...walls].flatMap(dense), spot = [0.45, 0.6, 0.3, 0.72].flatMap(f => [x, (P.left + P.right) / 2, P.left + 60].map(X => [X, P.y0 - f * P.H])).find(([X, Y]) => !lines.some(([p, q]) => Math.abs(p - X) < half + 8 && Math.abs(q - Y) < 32));
+        const x = P.right - 60, up = within[Math.floor(within.length / 4)][1] <= between[Math.floor(between.length / 4)][1], half = Math.max(halfWidth(first), halfWidth(second));
+        const lines = [between, within, ...walls].flatMap(dense), across = Array.from({ length: Math.max(0, Math.floor((P.right - P.left - 2 * half - 6) / 8)) }, (_, i) => P.right - half - 8 * i);
+        const spot = [0.45, 0.6, 0.3, 0.72].flatMap(f => [x, (P.left + P.right) / 2, P.left + 60].map(X => [X, P.y0 - f * P.H])).find(([X, Y]) => !lines.some(([p, q]) => Math.abs(p - X) < half + 8 && Math.abs(q - Y) < 32))
+          || [0.5, 0.35, 0.65, 0.2, 0.8].flatMap(f => across.map(X => [X, P.y0 - f * P.H])).find(([X, Y]) => !lines.some(([p, q]) => Math.abs(p - X) < half + 2 && Math.abs(q - Y) < 25));
         if (!spot) return "";
         a = [spot[0], spot[1] + (up ? 12 : -12)]; b = [spot[0], spot[1] + (up ? -12 : 12)];
       }
-      return nameAt(a, "between", colors[0]) + nameAt(b, "within", colors[1]);
+      return nameAt(a, first, colors[0]) + nameAt(b, second, colors[1]);
     }
 
     const SHOWN_R = [0, 0.3, 0.5, 0.7], SHADES = ["#f59a9a", "#ee4b4b", "#b80000", "#5a0000"], shortR = r => r ? r.toFixed(2).slice(1) : "0";
@@ -2938,21 +3197,149 @@
       return "";
     }
 
+    // ===== Reliability =====
+    // F is the mean square between participants divided by that of the error. F divided by its population value has an F distribution.
+    // The reliability of one of m scores is (F - 1) / (F + m - 1). With m = 1, this is the reliability of the mean score, for example Cronbach's alpha.
+    const ratioOf = (x, m) => (1 + (m - 1) * x) / (1 - x), reliabilityOf = (F, m) => (F - 1) / (F + m - 1);
+    const ratioInterval = recent((F, v1, v2, alpha) => [F / criticalF(alpha / 2, v1, v2), F * criticalF(alpha / 2, v2, v1)], 8);
+    const ratioP = recent((q, v1, v2) => { const up = upperF(q, v1, v2), low = upperF(1 / q, v2, v1); return { p: Math.min(1, 2 * Math.min(up, low)), upper: up <= low }; }, 8);
+    // density of the observed reliability, for a population value phi of F
+    const ratioCurve = recent((phi, v1, v2, m) => {
+      const a = v1 / 2, b = v2 / 2, w = Math.sqrt(2 / v1 + 2 / v2), pts = [];
+      const g = F => { const q = v1 * F / phi, s = q + v2; return a * betaTerm(q / s, v2 / s, a, b) * (F + m - 1) ** 2 / (m * F); };
+      let peak = 0;
+      for (let i = -84; i <= 84; i++) { const F = phi * Math.exp(w * i / 12), y = g(F); pts.push([reliabilityOf(F, m), y]); if (y > peak) peak = y; }
+      return { g, pts, peak };
+    }, 12);
+    function showReliability(v, alpha) {
+      const icc = mode !== "al", x = icc ? v.oi : v.oa, k = icc ? v.rk : v.ik, n = icc ? v.li : v.la, ref = icc ? v.ri : v.ra, m = icc ? k : 1, name = { al: "alpha", icc3: "ICC(3,1)", icc1: "ICC(1,1)" }[mode];
+      const v1 = n - 1, v2 = mode === "icc1" ? n * (k - 1) : v1 * (k - 1), F = ratioOf(x, m), limits = ratioInterval(F, v1, v2, alpha), values = limits.map(f => reliabilityOf(f, m)), d = widthDecimals(values[1] - values[0]);
+      put("rc-lower", exactly(values[0], d)); put("rc-upper", exactly(values[1], d));
+      if (icc) { const [a, b] = limits.map(f => reliabilityOf(f, 1)), e = widthDecimals(b - a); put("rk-lower", exactly(a, e)); put("rk-upper", exactly(b, e)); put("rc-k", k); }
+      const phi = ratioOf(ref, m), e = ratioP(F / phi, v1, v2);
+      put("rp-p", pText(e.p, alpha));
+      const below = curves => curves.some(c => c.g(1) > 0.003 * c.peak) ? " The part below 0 is outside the graph." : ""; // F = 1 for a reliability of 0
+      if (changed("plot-rc", mode, x, k, n, alpha)) draw("plot-rc", () => {
+        const curves = limits.map(f => ratioCurve(f, v1, v2, m));
+        drawReliability("plot-rc", name, m, x, F, curves, values);
+        put("caption-rc", `Distributions of the observed ${name} if the population value equals a limit of the confidence interval. Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + below(curves));
+      });
+      if (changed("plot-rp", mode, x, k, n, ref)) draw("plot-rp", () => {
+        const c = ratioCurve(phi, v1, v2, m), half = e.p / 2, other = half < 1e-9 ? NaN : phi * (e.upper ? 1 / criticalF(half, v2, v1) : criticalF(half, v1, v2)); // the other tail starts where its area equals that of the observed tail
+        drawReliability("plot-rp", name, m, x, F, [c], [ref], e.upper ? [other, F] : [F, other]);
+        put("caption-rp", `Distribution of the observed ${name} if the population value equals the reference. The shaded area is the <i>p</i>-value.` + below([c]));
+      });
+    }
+    // Axis from 0 to 1. Two curves: the limits of the interval. One curve: the reference, with the two tails beyond the given values of F.
+    function drawReliability(id, name, m, x, F, curves, centers, tails) {
+      const W = figureWidth(id), two = curves.length === 2, text = two ? ["lower limit", "upper limit"] : ["reference"], top = 2 * LH + 12 + (two && needsLine(W, text) ? LH : 0), plotH = two ? W < 420 ? 140 : 170 : W < 420 ? 84 : 110, y0 = top + plotH;
+      const pad = 26, X = r => pad + r * (W - 2 * pad), steps = W < 440 ? 2 : 10, { path, area, inside } = makePaths(id, X, y0, plotH);
+      let s = `<path d="M${pad} ${y0}H${W - pad}" stroke="#000" stroke-width="2"/>`;
+      for (let i = 0; i <= steps; i++) s += `<path d="M${X(i / steps)} ${y0}v7" stroke="#000" stroke-width="2"/><text x="${X(i / steps)}" y="${y0 + 8 + LH}" text-anchor="middle">${(i / steps).toFixed(1)}</text>`;
+      s += `<text x="${W / 2}" y="${y0 + 12 + 2 * LH}" text-anchor="middle">Observed ${name}</text>`;
+      const heights = curves.map(c => c.peak), peak = Math.min(Math.max(...heights), 5 * Math.min(...heights));
+      let fill = "", lines = "";
+      curves.forEach((c, i) => {
+        const color = two ? colors[i] : green, at = f => [reliabilityOf(f, m), c.g(f)], extra = [1, F, ...(two ? [] : tails.filter(Number.isFinite))].filter(f => f >= 1).map(at);
+        const pts = [...c.pts, ...extra].filter(p => p[0] >= 0).sort((a, b) => a[0] - b[0]).map(([r, y]) => [r, y / peak]);
+        const parts = two ? [i ? r => r <= x : r => r >= x] : [tails[0] >= 1 ? r => r <= reliabilityOf(tails[0], m) : () => false, Number.isFinite(tails[1]) ? r => r >= reliabilityOf(tails[1], m) : () => false];
+        fill += `<path d="${parts.map(t => area(pts.filter(p => t(p[0])))).join("")}" fill="${color}" fill-opacity=".45"/>`;
+        const r = centers[i], h = c.g(ratioOf(r, m)) / peak;
+        lines += (r >= 0 ? `<path d="M${X(r).toFixed(2)} ${y0}V${(y0 - Math.min(1, h) * plotH).toFixed(2)}" stroke="${color}" stroke-width="2" stroke-dasharray="6 4"/>` : "") + `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`;
+      });
+      const own = "observed " + name, xr = X(clamp(x, 0, 1)), y = top - 10;
+      show(id, W, y0 + 2 * LH + 20, inside(W, fill + lines) + s + (x >= 0 ? `<path d="M${xr} ${y + 8}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(xr, halfWidth(own), W - halfWidth(own)), y, own) : "") +
+        (two ? pairLabels(W, LH - 4, centers.map(r => X(clamp(r, 0, 1))), text) : label(clamp(X(clamp(centers[0], 0, 1)), halfWidth(text[0]), W - halfWidth(text[0])), LH - 4, text[0], green)));
+    }
+
+    // Reliability of the mean score on k items (Brown, 1910; Spearman, 1910)
+    const stepUp = (r, k) => k * r / (1 + (k - 1) * r);
+    function neededItems(r, R) { // the margin is for the rounding of the quotient, for example 21 for r = 0.3 and R = 0.9
+      const k = R * (1 - r) / (r * (1 - R));
+      return Math.max(1, Math.ceil(k * (1 - 1e-12)));
+    }
+    function showItems(v) {
+      const r = v.ir, k = v.jk;
+      put("sb-k", grouped(k)); put("sb-r", exactly(stepUp(r, k), decimals(6, [stepUp(r, k)]))); put("sb-goal", goal.toFixed(2)); put("sb-need", grouped(neededItems(r, goal)));
+      if (changed("plot-sb", r, k, goal)) draw("plot-sb", () => {
+        const P = plotSize("plot-sb"), X = sizeX3(P), Y = p => P.y0 - p * P.H, C = TRIALS.map(m => [X(m), Y(stepUp(r, m))]), x = X(Math.min(k, 1000)), line = [[P.left, Y(goal)], [P.right, Y(goal)]], wall = k > 1000 ? [] : [[[x, P.top], [x, P.y0]]];
+        let name = "target reliability", p = placeName(P, name, line, [C, ...wall], [], ["below", "above"]);
+        if (!p) { name = "target"; p = placeName(P, name, line, [C, ...wall], [], ["below", "above"], 1); }
+        show("plot-sb", P.W, P.y0 + 2 * LH + 20, plotFrame(P, p => Y(p), [0, 0.2, 0.4, 0.6, 0.8, 1], "", "Number of items or trials k", "Reliability") + logTicks(X, P.y0, 1000) + `<path d="M${P.left} ${Y(goal)}H${P.right}" stroke="#000" stroke-width="2" stroke-dasharray="6 5"/>` + lineOf(C, colors[0]) +
+          (k > 1000 ? label(P.W - halfWidth("chosen k > 1,000"), P.top - 12, "chosen k &gt; 1,000") : upLine(P, x, "chosen k")) + (p ? nameAt(p, name, "#000") : ""));
+      });
+      if (changed("items-table", r)) draw("items-table", () => put("items-table", [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].map(m => { const R = stepUp(r, m), q = Math.sqrt(R); return `<tr><th scope="row">${grouped(m)}</th><td class="num">${exactly(R, decimals(6, [R]))}</td><td class="num">${exactly(q, decimals(6, [q]))}</td></tr>`; }).join("")));
+    }
+
+    // Measurement error lowers the correlation (Spearman, 1904)
+    const NAMES_ERROR = ["without error", "with error", "with and without error", "no error", "error", "both"];
+    function showMeasures(v) {
+      const target = power / 100, r0 = v.rc, r1 = v.rc * Math.sqrt(v.a1 * v.a2), n = v.an1, need = r => r === 0 ? NaN : neededOne(r, sig, target);
+      showTarget(); put("at-n", grouped(n));
+      [r0, r1].forEach((r, i) => { put("at-r" + i, exactly(r, 6)); put("at-p" + i, percent(powerOne(r, n, sig))); put("at-n" + i, sizeText(need(r))); });
+      if (changed("plot-at", r0, r1, n, sig)) draw("plot-at", () => {
+        const P = plotSize("plot-at"), X = sizeX(P), Y = p => P.y0 - p * P.H, [A, B] = [r0, r1].map(r => powerCurveOne(r, sig).map(([m, p]) => [X(m), Y(p)])), x = X(Math.min(n, 10000)), wall = n > 10000 ? [] : [[[x, P.top], [x, P.y0]]];
+        show("plot-at", P.W, P.y0 + 2 * LH + 20, plotFrame(P, p => Y(p / 100), [0, 20, 40, 60, 80, 100], "%", "Sample size N", "Power") + sizeTicks(P, X) + lineOf(A, colors[0]) + lineOf(B, colors[1]) +
+          (n > 10000 ? label(P.W - halfWidth("chosen N > 10,000"), P.top - 12, "chosen N &gt; 10,000") : upLine(P, x, "chosen N")) + nameBoth(P, A, B, wall, NAMES_ERROR));
+      });
+      if (changed("measures-table", r0, sig, power)) draw("measures-table", () => put("measures-table", [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3].map(R => `<tr><th scope="row">${R.toFixed(2)}</th><td class="num">${exactly(r0 * R, 6)}</td><td class="num">${sizeText(need(r0 * R)).replace(">", "&gt;")}</td></tr>`).join("")));
+    }
+
+    // ===== True and false positives (Ioannidis, 2005) =====
+    const reported = (p, u) => p + u * (1 - p), shareTrue = (pi, A, B) => pi * A / (pi * A + (1 - pi) * B);
+    const OUTCOMES = { tp: ["true", "positives", "#1E9E4A"], fp: ["false", "positives", "#D64541"], fn: ["false", "negatives", "#F1BEBD"], tn: ["true", "negatives", "#B0DDC0"] };
+    const countText = x => x > 0 && x < 0.05 ? "&lt; 0.1" : grouped(+x.toFixed(1));
+    function showOutcomes(v) {
+      const A = reported(v.po, v.bu), B = reported(sig, v.bu), pi = v.pi, share = shareTrue(pi, A, B);
+      put("po-share", exactly(share, 6));
+      if (changed("plot-pie", pi, v.po, sig, v.bu)) draw("plot-pie", () => drawOutcomes({ tp: 1000 * pi * A, fp: 1000 * (1 - pi) * B, fn: 1000 * pi * (1 - A), tn: 1000 * (1 - pi) * (1 - B) }));
+      if (changed("plot-po", pi, v.po, sig, v.bu)) draw("plot-po", () => {
+        const P = plotSize("plot-po"), X = t => P.left + t * (P.right - P.left), Y = p => P.y0 - p * P.H, points = u => Array.from({ length: 101 }, (_, i) => { const t = (i / 100) ** 2; return [X(t), Y(shareTrue(t, reported(v.po, u), reported(sig, u)))]; }), C = points(v.bu), x = X(pi), wall = [[[x, P.top], [x, P.y0]]];
+        const D = v.bu > 0 ? points(0) : null, step = P.W < 420 ? 5 : 2;
+        let s = "";
+        for (let i = 0; i <= 10; i += step) s += tick(X(i / 10), P.y0, (i / 10).toFixed(1));
+        show("plot-po", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [0, 0.2, 0.4, 0.6, 0.8, 1], "", "Pre-study probability π", "Share true") + s + (D ? lineOf(D, colors[0]) + lineOf(C, colors[1]) : lineOf(C, colors[0])) + upLine(P, x, "chosen π") + (D ? nameBoth(P, D, C, wall, ["without bias", "with bias", "with and without bias", "no bias", "bias", "both"]) : ""));
+      });
+    }
+    // Circle with the four outcomes. The significant findings are at the right and slightly apart from the rest. Each part has its name beside it.
+    function drawOutcomes(n) {
+      const W = figureWidth("plot-pie"), R = Math.min(105, (W - 210) / 2), H = 2 * R + 60, cx = W / 2, cy = H / 2, turn = x => 2 * Math.PI * x / 1000, start = -(turn(n.tp) + turn(n.fp)) / 2;
+      const parts = [["fn", start - turn(n.fn)], ["tp", start], ["fp", start + turn(n.tp)], ["tn", start + turn(n.tp) + turn(n.fp)]].filter(([k]) => n[k] > 0).map(([k, a]) => ({ k, a, b: a + turn(n[k]), middle: a + turn(n[k]) / 2, shift: k === "tp" || k === "fp" ? 6 : 0 }));
+      let s = "";
+      const point = (a, r, shift) => `${(cx + shift + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+      for (const p of parts) {
+        const whole = p.b - p.a > 2 * Math.PI - 1e-9, half = (p.a + p.b) / 2;
+        s += `<path d="${whole ? "" : `M${cx + p.shift} ${cy}L`}${whole ? "M" : ""}${point(p.a, R, p.shift)}A${R} ${R} 0 0 1 ${point(half, R, p.shift)}A${R} ${R} 0 0 1 ${point(p.b, R, p.shift)}Z" fill="${OUTCOMES[p.k][2]}"/>`;
+      }
+      for (const side of [-1, 1]) { // names at the left and at the right, in the order of their parts and without overlap
+        const list = parts.filter(p => (Math.cos(p.middle) >= 0 ? 1 : -1) === side).map(p => ({ ...p, y: cy + (R + 8) * Math.sin(p.middle) })).sort((a, b) => a.y - b.y), gap = 46;
+        for (let i = 1; i < list.length; i++) list[i].y = Math.max(list[i].y, list[i - 1].y + gap);
+        const over = list.length ? Math.max(0, list[list.length - 1].y - (H - 24)) : 0, middle = list.length > 1 ? list.reduce((t, p) => t + p.y - (cy + (R + 8) * Math.sin(p.middle)), 0) / list.length : 0;
+        for (const p of list) p.y -= Math.max(over, middle);
+        if (list.length && list[0].y < 24) { const up = 24 - list[0].y; for (const p of list) p.y += up; }
+        for (const p of list) {
+          const x = cx + side * (R + 22), t = OUTCOMES[p.k];
+          s += `<path d="M${point(p.middle, R, p.shift)}L${x} ${p.y.toFixed(2)}" fill="none" stroke="#5f6368" stroke-width="1.5"/><text x="${x + side * 5}" y="${(p.y - 3).toFixed(2)}" text-anchor="${side > 0 ? "start" : "end"}"><tspan font-weight="700">${countText(n[p.k])}</tspan> ${t[0]}</text><text x="${x + side * 5}" y="${(p.y + 17).toFixed(2)}" text-anchor="${side > 0 ? "start" : "end"}">${t[1]}</text>`;
+        }
+      }
+      show("plot-pie", W, H, s);
+    }
+
     // ===== Events =====
     for (const b of all("[data-set]")) b.addEventListener("click", () => { // a typical value
-      for (const part of b.dataset.set.split(";")) { const [id, x] = part.split("="); FIELDS[id].input.value = x; }
+      for (const part of b.dataset.set.split(";")) { const [id, x] = part.split("="); if (id === "sig") sig = Number(x); else FIELDS[id].input.value = x; }
       if (view === "tr") respan();
       queueUpdate();
     });
     for (const b of all("[data-effect]")) b.addEventListener("click", () => { effect = b.dataset.effect; queueUpdate(); });
     for (const b of all("[data-source]")) b.addEventListener("click", () => { source = b.dataset.source; layout(); });
     for (const x in TOPICS) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
-    for (const x of ["ci", "touch", "pw", "cmp", "tr", "int"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
+    for (const x of VIEWS) if (x !== "ppv") $("view-" + x).addEventListener("click", () => { view = x; layout(); });
     for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[view === "tr" && x === "mean" ? "trials" : x] = d; layout(); });
     addEventListener("resize", () => { stick(); for (const id in widths) delete widths[id]; if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
     if (window.IntersectionObserver) {
       const watch = new IntersectionObserver(list => { for (const e of list) hiddenPart[e.isIntersecting ? "delete" : "add"](e.target.id); }, { rootMargin: "120px" });
-      for (const e of all(".a-figure svg, #sizes, #correlations, #designs, #combos, #grid")) watch.observe(e);
+      for (const e of all(".a-figure svg, #sizes, #correlations, #designs, #combos, #grid, #items-table, #measures-table")) watch.observe(e);
     }
     if (window.ResizeObserver) {
       let wide = 0;

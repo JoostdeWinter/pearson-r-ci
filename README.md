@@ -2,13 +2,15 @@
 
 [**Live tool**](https://joostdewinter.github.io/pearson-r-ci/)  
 
-Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers three topics:
+Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers five topics:
 
 - **Pearson correlation:** one correlation, or the difference between two correlations.
 - ***t* test:** the difference between two means, for a between-subjects or a within-subjects design.
 - **ANOVA:** one or two factors, with between-subjects, repeated measures, and mixed designs, including interactions.
+- **Reliability:** Cronbach's alpha and the intraclass correlation, the number of items or trials, and the effect of measurement error on a correlation.
+- **True and false positives:** the share of significant findings that are true.
 
-Each topic has a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages list typical effect sizes from published overviews.
+The first three topics have a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages list typical effect sizes from published overviews.
 
 ## Pearson correlation: one correlation
 - **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
@@ -105,7 +107,34 @@ The input is the assumed population mean of the four conditions, the population 
 
 Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
 
+## Reliability: confidence interval and p-value
+The input is the observed Cronbach's alpha or intraclass correlation, the number of items or raters *k*, and the number of participants *n*. *F* is the mean square between participants divided by the mean square of the error. The ratio of *F* to its population value has exactly an *F* distribution (**Kristof, 1963; Shrout & Fleiss, 1979**), which gives the exact confidence interval and the exact p-value compared with a reference value. It assumes normal distributions, equal population SDs, and equal population correlations between the items or raters.
+
+- **Cronbach's alpha (Cronbach, 1951):** degrees of freedom *n* − 1 and (*n* − 1)(*k* − 1).
+- **ICC(3,1), the same raters for all participants:** the same degrees of freedom. Also the interval for the mean of *k* raters, ICC(3,*k*).
+- **ICC(1,1), different raters for each participant:** degrees of freedom *n* − 1 and *n*(*k* − 1). Also the interval for the mean of *k* raters, ICC(1,*k*).
+
+Example (alpha): alpha = 0.80, 5 items, 50 participants → 95% CI = **[0.696633, 0.875868]**. Compared with 0.70: p = **0.056549**.
+
+Example (ICC(3,1)): ICC = 0.85, 2 raters, 30 participants → 95% CI = **[0.708889, 0.925684]**, and for the mean of both raters **[0.829649, 0.961408]**.
+
+## Reliability: number of items or trials
+The reliability of the mean score on *k* items is *k r* / (1 + (*k* − 1) *r*), where *r* is the population correlation between two items (**Brown, 1910; Spearman, 1910**). The tool gives the reliability for each number of items or trials, and the number that is required for a target reliability.
+
+Example: correlation 0.30 between two items → reliability **0.681818** with 5 items, and **10** items for a reliability of 0.80. For the Stroop effect, with a correlation of 0.0163 for one trial per condition, **242** trials per condition are required.
+
+## Reliability: effect on correlations
+Measurement error lowers the population correlation between two measures by the factor √(*R*1 *R*2), where *R*1 and *R*2 are their reliabilities (**Spearman, 1904**). The power and the required sample size then follow from the exact distribution of *r* (**Hotelling, 1953**).
+
+Example: correlation 0.40 without measurement error, reliabilities 0.80 and 0.50 → population correlation **0.252982**. For 80% power at α = 0.05, N = **120** is required, and N = **46** without measurement error.
+
+## True and false positives
+The tool shows the expected outcomes of 1,000 tested hypotheses, and the share of significant findings that are true (**Ioannidis, 2005**). The input is the pre-study probability π that the effect exists, the statistical power, the significance level α, and the bias *u*, which is the share of the non-significant analyses that are reported as significant. The share is π*A* / (π*A* + (1 − π)*B*), with *A* = power + *u*(1 − power) and *B* = α + *u*(1 − α).
+
+Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
+
 ## Version history
+- **4.0 (2026):** reliability (confidence intervals of Cronbach's alpha and of intraclass correlations, the number of items or trials, and the effect of measurement error on correlations), and the share of significant findings that are true.
 - **3.9 (2026):** corrected confidence interval of the population partial η² for repeated measures and for mixed designs. In version 3.8, both limits were too low for these designs, because the noncentrality was divided by the total number of scores. Between-subjects intervals, p-values, and power are the same as in version 3.8. Also in this version: exact values at every point of the power graph for two correlations, and correct results for extreme input.
 - **3.8 (2026):** ANOVA with one or two factors: between-subjects, repeated measures, and mixed designs, and the power for a 2 × 2 interaction.
 - **3.7 (2026):** participants versus trials, typical effect sizes, the power for the chosen sample sizes, and a tick box that keeps two sample sizes equal.
@@ -124,17 +153,21 @@ Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 wi
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 3.9) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 4.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
 
 ## References
+Brown, W. (1910). Some experimental results in the correlation of mental abilities. _British Journal of Psychology, 3_, 296–322. https://doi.org/10.1111/j.2044-8295.1910.tb00207.x
+
 Brydges, C. R. (2019). Effect size guidelines, sample size calculations, and statistical power in gerontology. _Innovation in Aging, 3_, igz036. https://doi.org/10.1093/geroni/igz036
 
 Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues in objective scale development. _Psychological Assessment, 7_, 309–319. https://doi.org/10.1037/1040-3590.7.3.309
 
 Cohen, J. (1988). _Statistical power analysis for the behavioral sciences_ (2nd ed.). Lawrence Erlbaum Associates.
+
+Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. _Psychometrika, 16_, 297–334. https://doi.org/10.1007/BF02310555
 
 Dang, J., King, K. M., & Inzlicht, M. (2020). Why are self-report and behavioral measures weakly correlated? _Trends in Cognitive Sciences, 24_, 267–269. https://doi.org/10.1016/j.tics.2020.01.007
 
@@ -144,13 +177,19 @@ Fisher, R. A. (1925). _Statistical methods for research workers_. Oliver and Boy
 
 Gignac, G. E., & Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. _Personality and Individual Differences, 102_, 74–78. https://doi.org/10.1016/j.paid.2016.06.069
 
+Hedge, C., Powell, G., & Sumner, P. (2018). The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences. _Behavior Research Methods, 50_, 1166–1186. https://doi.org/10.3758/s13428-017-0935-1
+
 Henry, S., Thielmann, I., Booth, T., & Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. _PLoS ONE, 17_, e0262465. https://doi.org/10.1371/journal.pone.0262465
 
 Hotelling, H. (1953). New light on the correlation coefficient and its transforms. _Journal of the Royal Statistical Society. Series B (Methodological), 15_, 193–232. https://doi.org/10.1111/j.2517-6161.1953.tb00135.x
 
 Huynh, H., & Feldt, L. S. (1970). Conditions under which mean square ratios in repeated measurements designs have exact F-distributions. _Journal of the American Statistical Association, 65_, 1582–1589. https://doi.org/10.1080/01621459.1970.10481187
 
+Ioannidis, J. P. A. (2005). Why most published research findings are false. _PLoS Medicine, 2_, e124. https://doi.org/10.1371/journal.pmed.0020124
+
 Johnson, N. L., & Welch, B. L. (1940). Applications of the non-central t-distribution. _Biometrika, 31_, 362–389. https://doi.org/10.1093/biomet/31.3-4.362
+
+Kristof, W. (1963). The statistical theory of stepped-up reliability coefficients when a test has been divided into several equivalent parts. _Psychometrika, 28_, 221–238. https://doi.org/10.1007/BF02289571
 
 Lovakov, A., & Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. _European Journal of Social Psychology, 51_, 485–504. https://doi.org/10.1002/ejsp.2752
 
@@ -160,7 +199,11 @@ Rouder, J. N., Kumar, A., & Haaf, J. M. (2023). Why many studies of individual d
 
 Schäfer, T., & Schwarz, M. A. (2019). The meaningfulness of effect sizes in psychological research: Differences between sub-disciplines and the impact of potential biases. _Frontiers in Psychology, 10_, 813. https://doi.org/10.3389/fpsyg.2019.00813
 
+Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: Uses in assessing rater reliability. _Psychological Bulletin, 86_, 420–428. https://doi.org/10.1037/0033-2909.86.2.420
+
 Spearman, C. (1904). The proof and measurement of association between two things. _American Journal of Psychology, 15_, 72–101. https://doi.org/10.2307/1412159
+
+Spearman, C. (1910). Correlation calculated from faulty data. _British Journal of Psychology, 3_, 271–295. https://doi.org/10.1111/j.2044-8295.1910.tb00206.x
 
 Student. (1908). The probable error of a mean. _Biometrika, 6_, 1–25. https://doi.org/10.1093/biomet/6.1.1
 
