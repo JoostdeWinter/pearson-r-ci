@@ -180,19 +180,19 @@
   </div>
   <div class="assume between" hidden>
     <h2>Assumptions</h2>
-    <ul><li>Normally distributed scores</li><li>Independent observations</li><li>Different participants in the two groups</li><li>Equal population SDs</li></ul>
+    <ul><li>Normally distributed scores</li><li>Independent observations</li><li>Different participants in the two groups</li><li class="ci pw">Equal population SDs</li><li class="touch" hidden>Equal population means and SDs</li></ul>
   </div>
   <div class="assume within ci" hidden>
     <h2>Assumptions</h2>
-    <ul><li>Normally distributed scores</li><li>Independent participants</li><li>Same participants in both conditions</li></ul>
+    <ul><li>Bivariate normal distribution</li><li>Independent participants</li><li>Same participants in both conditions</li></ul>
   </div>
   <div class="assume within touch pw" hidden>
     <h2>Assumptions</h2>
-    <ul><li>Normally distributed scores</li><li>Independent participants</li><li>Same participants in both conditions</li><li>Equal population SDs</li></ul>
+    <ul><li>Bivariate normal distribution</li><li>Independent participants</li><li>Same participants in both conditions</li><li class="pw">Equal population SDs</li><li class="touch" hidden>Equal population means and SDs</li></ul>
   </div>
   <div class="assume cmp" hidden>
     <h2>Assumptions</h2>
-    <ul><li>Normally distributed scores</li><li>Independent participants</li><li>Equal population SDs</li><li>No carry-over between conditions</li></ul>
+    <ul><li>Normally distributed scores and differences</li><li>Independent participants</li><li>Equal population SDs</li><li>No carry-over between conditions</li></ul>
   </div>
 
   <div class="work cols">
@@ -287,7 +287,7 @@
       <tr class="main"><th scope="row"><i>M</i><sub>pop,2</sub></th><td class="num" id="ml2"></td><td class="num" id="mu2"></td></tr>
     </tbody>
   </table>
-  <p id="caption-m" class="result">Distributions of <i>M</i><sub>1</sub> and <i>M</i><sub>2</sub> if <i>M</i><sub>pop,1</sub> and <i>M</i><sub>pop,2</sub> equal a limit of their confidence interval (Student’s <i>t</i>, with the observed standard errors). Each shaded area is <span class="tail"></span>%.</p>
+  <p id="caption-m" class="result">Student’s <i>t</i> distributions around the limits of both confidence intervals, scaled with the observed standard errors. Each shaded area is <span class="tail"></span>%.</p>
   </div>
   </section>
 
@@ -299,7 +299,7 @@
     <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
     <tbody><tr class="main" aria-live="polite"><th scope="row"><i>M</i><sub>pop,1</sub> − <i>M</i><sub>pop,2</sub></th><td class="num" id="dl"></td><td class="num" id="du"></td></tr></tbody>
   </table>
-  <p id="caption-dc" class="result">Distributions of <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub> if the difference between the population means equals a limit of the confidence interval. Each shaded area is <span class="tail"></span>%.</p>
+  <p id="caption-dc" class="result">Student’s <i>t</i> distributions around the limits of the confidence interval, scaled with the observed standard error. Each shaded area is <span class="tail"></span>%.</p>
   </div>
   </section>
 
@@ -316,7 +316,7 @@
       <tr class="main" aria-live="polite"><th scope="row"><i>p</i>-value</th><td class="num wide" id="d-p"></td></tr>
     </tbody>
   </table>
-  <p id="caption-dp" class="result">Distribution of <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub> if the difference between the population means equals the reference difference. The shaded area is the <i>p</i>-value.</p>
+  <p id="caption-dp" class="result">Student’s <i>t</i> distribution around the reference difference, scaled with the observed standard error. The shaded area is the <i>p</i>-value.</p>
   </div>
   </section>
 
@@ -329,9 +329,9 @@
   <svg id="plot-t" class="result" role="img" aria-labelledby="caption-t"></svg>
   <table class="result"><tbody>
     <tr class="main" aria-live="polite"><th scope="row">Median <i>p</i>-value</th><td class="num range" id="median"></td></tr>
-    <tr><th scope="row">19 of 20 experiments</th><td class="num range" id="range"></td></tr>
+    <tr><th scope="row">2.5th to 97.5th percentile</th><td class="num range" id="range"></td></tr>
   </tbody></table>
-  <p id="caption-t" class="result">Exact distribution of the <i>p</i>-value. The height shows how often each <i>p</i>-value occurs.</p>
+  <p id="caption-t" class="result">Exact distribution of the <i>p</i>-value among experiments in which the two intervals touch. The height shows how often each <i>p</i>-value occurs.</p>
   <p class="between">The <i>p</i>-value differs between experiments because the two sample SDs differ by chance.</p>
   <p class="within">The <i>p</i>-value differs between experiments because the sample correlation and the sample SDs differ by chance. It depends strongly on the correlation between the two measurements, which the intervals do not show. If the correlation is unknown, only <span class="nb"><i>p</i> ≤ <span id="touch-alpha"></span></span> is certain.</p>
   </div>
@@ -403,7 +403,7 @@
   <h2><i>p</i>-value for equal group sizes, if the two <span class="level"></span>% intervals touch</h2>
   <div class="in result">
   <table>
-    <thead><tr><th scope="col">Participants per group</th><th scope="col" class="num" style="width:22%">Median <i>p</i></th><th scope="col" class="num third">19 of 20 experiments</th></tr></thead>
+    <thead><tr><th scope="col">Participants per group</th><th scope="col" class="num" style="width:22%">Median <i>p</i></th><th scope="col" class="num third">2.5th to 97.5th percentile</th></tr></thead>
     <tbody id="sizes"></tbody>
   </table>
   </div>
@@ -456,7 +456,7 @@
     <p>The two-sided <i>p</i>-value compares the observed <i>r</i> with the reference correlation <i>r</i><sub>ref</sub>. It is twice the smaller of the two tail probabilities:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>p</mi><mo>=</mo><mn>2</mn><mspace width="0.2em"/><mi>min</mi><mrow><mo>(</mo><msubsup><mo largeop="true">∫</mo><mi>r</mi><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="0.2em"/><mo>,</mo><mspace width="0.4em"/><msubsup><mo largeop="true">∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mi>r</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>;</mo><msub><mi>r</mi><mi mathvariant="normal">ref</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>)</mo></mrow></mrow></math></div>
     <p>The <i>p</i>-value is below <i>α</i> if <i>r</i><sub>ref</sub> lies outside the confidence interval, and above <i>α</i> if <i>r</i><sub>ref</sub> lies inside it. For <i>r</i><sub>ref</sub> = 0, it equals the <i>p</i>-value of the <i>t</i> test of a correlation. The <i>p</i>-values were compared with separate code for 252 combinations of <i>r</i>, <i>N</i> and <i>r</i><sub>ref</sub>. The largest difference was 1.7 × 10<sup>−13</sup>. For 60 random cases with <i>p</i>-values down to 10<sup>−235</sup>, the largest relative difference from a 30-digit calculation was 1.6 × 10<sup>−11</sup>.</p>
-    <p>The distribution of <i>r</i> is skewed. Its peak and its median therefore differ from <i>r</i><sub>pop</sub>, which is marked with a dashed line. The difference is larger for small samples. For <i>r</i><sub>pop</sub> = 0.219 and <i>N</i> = 80, the median is 0.221 and the peak is at 0.226. The curves of the lower and the upper limit use the same vertical scale.</p>
+    <p>If <i>r</i><sub>pop</sub> differs from 0, the distribution of <i>r</i> is skewed. Its peak and its median therefore differ from <i>r</i><sub>pop</sub>, which is marked with a dashed line. The difference is larger for small samples. For <i>r</i><sub>pop</sub> = 0.219 and <i>N</i> = 80, the median is 0.221 and the peak is at 0.226. The curves of the lower and the upper limit use the same vertical scale.</p>
     <div class="approx">
       <p>Approximation: the Fisher <i>z</i> interval uses a normal distribution of artanh <i>r</i> with standard error (<i>N</i> − 3)<sup>−1/2</sup> (Fisher, 1921). Its limits are:</p>
       <div class="eq"><math displaystyle="true"><mrow><mi>tanh</mi><mo stretchy="false">[</mo><mi>artanh</mi><mspace width="0.2em"/><mi>r</mi><mo>±</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><msup><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math></div>
@@ -557,7 +557,7 @@
   <p>The confidence interval of a mean <i>M</i> follows from Student’s <i>t</i> distribution with <i>n</i> − 1 degrees of freedom (Student, 1908), where <i>α</i> is 1 minus the confidence level:</p>
   <div class="eq"><math displaystyle="true"><mrow><mi>M</mi><mo>±</mo><mi>w</mi><mo>,</mo><mspace width="1.2em"/><mi>w</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><mtext>SD</mtext><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
   <div class="between" hidden>
-  <p>The <i>p</i>-value follows from the <i>t</i>-test with <i>n</i><sub>1</sub> + <i>n</i><sub>2</sub> − 2 degrees of freedom (Fisher, 1925):</p>
+  <p>The <i>p</i>-value follows from the <i>t</i> test with <i>n</i><sub>1</sub> + <i>n</i><sub>2</sub> − 2 degrees of freedom (Fisher, 1925):</p>
   <div class="eq pair">
     <math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mn>1</mn></msub><mo>−</mo><msub><mi>M</mi><mn>2</mn></msub></mrow><mrow><msub><mtext>SD</mtext><mi>p</mi></msub><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt></mrow></mfrac></mrow></math>
     <math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mrow></mfrac></mrow></math>
@@ -573,17 +573,17 @@
     <math displaystyle="true"><mrow><mi>K</mi><mspace width="0.2em"/><mi>cos</mi><mspace width="0.2em"/><msub><mi>φ</mi><mn>0</mn></msub><mo>=</mo><mi>c</mi><mspace width="0.2em"/><mfrac><msub><mi>t</mi><mn>2</mn></msub><msqrt><mrow><msub><mi>n</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msqrt></mfrac></mrow></math>
     <math displaystyle="true"><mrow><mi>c</mi><mo>=</mo><mfrac><msqrt><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mrow></msqrt><msqrt><mrow><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>n</mi><mn>2</mn></msub></mrow></msqrt></mfrac></mrow></math>
   </div>
-  <p>For normal distributions with equal population SDs, sin<sup>2</sup><i>φ</i> follows a beta distribution with parameters (<i>n</i><sub>1</sub> − 1)/2 and (<i>n</i><sub>2</sub> − 1)/2. The probability of a <i>p</i>-value of <i>x</i> or lower is therefore:</p>
-  <div class="eq pair">
-    <math displaystyle="true"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>B</mi><mo stretchy="false">(</mo><msup><mi>sin</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>0</mn></msub><mo>+</mo><mi>ψ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><mi>B</mi><mo stretchy="false">(</mo><msup><mi>sin</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>0</mn></msub><mo>−</mo><mi>ψ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
-    <math displaystyle="true"><mrow><mi>cos</mi><mspace width="0.2em"/><mi>ψ</mi><mo>=</mo><msub><mi>t</mi><mi>x</mi></msub><mo>/</mo><mi>K</mi></mrow></math>
-  </div>
-  <p><i>B</i> is the distribution function of this beta distribution, and <i>t<sub>x</sub></i> is the two-sided critical value of the <i>t</i>-test at level <i>x</i>. The angles <i>φ</i><sub>0</sub> ± <i>ψ</i> are limited to the range from 0° to 90°. The lowest possible <i>p</i>-value corresponds to |<i>t</i>| = <i>K</i>. The range for 19 of 20 experiments runs from the 2.5th to the 97.5th percentile. The figure shows the probability per small step on the horizontal axis.</p>
-  <p>In samples from normal distributions, the SDs vary independently of the means. The distribution applies to samples with randomly varying SDs, in which the means are placed such that the intervals touch. If one selects only the experiments in which the intervals happen to touch, the distribution also depends slightly on the true difference between the means. With 10 participants per group and equal population means, the 97.5% limit is then 0.0084. It is 0.0079 in the distribution shown here.</p>
-  <p>The beta and <i>t</i> distributions are calculated with continued fractions, and the critical values with Brent’s root-finding method. The distribution was compared with simulations of 4,000,000 samples for seven combinations of group sizes. The largest difference in probability was 0.0005.</p>
+  <p>The means of normally distributed samples vary independently of the SDs. For given SDs, the frequency with which the intervals touch is therefore proportional to the normal density of <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub> at a distance of <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub> from zero. Touching means that the gap or overlap, in the units of the scores, approaches zero.</p>
+  <p>The density <i>g</i> of <i>φ</i> among experiments in which the intervals touch has three factors. The first two give the density among all experiments. The third is the frequency of touching, averaged over the pooled SD:</p>
+  <div class="eq pair"><math displaystyle="true"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>∝</mo><msup><mrow><mi>sin</mi></mrow><mrow><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></msup><mspace width="0.2em"/><mi>φ</mi><mspace width="0.2em"/><msup><mrow><mi>cos</mi></mrow><mrow><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></msup><mspace width="0.2em"/><mi>φ</mi><mspace width="0.2em"/><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><msup><mrow><mi>t</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow><mrow><mi>ν</mi></mrow></mfrac><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mi>ν</mi><mo>/</mo><mn>2</mn></mrow></msup></mrow></math><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><msub><mi>n</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mrow><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></math></div>
+  <p>The probability of a <i>p</i>-value of <i>x</i> or lower is therefore:</p>
+  <div class="eq pair"><math displaystyle="true"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msubsup><mo largeop="true">∫</mo><mrow><msub><mi>φ</mi><mrow><mn>0</mn></mrow></msub><mo>−</mo><mi>ψ</mi></mrow><mrow><msub><mi>φ</mi><mrow><mn>0</mn></mrow></msub><mo>+</mo><mi>ψ</mi></mrow></msubsup><mi>g</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>φ</mi></mrow><mrow><msubsup><mo largeop="true">∫</mo><mrow><mn>0</mn></mrow><mrow><mi>π</mi><mo>/</mo><mn>2</mn></mrow></msubsup><mi>g</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>φ</mi></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>cos</mi><mspace width="0.2em"/><mi>ψ</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>x</mi></mrow></msub><mo>/</mo><mi>K</mi></mrow></math></div>
+  <p>Here, <i>t<sub>x</sub></i> is the two-sided critical value of the <i>t</i> test at level <i>x</i>. The angles <i>φ</i><sub>0</sub> ± <i>ψ</i> are limited to the range from 0° to 90°. The lowest possible <i>p</i>-value corresponds to |<i>t</i>| = <i>K</i>. The figure shows the probability per small step on the horizontal axis.</p>
+  <p>If the population means differ, the <i>p</i>-values are lower. For groups of 5 and 50 participants and 95% intervals, the median <i>p</i>-value is 0.052782 for equal population means and 0.009987 for a difference of one population SD.</p>
+  <p>The integrals are calculated with Gauss–Legendre integration. The distribution was compared with separate code for 220 combinations of group sizes and confidence levels. The largest difference in probability was <span class="nb">5.9 × 10<sup>−12</sup></span>. It was also compared with 120,000,000 simulated experiments with raw data for three combinations of group sizes, and agreed within sampling error.</p>
   </div>
   <div class="within" hidden>
-  <p>With the same participants, the <i>p</i>-value follows from the paired <i>t</i>-test with <i>n</i> − 1 degrees of freedom (Student, 1908), where SD<sub><i>d</i></sub> is the SD of the differences and <i>r</i> is the sample correlation between the two measurements:</p>
+  <p>With the same participants, the <i>p</i>-value follows from the paired <i>t</i> test with <i>n</i> − 1 degrees of freedom (Student, 1908), where SD<sub><i>d</i></sub> is the SD of the differences and <i>r</i> is the sample correlation between the two measurements:</p>
   <div class="eq pair">
     <math displaystyle="true"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mn>1</mn></msub><mo>−</mo><msub><mi>M</mi><mn>2</mn></msub></mrow><mrow><msub><mtext>SD</mtext><mi>d</mi></msub><mo>/</mo><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow></math>
     <math displaystyle="true"><mrow><msubsup><mtext>SD</mtext><mi>d</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mtext>SD</mtext><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mtext>SD</mtext><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mspace width="0.2em"/><mi>r</mi><mspace width="0.2em"/><msub><mtext>SD</mtext><mn>1</mn></msub><mspace width="0.2em"/><msub><mtext>SD</mtext><mn>2</mn></msub></mrow></math>
@@ -594,17 +594,17 @@
     <math displaystyle="true"><mrow><mi>Q</mi><mo>=</mo><mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mtext>SD</mtext><mn>1</mn></msub><mo>+</mo><msub><mtext>SD</mtext><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msubsup><mtext>SD</mtext><mi>d</mi><mn>2</mn></msubsup></mfrac></mrow></math>
   </div>
   <p>SD<sub><i>d</i></sub> is at most SD<sub>1</sub> + SD<sub>2</sub>. <i>Q</i> is therefore at least 1, and <i>p</i> is at most <i>α</i>, whatever the correlation and the SDs.</p>
-  <p>If the population SDs are equal, the sum and the difference of the two measurements are independent. Let <i>W</i> be the sample variance of the sum divided by the sample variance of the difference, and <i>u</i> the sample correlation between the sum and the difference. Then:</p>
-  <div class="eq">
-    <math displaystyle="true"><mrow><mi>Q</mi><mo>=</mo><mfrac><mrow><mi>W</mi><mo>+</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><mi>W</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>W</mi><mspace width="0.2em"/><msup><mi>u</mi><mn>2</mn></msup><mo stretchy="false">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow><mn>2</mn></mfrac></mrow></math>
-  </div>
-  <p>For normal distributions with population correlation <i>r</i><sub>pop</sub>, <i>W</i>(1 − <i>r</i><sub>pop</sub>)/(1 + <i>r</i><sub>pop</sub>) follows an <i>F</i> distribution with <i>n</i> − 1 and <i>n</i> − 1 degrees of freedom. Independently, <i>u</i><sup>2</sup> follows a beta distribution with parameters 1/2 and (<i>n</i> − 2)/2. The probability of a <i>p</i>-value of <i>x</i> or lower is the mean of the following probability over <i>u</i>, where <i>t<sub>x</sub></i> is the two-sided critical value at level <i>x</i>:</p>
-  <div class="eq pair">
-    <math displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>W</mi><mo>≥</mo><mfrac><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false">)</mo></mrow></math>
-    <math displaystyle="true"><mrow><mi>q</mi><mo>=</mo><msubsup><mi>t</mi><mi>x</mi><mn>2</mn></msubsup><mo>/</mo><msubsup><mi>t</mi><mi>c</mi><mn>2</mn></msubsup></mrow></math>
-  </div>
-  <p>The distribution applies to samples with randomly varying SDs and correlations, in which the means are placed such that the intervals touch. The range for 19 of 20 experiments runs from the 2.5th to the 97.5th percentile. The figure shows the probability per small step on the horizontal axis.</p>
-  <p>The mean over <i>u</i> is calculated with Gauss–Legendre integration, and the <i>F</i> and <i>t</i> distributions with continued fractions. The distribution was compared with simulations of 400,000 experiments with raw data for eight combinations of <i>n</i> and <i>r</i><sub>pop</sub>. The largest difference in probability was 0.0013.</p>
+  <p><i>Q</i> depends on the ratio of the two sample SDs and on the sample correlation <i>r</i>:</p>
+  <div class="eq pair"><math displaystyle="true"><mrow><mi>Q</mi><mo>=</mo><mfrac><mrow><mi>cosh</mi><mspace width="0.2em"/><mi>x</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>cosh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mi>r</mi></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>x</mi><mo>=</mo><mi>ln</mi><mspace width="0.2em"/><mfrac><mrow><msub><mtext>SD</mtext><mrow><mn>1</mn></mrow></msub></mrow><mrow><msub><mtext>SD</mtext><mrow><mn>2</mn></mrow></msub></mrow></mfrac></mrow></math></div>
+  <p>The means of normally distributed samples vary independently of the SDs. For given SDs, the frequency with which the intervals touch is therefore proportional to the normal density of <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub> at a distance of <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub> from zero. Touching means that the gap or overlap, in the units of the scores, approaches zero.</p>
+  <p>Among experiments in which the intervals touch, the density of <i>x</i> and <i>r</i> is, for <i>n</i> ≥ 3:</p>
+  <div class="eq"><math displaystyle="true"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>r</mi><mo stretchy="false">)</mo><mo>∝</mo><mfrac><mrow><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mrow><mi>r</mi></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></msup></mrow><mrow><msup><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><mi>r</mi><mo stretchy="false">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac></mrow></math></div>
+  <div class="eq pair"><math displaystyle="true"><mrow><mi>A</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>λ</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>cosh</mi><mspace width="0.2em"/><mi>x</mi><mo>+</mo><mi>λ</mi></mrow></math><math displaystyle="true"><mrow><mi>λ</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo stretchy="false">)</mo><mspace width="0.2em"/><msubsup><mi>t</mi><mi>c</mi><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
+  <p>With <i>λ</i> = 0, this is the density among all experiments. The <i>p</i>-value is at most <i>p</i> if:</p>
+  <div class="eq pair"><math displaystyle="true"><mrow><mi>r</mi><mo>≥</mo><mi>cosh</mi><mspace width="0.2em"/><mi>x</mi><mo>−</mo><mfrac><mrow><mi>cosh</mi><mspace width="0.2em"/><mi>x</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>q</mi></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>q</mi><mo>=</mo><msubsup><mi>t</mi><mi>p</mi><mn>2</mn></msubsup><mo>/</mo><msubsup><mi>t</mi><mi>c</mi><mn>2</mn></msubsup></mrow></math></div>
+  <p>Here, <i>t<sub>p</sub></i> is the two-sided critical value at level <i>p</i>. The probability of this event is the integral of <i>g</i> over <i>r</i> and <i>x</i>, divided by the integral over all <i>r</i> and <i>x</i>. The figure shows the probability per small step on the horizontal axis.</p>
+  <p>With two participants, <i>r</i> is always −1 or 1. If <i>r</i> = −1, the <i>p</i>-value equals <i>α</i>. In all other cases, it is lower than <i>α</i>.</p>
+  <p>The integral over <i>r</i> is a mixture of two beta distributions, calculated with continued fractions. The integral over <i>x</i> is calculated with Gauss–Legendre integration. The distribution was compared with separate code for 220 combinations of <i>n</i>, <i>r</i><sub>pop</sub> and confidence levels. The largest difference in probability was <span class="nb">9.5 × 10<sup>−10</sup></span>. It was also compared with 200,000,000 simulated experiments with raw data for four combinations of <i>n</i> and <i>r</i><sub>pop</sub>, and agreed within sampling error.</p>
   </div>
   </div>
   </div>
@@ -626,7 +626,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -840,18 +840,19 @@
 
     // Moving from x to x-h adds the area under the broader density on one panel.
     // The trapezoidal rule for the outer integral uses the narrower density.
-    // The outer grid ends where the density is less than exp(-46) times its value at d (or at 0 for the density),
+    // The outer grid ends where the narrower density is less than exp(-46) times the tail of the broader density at d,
     // so that very small probabilities are accurate too.
     // A smaller step is used for very small probabilities, because the density then changes strongly within a step.
     const nullPair = recent((L, S, fine) => {
       const large = nullDistribution(L), small = nullDistribution(S), m = L - 2;
       const h = fine || Math.min(0.23, 0.45 / Math.sqrt(m));
-      const steps = d => { const e = Math.min(700, 46 + m * lnCosh(d)) / m; return Math.ceil((e + Math.log1p(Math.sqrt(-Math.expm1(-2 * e)))) / h); };
+      const steps = d => { const e = Math.min(700, 46 + (S - 2) * lnCosh(d)) / m; return Math.ceil((e + Math.log1p(Math.sqrt(-Math.expm1(-2 * e)))) / h); };
       const weights = [], weight = i => weights[i] ??= h * large.g(i * h);
       function probability(d) {
         if (d === 0) return 1;
         if (L === 4 && S === 3) return 2 / (1 + Math.exp(d));
-        const parts = Math.ceil(d * Math.sqrt(m) / 10);
+        if ((S - 2) * lnCosh(d / 2) > 750) return 0; // below 1e-320: P(|Z| >= z) is at most cosh(z)^(2 - N)
+        const parts = Math.ceil(d * Math.sqrt(S - 2) / 10); // the inner integral is over the broader density
         if (parts > 1 && !fine) return nullPair(L, S, h / parts).probability(d);
         const k = steps(d);
         let outer = small.upperPositive(d + k * h), total = weight(k) * outer;
@@ -965,6 +966,7 @@
     // With s = exp(x), the density of x is proportional to exp(df (x - (exp(2x) - 1) / 2)). The trapezoidal rule is very accurate for this function.
     function powerT(delta, df, alpha) {
       const c = tCritical(alpha, df), side = Math.sqrt(42 / df), h = Math.min(0.13, 0.5 / Math.sqrt(2 * df + delta * delta));
+      if (Math.abs(delta) > 10 + c * (1 + 10 / Math.sqrt(df))) return 1; // the difference from 1 is below 1e-20
       let total = 0, sum = 0;
       for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) {
         const x = i * h, w = Math.exp(df * (x - Math.expm1(2 * x) / 2)), s = c * Math.exp(x);
@@ -1000,12 +1002,6 @@
     const equalPower = recent((d, n, alpha) => { const delta = d * Math.sqrt(n / 2), target = lnMiss(delta, 2 * n - 2, alpha); return -Math.expm1(-2 * solveIncreasing(z => target - lnMiss(delta * Math.exp(z), n - 1, alpha), 0.5 / n, 0.5 / n)); });
 
     // ===== Touching confidence intervals: distribution of the p-value =====
-    function lnGamma(x) {
-      let f = 0;
-      while (x < 25) { f -= Math.log(x); x += 1; }
-      const y = 1 / (x * x);
-      return f + (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI) + (1/12 - y * (1/360 - y * (1/1260 - y * (1/1680 - y / 1188)))) / x;
-    }
     // Distribution function of a beta(a, b) variable at u, with w = 1 - u (continued fraction, modified Lentz)
     function betaDistribution(u, w, a, b, lnB) {
       if (u <= 0) return 0;
@@ -1021,21 +1017,6 @@
       }
       return Math.exp(a * Math.log(u) + b * Math.log(w) - lnB) * h / a;
     }
-    // t = K cos(phi - phi0) for touching intervals, tan(phi) = SD1 / SD2 * sqrt((n1 - 1) / (n2 - 1)), sin^2(phi) ~ beta((n1 - 1) / 2, (n2 - 1) / 2).
-    // psi = |phi - phi0| orders the samples by their p-value.
-    function touchingDistribution(n1, n2, alpha) {
-      const v1 = n1 - 1, v2 = n2 - 1, df = v1 + v2, c = Math.sqrt(df / (1 / n1 + 1 / n2));
-      const s = c * tCritical(alpha, v1) / Math.sqrt(n1 * v1), k = c * tCritical(alpha, v2) / Math.sqrt(n2 * v2), K = Math.hypot(s, k), phi0 = Math.atan2(s, k);
-      const a = v1 / 2, b = v2 / 2, lnB = lnGamma(a) + lnGamma(b) - lnGamma(a + b), right = Math.PI / 2, psiMax = Math.max(phi0, right - phi0);
-      const G = phi => phi <= 0 ? 0 : phi >= right ? 1 : betaDistribution(Math.sin(phi) ** 2, Math.cos(phi) ** 2, a, b, lnB);
-      const p = psi => pStudent(K * Math.cos(psi), df), F = psi => G(phi0 + psi) - G(phi0 - psi);
-      const solve = (h, q, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (h(m) < q) lo = m; else hi = m; } return (lo + hi) / 2; };
-      return {
-        p, psi: q => solve(F, q, 0, psiMax),
-        cumulative: x => { const c = tCritical(x, df) / K; return c >= 1 ? 0 : F(Math.min(psiMax, Math.acos(c))); }
-      };
-    }
-
     // Gauss-Legendre rule on [0, 1]
     const GL40 = (n => {
       const x = [], w = [];
@@ -1054,21 +1035,56 @@
       return { x, w };
     })(40);
 
-    // Same participants: t^2 = tc^2 Q with Q = [W + 1 + sqrt((W + 1)^2 - 4 W rs^2)] / 2, so Q >= q if W >= q (q - 1) / (q - rs^2).
-    // W (1 - rho) / (1 + rho) ~ F(v, v), and rs = sin(theta) with density proportional to cos(theta)^(v - 2).
+    // Gauss-Legendre rule with 40 points on each of the panels between the cuts, for a density with its mode at 0 and a width of about 1.
+    // smooth: the last panel ends where the function behaves like a root of the distance to hi.
+    const CUTS = [-56, -28, -14, -7, -3, 0, 3, 7, 14, 28, 56];
+    function panels(f, lo, hi, smooth) {
+      let sum = 0;
+      for (let j = 1; j < CUTS.length; j++) {
+        const a = Math.max(lo, CUTS[j - 1]), b = Math.min(hi, CUTS[j]), len = b - a;
+        if (len > 0) for (let i = 0; i < 40; i++) { const x = GL40.x[i]; sum += len * GL40.w[i] * (smooth && b === hi ? 2 * x * f(b - len * x * x) : f(a + len * x)); }
+      }
+      return sum;
+    }
+
+    // Distribution of the p-value among experiments in which the intervals touch, for equal population means and SDs.
+    // Different participants: t = K cos(phi - phi0), tan(phi) = z = SD1 / SD2 * sqrt((n1 - 1) / (n2 - 1)). Among all experiments, the density of phi is
+    // proportional to sin(phi)^(n1 - 2) cos(phi)^(n2 - 2). The intervals touch with a frequency proportional to (1 + t^2 / df)^(-df / 2).
+    // The density of ln z is then proportional to z^v1 (A z^2 + 2 B z + C)^(-df / 2), with its mode at z = m. psi = |phi - phi0| orders the samples by their p-value.
+    function touchingDistribution(n1, n2, alpha) {
+      const v1 = n1 - 1, v2 = n2 - 1, df = v1 + v2, c = Math.sqrt(1 / (1 / n1 + 1 / n2)), right = Math.PI / 2;
+      const s = c * tCritical(alpha, v1) / Math.sqrt(n1 * v1), k = c * tCritical(alpha, v2) / Math.sqrt(n2 * v2), K = Math.sqrt(df) * Math.hypot(s, k), phi0 = Math.atan2(s, k), psiMax = Math.max(phi0, right - phi0);
+      const A = 1 + s * s, B = s * k, C = 1 + k * k, h = (v2 - v1) * B, m = 2 * v1 * C / (h + Math.hypot(h, 2 * Math.sqrt(v1 * v2 * A * C))), D = A * m * m + 2 * B * m + C, unit = Math.sqrt(1 / v1 + 1 / v2);
+      const density = x => { const y = x * unit, e = Math.expm1(y); return Math.exp(v1 * y - df / 2 * Math.log1p(e * (A * m * m * (2 + e) + 2 * B * m) / D)); };
+      const place = phi => phi <= 0 ? -Infinity : phi >= right ? Infinity : Math.log(Math.tan(phi) / m) / unit, total = panels(density, -Infinity, Infinity);
+      const p = psi => pStudent(K * Math.cos(psi), df), F = psi => Math.min(1, panels(density, place(phi0 - psi), place(phi0 + psi)) / total);
+      const solve = q => { let lo = 0, hi = psiMax; for (let i = 0; i < 52; i++) { const mid = (lo + hi) / 2; if (F(mid) < q) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+      return { p, psi: solve, cumulative: x => { const c = tCritical(x, df) / K; return c >= 1 ? 0 : F(Math.min(psiMax, Math.acos(c))); } };
+    }
+
+    // Same participants: t^2 = tc^2 Q with Q = (cosh x + 1) / (cosh x - r), where x = ln(SD1 / SD2) and r is the sample correlation.
+    // Among experiments with touching intervals, the density of x and r is proportional to (1 - r^2)^((v - 3) / 2) (A - rho r)^(-v),
+    // with A = (1 + k) cosh x + k and k = (1 + rho) tc^2 / (2 v). The integral over r gives A (A^2 - rho^2)^(-(v + 1) / 2) for the density of x,
+    // and for r above a limit a mixture of two beta distributions, with weights (A + rho) / (2 A) and (A - rho) / (2 A).
     function touchingWithin(n, rho, alpha) {
-      const v = n - 1, tc = tCritical(alpha, v), top = Math.min(Math.PI / 2, 10 / Math.sqrt(v)), nodes = [], lnB = 2 * lnGamma(v / 2) - lnGamma(v), scale = (1 - rho) / (1 + rho);
-      let total = 0;
-      if (v === 1) { nodes.push([1, 1]); total = 1; } // two participants: rs is always -1 or 1
-      else GL40.x.forEach((x, i) => { const th = top * x, w = GL40.w[i] * Math.exp((v - 2) * Math.log(Math.cos(th))); nodes.push([Math.sin(th) ** 2, w]); total += w; });
-      const p = y => pStudent(tc * Math.sqrt(1 + Math.exp(y)), v); // y = ln(Q - 1)
-      const F = y => { // P(p-value <= p(y))
-        const e = Math.exp(y), q = 1 + e;
-        let sum = 0;
-        for (const [r2, w] of nodes) { const f = scale * q * e / (e + 1 - r2); sum += w * betaDistribution(1 / (1 + f), f / (1 + f), v / 2, v / 2, lnB); }
-        return sum / total;
+      const v = n - 1, tc = tCritical(alpha, v), k = (1 + rho) * tc * tc / (2 * v), A0 = 1 + 2 * k, low = 1 - rho + 2 * k, high = 1 + rho + 2 * k, unit = Math.sqrt(low * high / (v * A0 * (1 + k)));
+      const d = (v - 1) / 2, lnB = v === 1 ? 0 : Math.log(Math.sqrt(Math.PI) * gammaRatio(d)) - 2 * d * Math.LN2; // B(d, d + 1)
+      // density of x, multiplied by the probability that Q is at least 1 + e
+      const part = (x, e) => {
+        const cosh1 = 2 * Math.sinh(x * unit / 2) ** 2, a = (1 + k) * cosh1, f = Math.exp(Math.log1p(a / A0) - (v + 1) / 2 * Math.log1p(a * (2 * A0 + a) / (low * high)));
+        if (e < 0 || f < 1e-300) return f;
+        const minus = low + a, plus = high + a;
+        if (v === 1) return f * plus / (minus + plus); // two participants: r is always -1 or 1, and Q = 1 for r = -1
+        const u = plus * (2 - e * cosh1), w = minus * e * (2 + cosh1);
+        return u <= 0 ? 0 : f * (plus * betaDistribution(u / (u + w), w / (u + w), d, d + 1, lnB) + minus * betaDistribution(u / (u + w), w / (u + w), d + 1, d, lnB)) / (minus + plus);
       };
-      return { p, psi: k => -solveIncreasing(z => F(-z) - k, 0, 1), cumulative: x => { if (x >= alpha) return 1; const q = (tCritical(x, v) / tc) ** 2; return F(Math.log(q - 1)); } };
+      const total = panels(x => part(x, -1), 0, Infinity), most = v === 1 ? panels(x => part(x, 0), 0, Infinity) / total : 1; // for two participants, the other samples have p = alpha
+      const F = y => { const e = Math.exp(y); return e === 0 ? most : Math.min(1, panels(x => part(x, e), 0, 2 * Math.asinh(1 / Math.sqrt(e)) / unit, v > 1) / total); }; // P(p-value <= p(y)), y = ln(Q - 1)
+      return {
+        p: y => pStudent(tc * Math.sqrt(1 + Math.exp(y)), v),
+        psi: q => q >= most ? -Infinity : -solveIncreasing(z => F(-z) - q, 0, 1),
+        cumulative: x => { if (x >= alpha) return 1; const t = tCritical(x, v) / tc; return F(Math.log((t - 1) * (t + 1))); }
+      };
     }
 
     // ===== Input =====
@@ -1079,7 +1095,7 @@
     const SIZES = { n: sizesFrom(3), k: sizesFrom(2) };
     const sizeIndex = (type, n) => { const s = SIZES[type]; let i = 0; while (i < s.length - 1 && s[i + 1] <= n) i++; return i; };
 
-    // types: r correlation, n observations, k participants, m mean, s SD, d difference between means, e effect size
+    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e effect size
     const FIELDS = {
       r:     { type: "r", value: "0.42", label: "Observed correlation <i>r</i>" },
       n:     { type: "n", value: "80",   label: "Sample size <i>N</i>" },
@@ -1102,7 +1118,7 @@
       s2:    { type: "s", value: "14",   label: "Observed SD<sub>2</sub>" },
       k2:    { type: "k", value: "25",   label: "Participants <i>n</i><sub>2</sub>" },
       kn:    { type: "k", value: "20",   label: "Participants <i>n</i>" },
-      ro:    { type: "r", value: "0.50", label: "Observed correlation <i>r</i> between the conditions" },
+      ro:    { type: "o", value: "0.50", label: "Observed correlation <i>r</i> between the conditions" },
       dref:  { type: "d", value: "0",    label: "Reference difference" },
       // power analysis of the t test
       pd:    { type: "e", value: "0.50", label: "Assumed population effect size <i>d</i><sub>pop</sub>" },
@@ -1130,7 +1146,7 @@
     function sliderRange(f) {
       if (isSize(f)) return [0, SIZES[f.type].length - 1, 1];
       const step = scale / 200;
-      return { r: [-0.99, 0.99, 0.01], e: [0, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
+      return { r: [-0.99, 0.99, 0.01], o: [-1, 1, 0.01], e: [0, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
     }
     function rescale() {
       const [m1, s1, m2, s2, d] = ["m1", "s1", "m2", "s2", "dref"].map(id => parseNumber(FIELDS[id].input.value));
@@ -1143,7 +1159,7 @@
     for (const id in FIELDS) {
       const f = FIELDS[id], row = document.createElement("div"), [min, max, step] = sliderRange(f);
       row.className = "row"; row.id = "row-" + id;
-      row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
+      row.innerHTML = `<label for="${id}">${f.label}</label><input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "o" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
         `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
@@ -1186,6 +1202,7 @@
     const topSize = () => view === "touch" ? 1e6 : 1e9;
     const RULES = {
       r: { ok: x => Math.abs(x) < 1, text: () => "Enter a correlation strictly between −1 and 1." },
+      o: { ok: x => Math.abs(x) <= 1, text: () => "Enter a correlation from −1 to 1." },
       n: { ok: x => x >= 3 && x <= 1e9 && x % 1 === 0, text: () => "Enter the sample size as a whole number from 3 to 1,000,000,000." },
       k: { ok: x => x >= 2 && x <= topSize() && x % 1 === 0, text: () => `Enter the number of participants as a whole number from 2 to ${view === "touch" ? "1,000,000" : "1,000,000,000"}.` },
       m: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the mean as a number." },
@@ -1205,6 +1222,10 @@
         f.slider.value = isSize(f) ? sizeIndex(f.type, x) : x;
         fillSlider(f.slider);
         if (isSize(f)) f.slider.setAttribute("aria-valuetext", String(x));
+      }
+      if (!bad.length && "ro" in v) {
+        if (v.kn === 2 && Math.abs(v.ro) !== 1) { bad.push("ro"); text = "With two participants, the observed correlation is always −1 or 1."; }
+        else if (v.ro === 1 && v.s1 === v.s2) { bad.push("ro"); text = "The differences between the conditions are the same for all participants, so t cannot be calculated."; }
       }
       for (const id in FIELDS) FIELDS[id].input.setAttribute("aria-invalid", bad.includes(id));
       for (const b of all("[data-level]")) b.setAttribute("aria-pressed", Number(b.dataset.level) === level);

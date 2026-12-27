@@ -44,11 +44,16 @@ Example (between-subjects): means of 60 and 50, SDs of 16 and 14, 20 and 25 part
 Example (within-subjects): the same means and SDs, 20 participants, correlation 0.50 → 95% CI = **[2.933137, 17.066863]**, p = **0.008012**.
 
 ## t test: touching confidence intervals
-If the confidence intervals of two means touch, the p-value of the difference still depends on the two sample SDs and, for a within-subjects design, on the sample correlation. The tool gives the exact distribution of this p-value, with its median and the range that contains 19 of 20 experiments. It assumes normal distributions with equal population SDs.
+If the confidence intervals of two means touch, the p-value of the difference still depends on the two sample SDs and, for a within-subjects design, on the sample correlation. The tool gives the exact distribution of the p-value among experiments in which the intervals touch, with its median and its 2.5th and 97.5th percentiles. It assumes normal distributions with equal population means and SDs. Touching means that the gap or overlap, in the units of the scores, approaches zero.
 
-Example (between-subjects): 20 and 25 participants, 95% intervals → median p = **0.005336**, range 0.004689 to 0.008445.
+| 95% intervals | Median p | 2.5th to 97.5th percentile |
+|---|---|---|
+| Between-subjects, 10 and 10 | 0.005258 | 0.004972 to 0.008467 |
+| Between-subjects, 20 and 25 | 0.005468 | 0.004690 to 0.009028 |
+| Between-subjects, 5 and 50 | 0.052782 | 0.002271 to 0.268919 |
+| Within-subjects, 20, population correlation 0.50 | 0.001502 | 3.994867 × 10⁻⁵ to 0.010645 |
 
-Example (within-subjects): 20 participants, population correlation 0.50, 95% intervals → median p = **5.257855 × 10⁻⁴**, range 7.053108 × 10⁻⁶ to 0.006269.
+For equal group sizes, the median p-value is about 0.005. For unequal group sizes, it can be above 0.05.
 
 ## t test: number of participants for a given power
 The power follows from the noncentral *t* distribution (**Johnson & Welch, 1940**). The input is the assumed population effect size *d*, the significance level α, and the power. A within-subjects design also needs the assumed population correlation.
@@ -69,8 +74,10 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - **t test:** p-values compared with a 40-digit calculation for 312 combinations of *t* and the degrees of freedom. The largest relative difference was 1.6 × 10⁻¹³. The confidence limits, *t*, and *d* were the same as those of separate code for 240 random data sets.
 - **Power of the t test:** the required number of participants was the same as that of separate code in 450 cases. The largest difference in power was 2.2 × 10⁻¹¹.
 - **Between versus within:** both powers and their difference compared with separate code for 300 combinations of *d*, *n*, the population correlation, and α. All shown values were the same. The correlation with equal power was compared with a 120-digit calculation for 30 combinations. The largest difference was 6.6 × 10⁻¹¹.
+- **Touching confidence intervals:** compared with separate code for 440 designs. The largest difference in probability was 9.5 × 10⁻¹⁰. Simulations with 320,000,000 experiments with raw data agreed within sampling error for seven designs.
 
 ## Version history
+- **3.2 (2026):** the p-values for touching confidence intervals now apply to experiments in which the intervals touch. In versions 3.0 and 3.1, all combinations of sample SDs had the same frequency as among all experiments, and the means were placed such that the intervals touch. The difference is small for equal group sizes and large for unequal group sizes. Also in this version: observed correlations of −1 and 1 for the within-subjects *t* test, and a faster power analysis for two correlations.
 - **3.1 (2026):** comparison of the power of between-subjects and within-subjects designs.
 - **3.0 (2026):** *t* test for two means (between-subjects and within-subjects), with confidence intervals, p-value, power analysis, and the p-value if two confidence intervals touch.
 - **2.0 (2026):** exact confidence interval, sample sizes up to 1,000,000,000, exact p-values for one correlation and for the difference between two correlations, and the sample size for a given power.
@@ -81,7 +88,7 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
