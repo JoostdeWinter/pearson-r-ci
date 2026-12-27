@@ -108,7 +108,7 @@ The input is the assumed population mean of the four conditions, the population 
 Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
 
 ## Reliability: confidence interval and p-value
-The input is the observed Cronbach's alpha or intraclass correlation, the number of items or raters *k*, and the number of participants *n*. *F* is the mean square between participants divided by the mean square of the error. The ratio of *F* to its population value has exactly an *F* distribution (**Kristof, 1963; Shrout & Fleiss, 1979**), which gives the exact confidence interval and the exact p-value compared with a reference value. It assumes normal distributions, equal population SDs, and equal population correlations between the items or raters.
+The input is the observed Cronbach's alpha or intraclass correlation, the number of items or raters *k*, and the number of participants *n*. *F* is the mean square between participants divided by the mean square of the error. The ratio of *F* to its population value has exactly an *F* distribution (**Kristof, 1963; Shrout & Fleiss, 1979**), which gives the exact confidence interval and the exact p-value compared with a reference value. For alpha and ICC(3,1), it assumes a multivariate normal distribution with equal population SDs and equal population correlations between the items or raters. For ICC(1,1), it assumes normally distributed mean scores of the participants and independent, normally distributed errors.
 
 - **Cronbach's alpha (Cronbach, 1951):** degrees of freedom *n* − 1 and (*n* − 1)(*k* − 1).
 - **ICC(3,1), the same raters for all participants:** the same degrees of freedom. Also the interval for the mean of *k* raters, ICC(3,*k*).
@@ -121,7 +121,7 @@ Example (ICC(3,1)): ICC = 0.85, 2 raters, 30 participants → 95% CI = **[0.7088
 ## Reliability: number of items or trials
 The reliability of the mean score on *k* items is *k r* / (1 + (*k* − 1) *r*), where *r* is the population correlation between two items (**Brown, 1910; Spearman, 1910**). The tool gives the reliability for each number of items or trials, and the number that is required for a target reliability.
 
-Example: correlation 0.30 between two items → reliability **0.681818** with 5 items, and **10** items for a reliability of 0.80. For the Stroop effect, with a correlation of 0.0163 for one trial per condition, **242** trials per condition are required.
+Example: correlation 0.30 between two items → reliability **0.681818** with 5 items, and **10** items for a reliability of 0.80. For the Stroop effect, with a correlation of 0.0162602 for one trial per condition, **242** trials per condition are required.
 
 ## Reliability: effect on correlations
 Measurement error lowers the population correlation between two measures by the factor √(*R*1 *R*2), where *R*1 and *R*2 are their reliabilities (**Spearman, 1904**). The power and the required sample size then follow from the exact distribution of *r* (**Hotelling, 1953**).
@@ -134,6 +134,7 @@ The tool shows the expected outcomes of 1,000 tested hypotheses, and the share o
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **4.1 (2026):** the typical correlations between reaction-time trials now have seven decimals. With four decimals, the required number of trials differed by up to 1%, for example 830 in place of 822 trials for the flanker effect and a reliability of 0.80. Also in this version: Cronbach's alpha below −1, multivariate normality listed as an assumption for reliability, and correct results for extreme input on the page with participants and trials, which could stop responding in version 4.0.
 - **4.0 (2026):** reliability (confidence intervals of Cronbach's alpha and of intraclass correlations, the number of items or trials, and the effect of measurement error on correlations), and the share of significant findings that are true.
 - **3.9 (2026):** corrected confidence interval of the population partial η² for repeated measures and for mixed designs. In version 3.8, both limits were too low for these designs, because the noncentrality was divided by the total number of scores. Between-subjects intervals, p-values, and power are the same as in version 3.8. Also in this version: exact values at every point of the power graph for two correlations, and correct results for extreme input.
 - **3.8 (2026):** ANOVA with one or two factors: between-subjects, repeated measures, and mixed designs, and the power for a 2 × 2 interaction.
@@ -153,7 +154,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 4.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 4.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl

@@ -218,11 +218,11 @@
   <p class="assume groups" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, different participants in all conditions</span><span>, equal population SDs</span><span>, equal numbers of participants</span>.</p>
   <p class="assume repeated" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, same participants in all conditions</span><span class="ci">, sphericity (equal population SDs of all differences between conditions)</span><span class="pw int" hidden>, equal population SDs</span><span class="pw int" hidden>, equal population correlations between all conditions</span>.</p>
   <p class="assume mixed" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, different participants for the levels of factor A</span><span>, same participants for all levels of factor B</span><span>, equal group sizes</span><span class="ci">, same population SDs and correlations in all groups</span><span class="ci">, sphericity (equal population SDs of all differences between the levels of factor B)</span><span class="pw int" hidden>, equal population SDs</span><span class="pw int" hidden>, equal population correlations between all levels of factor B</span>.</p>
-  <p class="assume al ci" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, equal population SDs of all items</span><span>, equal population correlations between all items</span>.</p>
-  <p class="assume icc3 ci" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, same raters for all participants</span><span>, equal population SDs of all raters</span><span>, equal population correlations between all raters</span>.</p>
-  <p class="assume icc1 ci" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, different, randomly chosen raters for each participant</span><span>, same population SD of the scores within every participant</span>.</p>
+  <p class="assume al ci" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, equal population SDs of all items</span><span>, equal population correlations between all items</span>.</p>
+  <p class="assume icc3 ci" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, same raters for all participants</span><span>, equal population SDs of all raters</span><span>, equal population correlations between all raters</span>.</p>
+  <p class="assume icc1 ci" hidden><b>Assumptions:</b> <span>normally distributed mean scores of the participants</span><span>, normally distributed and independent errors</span><span>, same population SD of the errors for all participants</span><span>, independent participants</span><span>, different, randomly chosen raters for each participant</span>.</p>
   <p class="assume items" hidden><b>Assumptions:</b> <span>equal population SDs of all items</span><span>, equal population correlations between all items</span>.</p>
-  <p class="assume measures" hidden><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent participants</span><span>, measurement errors uncorrelated with each other and with the scores without measurement error</span>.</p>
+  <p class="assume measures" hidden><b>Assumptions:</b> <span>bivariate normal distribution of the observed scores</span><span>, independent participants</span><span>, measurement errors uncorrelated with each other and with the scores without measurement error</span>.</p>
   <p class="assume tests" hidden><b>Assumptions:</b> <span>each hypothesis is tested once</span><span>, same statistical power for all effects that exist</span><span>, same significance level and same bias for all tests</span>.</p>
   <div class="work cols">
   <div class="col">
@@ -638,7 +638,7 @@
     <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
     <tbody>
       <tr><th scope="row">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th><td class="num"><button type="button" class="pick" data-set="pr=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.30">0.30</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.50">0.50</button></td></tr>
-      <tr><th scope="row">The same questionnaire scale on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="pr=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.88">0.88</button></td></tr>
+      <tr><th scope="row">An item, a facet and a domain of a questionnaire, on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="pr=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.88">0.88</button></td></tr>
       <tr><th scope="row">Self-report and behavior (Dang et al., 2020)</th><td class="num">0</td><td class="num"><button type="button" class="pick" data-set="pr=0.10">0.10</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.20">0.20</button></td></tr>
       <tr><th scope="row">Individual differences in general (Gignac &amp; Szodorai, 2016)</th><td class="num"><button type="button" class="pick" data-set="pr=0.11">0.11</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.19">0.19</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.29">0.29</button></td></tr>
       <tr><th scope="row">Social psychology in general (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pr=0.12">0.12</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.24">0.24</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.41">0.41</button></td></tr>
@@ -715,7 +715,7 @@
     <tbody>
       <tr class="group"><th colspan="5" scope="rowgroup">Reaction time in ms (Rouder et al., 2023)</th></tr>
       <tr><th scope="row">Stroop</th><td class="num">69</td><td class="num">36</td><td class="num">198</td><td class="num"><button type="button" class="pick" data-set="td=69;tw=36;ts=198">Fill in</button></td></tr>
-      <tr><th scope="row">Simon</th><td class="num">67</td><td class="num">23</td><td class="num">194</td><td class="num"><button type="button" class="pick" data-set="td=67;tw=23;ts=194">Fill in</button></td></tr>
+      <tr><th scope="row">Simon</th><td class="num">66.5</td><td class="num">23</td><td class="num">193.5</td><td class="num"><button type="button" class="pick" data-set="td=66.5;tw=23;ts=193.5">Fill in</button></td></tr>
       <tr><th scope="row">Flanker</th><td class="num">36</td><td class="num">15</td><td class="num">152</td><td class="num"><button type="button" class="pick" data-set="td=36;tw=15;ts=152">Fill in</button></td></tr>
       <tr class="group"><th colspan="5" scope="rowgroup">Rating from 0 to 100 (judgment)</th></tr>
       <tr><th scope="row">Small effect</th><td class="num">3</td><td class="num">10</td><td class="num">20</td><td class="num"><button type="button" class="pick" data-set="td=3;tw=10;ts=20">Fill in</button></td></tr>
@@ -750,9 +750,9 @@
       <tr><th scope="row">Middle</th><td class="num"><button type="button" class="pick" data-set="ir=0.30">0.30</button></td></tr>
       <tr><th scope="row">High</th><td class="num"><button type="button" class="pick" data-set="ir=0.50">0.50</button></td></tr>
       <tr class="group"><th colspan="2" scope="rowgroup">Difference in reaction time between two conditions, with one trial per condition (Rouder et al., 2023)</th></tr>
-      <tr><th scope="row">Flanker</th><td class="num"><button type="button" class="pick" data-set="ir=0.0048">0.0048</button></td></tr>
-      <tr><th scope="row">Simon</th><td class="num"><button type="button" class="pick" data-set="ir=0.0070">0.0070</button></td></tr>
-      <tr><th scope="row">Stroop</th><td class="num"><button type="button" class="pick" data-set="ir=0.0163">0.0163</button></td></tr>
+      <tr><th scope="row">Flanker</th><td class="num"><button type="button" class="pick" data-set="ir=0.0048457">0.0048457</button></td></tr>
+      <tr><th scope="row">Simon</th><td class="num"><button type="button" class="pick" data-set="ir=0.0070147">0.0070147</button></td></tr>
+      <tr><th scope="row">Stroop</th><td class="num"><button type="button" class="pick" data-set="ir=0.0162602">0.0162602</button></td></tr>
     </tbody>
   </table>
   </div>
@@ -764,7 +764,7 @@
     <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
     <tbody>
       <tr class="group"><th colspan="4" scope="rowgroup">Measure 1</th></tr>
-      <tr><th scope="row">The same questionnaire scale on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="a1=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.88">0.88</button></td></tr>
+      <tr><th scope="row">An item, a facet and a domain of a questionnaire, on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="a1=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.88">0.88</button></td></tr>
       <tr class="group"><th colspan="4" scope="rowgroup">Measure 2</th></tr>
       <tr><th scope="row">Difference in reaction time between two conditions, on two occasions: SNARC, flanker and Stroop (Hedge et al., 2018)</th><td class="num"><button type="button" class="pick" data-set="a2=0.22">0.22</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.40">0.40</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.60">0.60</button></td></tr>
     </tbody>
@@ -879,6 +879,7 @@
     <div class="icc1" hidden><div class="eq pair"><math displaystyle="true"><mrow><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math><math displaystyle="true"><mrow><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub><mo>=</mo><mi>n</mi><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></div></div>
     <p>The limits of the interval, where <i>α</i> is 0.05 for a 95% interval, are:</p>
     <div class="eq pair"><math displaystyle="true"><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,L</mtext></mrow></msub><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><msub><mi>F</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn><mo>;</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mo>,</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub></mrow></msub></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,U</mtext></mrow></msub><mo>=</mo><mi>F</mi><mo>×</mo><msub><mi>F</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn><mo>;</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub><mo>,</mo><mspace width="0.2em"/><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub></mrow></msub></mrow></math></div>
+    <p><span class="al">A limit below 0 corresponds to a negative population correlation between the items.</span><span class="icc3" hidden>A limit below 0 corresponds to a negative population correlation between the raters.</span><span class="icc1" hidden>A limit can be below 0, although the population ICC(1,1) is at least 0.</span></p>
     <p>The <i>p</i>-value is twice the smaller of the two tail probabilities of <i>F</i> / <i>F</i><sub>pop</sub> if the population value equals the reference. It is below <i>α</i> if the reference lies outside the interval.</p>
     <p class="icc3 icc1" hidden>ICC(2,1), for randomly chosen raters who judge all participants, is not included, because its confidence interval is an approximation (Shrout &amp; Fleiss, 1979).</p>
   </div>
@@ -894,6 +895,7 @@
     <p>Measurement error lowers the population correlation <i>r</i><sub>pop</sub> between two measures with the reliabilities <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub> (Spearman, 1904), where <i>r</i><sub>∞</sub> is the population correlation without measurement error:</p>
     <div class="eq"><math displaystyle="true"><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mo>∞</mo></mrow></msub><mspace width="0.2em"/><msqrt><mrow><msub><mi>R</mi><mrow><mn>1</mn></mrow></msub><msub><mi>R</mi><mrow><mn>2</mn></mrow></msub></mrow></msqrt></mrow></math></div>
     <p>The power is the probability of a significant <i>r</i>, calculated from the exact distribution of <i>r</i> for <i>r</i><sub>pop</sub> (Hotelling, 1953). The test is the two-sided <i>t</i> test of <i>r</i> with <i>N</i> − 2 degrees of freedom. The required <i>N</i> is the smallest sample size with at least the chosen power.</p>
+    <p>The typical reliabilities of the questionnaire are correlations between two occasions. Those of the reaction-time tasks are values of ICC(2,1), for which a difference between the mean scores on the two occasions also counts as error.</p>
   </div>
   <div class="tests" hidden>
     <p>Of all tested hypotheses, the share <i>π</i> concerns an effect that exists. Such an effect is reported as significant with probability <i>A</i>. If there is no effect, the result is reported as significant with probability <i>B</i>. Bias <i>u</i> turns a share of the non-significant results into significant ones (Ioannidis, 2005):</p>
@@ -1072,7 +1074,7 @@
     <div class="between" hidden>
     <div class="eq"><math displaystyle="true"><mrow><mtext>total time</mtext><mo>=</mo><mn>2</mn><mi>n</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub><mo>+</mo><mi>m</mi><mspace width="0.2em"/><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
     </div>
-    <p>For each whole number <i>m</i>, the smallest <i>n</i> with at least the chosen power is calculated. The table below the first graph gives the combination with the least total time. The curves in the graphs also use the values between the whole numbers.</p>
+    <p>For each whole number <i>m</i>, the smallest <i>n</i> with at least the chosen power is calculated. The table below the first graph gives the combination with the least total time, unless this combination has more than 10,000,000,000 trials in total. The curves in the graphs also use the values between the whole numbers.</p>
     <p>For a given total time, the variance of the observed difference between the means is lowest at:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>m</mi><mo>=</mo><mfrac><mrow><mi>σ</mi></mrow><mrow><mi>τ</mi></mrow></mfrac><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub></mrow><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math></div>
     <p>This number of trials does not depend on <i>Δ</i>, <i>α</i>, the power or the total time. The least total time can be at a slightly different <i>m</i>, because <i>m</i> and <i>n</i> are whole numbers and <i>ν</i> depends on <i>n</i>. If <i>c</i><sub>P</sub> = 0, one trial <span class="within">per condition</span><span class="between" hidden>per participant</span> is best: for a given total number of trials, more participants give a lower variance (if <i>τ</i> &gt; 0).</p>
@@ -1144,8 +1146,8 @@
     <p>Factor B and interaction A × B:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>K</mi><mo>=</mo><mi>a</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>n</mi></mrow></math></div>
     </div>
-    <p>The sum of squares of the effect divided by the error variance approaches <i>λ</i> for an increasing <i>n</i>, and that of the error approaches <i>K</i>.</p>
-    <p>The lower limit is the population partial <i>η</i><sup>2</sup> for which the observed <i>F</i> or a higher value has probability (100% − <span class="level"></span>%) / 2. The upper limit is the population partial <i>η</i><sup>2</sup> for which the observed <i>F</i> or a lower value has this probability (Venables, 1975). If no value above 0 meets this condition, the limit is 0. The lower limit is therefore above 0 only if the <i>p</i>-value is below (100% − <span class="level"></span>%) / 2.</p>
+    <p>For an increasing <i>n</i>, the sum of squares of the effect divided by <i>n</i> times the error variance approaches <i>λ</i> / <i>n</i>, and that of the error approaches <i>K</i> / <i>n</i>.</p>
+    <p>The lower limit is the population partial <i>η</i><sup>2</sup> for which the observed <i>F</i> or a higher value has probability (100% − <span class="level"></span>%) / 2. The upper limit is the population partial <i>η</i><sup>2</sup> for which the observed <i>F</i> or a lower value has this probability (Venables, 1975). If no value above 0 meets this condition, the limit is 0. The lower limit is therefore above 0 only if the <i>p</i>-value is below (100% − <span class="level"></span>%) / 2. For the same reason, a 95% interval contains a population value of exactly 0 in 97.5% of experiments, and any other population value in 95%.</p>
   </div>
   <div class="repeated mixed ci" hidden>
     <p><span class="repeated">With</span><span class="mixed" hidden>For factor B and the interaction, with</span> sphericity, <i>F</i> has exactly this distribution (Huynh &amp; Feldt, 1970). Sphericity is always met <span class="repeated">for an effect with <i>ν</i><sub>1</sub> = 1</span><span class="mixed" hidden>if factor B has two levels</span>.</p>
@@ -1287,7 +1289,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r, t test and ANOVA</i> (Version 4.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r, t test and ANOVA</i> (Version 4.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -1623,7 +1625,7 @@
     const criticals = new Map();
     function tCritical(p, df) {
       if (p >= 1) return 0;
-      const key = p.toPrecision(12) + "," + df;
+      const key = p + "," + df;
       if (!criticals.has(key)) {
         if (criticals.size > 5000) criticals.clear();
         const x0 = Math.log(p < 0.9999 ? -invNorm(p / 2) : 1.2533 * (1 - p));
@@ -1802,40 +1804,56 @@
         return b;
       };
       const real = m => realFor(unit(m));
-      const quick = m => { const n = real(m), near = Math.round(n); if (n > MAX_N) return Infinity; return near >= 2 && Math.abs(n - near) < 1e-7 * n + 1e-7 ? (power(near, m) >= target ? near : near + 1) : Math.ceil(n); };
       const need = m => diff > 0 ? unit(m) === Infinity ? 2 : smallestSize(n => power(n, m), target, Math.ceil(real(m)), 2) : NaN;
       const seconds = (n, m) => n * (between ? 2 : 1) * (fixed + k * m * each), cost = m => seconds(real(m), m);
       // number of trials with the least total time if both numbers need not be whole
       const middle = recent(() => {
-        let a = 0, b = Math.log(1e9);
+        let a = 0, b = Math.log(1e10);
         const g = (Math.sqrt(5) - 1) / 2, f = x => cost(Math.exp(x));
         let x1 = b - g * (b - a), x2 = a + g * (b - a), f1 = f(x1), f2 = f(x2);
         for (let i = 0; i < 60; i++) if (f1 <= f2) { b = x2; x2 = x1; f2 = f1; x1 = b - g * (b - a); f1 = f(x1); } else { a = x1; x1 = x2; f1 = f2; x2 = a + g * (b - a); f2 = f(x2); }
         return Math.max(1, Math.exp((a + b) / 2));
       });
+      // Smallest whole n for a given m, and smallest whole m for a given n. The interpolated value is tested with the power itself if it is close to a whole number.
+      // Above ten million, the interpolation is not accurate enough, and the power decides in all cases.
+      const LARGE = 1e7;
+      const fewest = m => { const n = real(m), near = Math.round(n); if (n > MAX_N) return Infinity; return n > LARGE ? need(m) : near >= 2 && Math.abs(n - near) < 1e-7 * n + 1e-7 ? (power(near, m) >= target ? near : near + 1) : Math.ceil(n); };
+      const shortest = n => {
+        const rest = diff * diff * n / (c * lambda(dfOf(n)) ** 2) - tau * tau;
+        if (!(rest > 0)) return Infinity;
+        let m = k * sigma * sigma / rest; const whole = Math.round(m);
+        if (m > LARGE) { m = whole; while (power(n, m) < target) m++; while (power(n, m - 1) >= target) m--; return m; }
+        return Math.max(1, whole >= 1 && Math.abs(m - whole) < 1e-7 * m + 1e-7 ? (power(n, whole) >= target ? whole : whole + 1) : Math.ceil(m));
+      };
+      const MOST = 1e10; // most trials in total for which the best combination is searched
       // Best whole numbers. The total time with whole numbers is at least that without this restriction, so only a limited range has to be searched.
       const best = recent(() => {
         if (!(diff > 0) || real(Infinity) > MAX_N) return null;
-        let top = null;
-        const test = (n, m) => { if (!(n <= MAX_N) || !(m >= 1)) return; const t = seconds(n, m); if (!top || t < top.t * (1 - 1e-12) || (t < top.t * (1 + 1e-12) && m < top.m)) top = { n, m, t }; };
-        const centre = middle(), near = Math.max(1, Math.floor(centre));
-        for (const m of [near, near + 1]) test(quick(m), m);
-        if (!top) { // more than the maximum number of participants would be needed: the smallest number of trials that is possible
-          let a = near + 1, b = 2 * a;
-          while (quick(b) > MAX_N) { a = b; b *= 2; }
-          while (b - a > 1) { const mid = Math.floor((a + b) / 2); if (quick(mid) <= MAX_N) b = mid; else a = mid; }
-          return { m: b, n: need(b), t: 0 };
+        let top = null, start = 1;
+        const test = (n, m) => { if (!(n <= MAX_N) || !(m >= 1 && m < Infinity)) return; const t = seconds(n, m); if (!top || t < top.t * (1 - 1e-12) || (t < top.t * (1 + 1e-12) && m < top.m)) top = { n, m, t }; };
+        const trials = m => real(m) * c * k * m, many = { many: true };
+        if (real(1) > MAX_N) { // fewer trials would need more than the maximum number of participants
+          if (trials(1) > 100 * MOST) return many;
+          let a = 1, b = 2;
+          while (real(b) > MAX_N) { a = b; b *= 2; }
+          while (b - a > 1) { const mid = Math.floor((a + b) / 2); if (fewest(mid) <= MAX_N) b = mid; else a = mid; }
+          start = b;
         }
-        const bound = top.t * (1 + 1e-9), edge = (a, b) => { for (let i = 0; i < 60; i++) { const mid = Math.sqrt(a * b); if (cost(mid) <= bound) a = mid; else b = mid; } return b; };
-        const low = cost(1) <= bound ? 1 : Math.floor(edge(centre, 1)), high = Math.ceil(edge(centre, 1e12)), first = Math.max(2, Math.floor(real(high))), last = Math.ceil(real(low));
-        if (high - low <= last - first) for (let m = Math.max(1, low); m <= high; m++) test(quick(m), m);
-        else for (let n = first; n <= last; n++) {
-          const rest = diff * diff * n / (c * lambda(dfOf(n)) ** 2) - tau * tau;
-          if (!(rest > 0)) continue;
-          let m = k * sigma * sigma / rest; const whole = Math.round(m);
-          m = Math.max(1, whole >= 1 && Math.abs(m - whole) < 1e-7 * m + 1e-7 ? (power(n, whole) >= target ? whole : whole + 1) : Math.ceil(m));
-          test(n, m);
+        if (!fixed && start === 1) test(fewest(1), 1); // for the same total number of trials, more participants never lower the power
+        else {
+          const centre = Math.max(start, middle()), near = Math.floor(centre);
+          if (trials(centre) > MOST) return many;
+          for (const m of [near, near + 1]) test(fewest(m), m);
+          const bound = top.t * (1 + 5e-9), edge = (a, b) => { for (let i = 0; i < 60; i++) { const mid = Math.sqrt(a * b); if (cost(mid) <= bound) a = mid; else b = mid; } return b; };
+          const low = cost(start) <= bound ? start : Math.max(start, Math.floor(edge(centre, start))), high = Math.ceil(edge(centre, 1e12)), first = Math.max(2, Math.floor(real(high)));
+          // the values of m up to a border, and beyond it the values of n, with the border where this takes the fewest steps
+          let a = low, b = high;
+          for (let i = 0; i < 100 && b - a > 1; i++) { const x1 = a + (b - a) / 3, x2 = b - (b - a) / 3; if (x1 + real(x1) <= x2 + real(x2)) b = x2; else a = x1; }
+          const border = Math.min(high, Math.ceil(b)), last = Math.min(MAX_N, Math.ceil(real(border)));
+          for (let m = low; m <= border; m++) test(fewest(m), m);
+          if (border < high) for (let n = first; n <= last; n++) test(n, shortest(n));
         }
+        if (top.n * c * k * top.m > MOST) return many;
         top.n = need(top.m);
         return top;
       });
@@ -2280,7 +2298,7 @@
       i: { ok: x => x >= 0 && x <= 10, text: () => "Enter Cohen’s f as a number from 0 to 10." },
       u: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter the time per participant as a number from 0." },
       v: { ok: x => x >= 0.001 && x <= 1e6, text: () => "Enter the time per trial as a number above 0." },
-      g: { ok: x => x >= -1 && x < 1, text: () => "Enter a reliability from −1 to below 1." },
+      g: { ok: x => x >= -1e6 && x < 1, text: () => "Enter a number below 1." },
       q: { ok: x => x > 0 && x <= 1, text: () => "Enter a reliability above 0 and at most 1." },
       t: { ok: x => x > 0 && x < 1, text: () => "Enter a correlation above 0 and below 1." },
       p: { ok: x => x >= 0 && x <= 1, text: () => "Enter a number from 0 to 1." },
@@ -2320,6 +2338,7 @@
         if (v.rm <= -1 / (m - 1)) { bad.push("rm"); text = `With ${m} equally correlated conditions, the correlation has to be above ${fixed(-1 / (m - 1), 4)}.`; }
       }
       if (!bad.length && "k1" in v && "s1" in v && Math.abs(exactSum(["m1", "m2"], [1, -1])) > 1000 * Math.max(v.s1, v.s2)) { bad.push("m1", "m2"); text = "The observed difference is more than 1,000 times the SD."; }
+      if (!bad.length && mode === "icc1" && v.ri < 0) { bad.push("ri"); text = "The population ICC(1,1) is at least 0."; }
       if (!bad.length && "rk" in v) for (const id of ["oi", "ri"]) if (v[id] <= -1 / (v.rk - 1)) { bad.push(id); text = `With ${v.rk} raters, the intraclass correlation has to be above ${fixed(-1 / (v.rk - 1), 4)}.`; }
       const state = [bad, level, power, sig, effect, goal, ...Object.values(linked)].join();
       if (state !== buttons) {
@@ -2683,9 +2702,9 @@
       sincUpTo(last);
       return { h, k, last, weights: Float64Array.from({ length: 2 * last + 1 }, (_, i) => i >= last ? sincWeights[i - last] : 1 - sincWeights[last - i]) };
     }, 100);
+    const firstDensity = recent((N, z) => { const { h, k } = gridFor(N), g = samplingDistribution(N, z).g, first = Float64Array.from({ length: 2 * k + 1 }, (_, i) => h * g(z + h * (i - k))); return [first, first.slice().reverse()]; }, 120);
     function powerEqual(r1, r2, N, alpha) {
-      const { h, k, last, weights } = gridFor(N), c = criticalDifference(N, N, alpha), z1 = Math.atanh(r1), z2 = Math.atanh(r2), g1 = samplingDistribution(N, z1).g, g2 = samplingDistribution(N, z2).g, size = 2 * k + 1;
-      const first = Float64Array.from({ length: size }, (_, i) => h * g1(z1 + h * (i - k))), turned = first.slice().reverse();
+      const { h, k, last, weights } = gridFor(N), c = criticalDifference(N, N, alpha), z1 = Math.atanh(r1), z2 = Math.atanh(r2), g2 = samplingDistribution(N, z2).g, size = 2 * k + 1, [first, turned] = firstDensity(N, z1);
       function side(dir) { // probability of dir (Z1 - Z2) > c
         const from = c - dir * (z1 - z2), shift = Math.round(from / h), rest = from - shift * h;
         if (shift > size) return 0;
@@ -2736,6 +2755,12 @@
     // number with d decimals, and more if rounding would hide on which side of 0 it lies
     const score = (x, d) => Math.abs(x) > 1e-12 * scale && Number(x.toFixed(d)) === 0 ? fixed(x, 1 - Math.floor(Math.log10(Math.abs(x)))) : fixed(x, d);
     function showTails(alpha) { if (shown.tail !== alpha) { shown.tail = alpha; for (const e of all(".tail")) e.textContent = plain(+(50 * alpha).toPrecision(7)); } }
+    // An entered value plus or minus a half-width, added in decimal numbers, so that a large value does not hide a narrow interval
+    function around(id, half, sign, d) {
+      const [a, b] = (FIELDS[id].input.value.replace(/[\s+]/g, "").replace(/[−–]/g, "-").replace(",", ".") + ".").split("."), k = Math.max(b.length, d) + 6, value = BigInt((a === "" || a === "-" ? a + "0" : a) + b.padEnd(k, "0")), sum = value + BigInt(sign) * BigInt(half.toFixed(k).replace(".", ""));
+      const unit = 10n ** BigInt(k - d), size = ((sum < 0n ? -sum : sum) + unit / 2n) / unit, digits = String(size).padStart(d + 1, "0");
+      return size ? (sum < 0n ? "−" : "") + digits.slice(0, -d) + "." + digits.slice(-d) : score(Number(sum + "e-" + k), d);
+    }
     function showMeans(v, alpha) {
       const within = mode === "within", n = within ? [v.kn, v.kn] : [v.k1, v.k2], M = [v.m1, v.m2], SD = [v.s1, v.s2];
       const se = SD.map((s, i) => s / Math.sqrt(n[i])), half = se.map((s, i) => s * tCritical(alpha, n[i] - 1));
@@ -2744,7 +2769,7 @@
       const D = exactSum(["m1", "m2"], [1, -1]), w = seD * tCritical(alpha, df), t = exactSum(["m1", "m2", "dref"], [1, -1, -1]) / seD;
       const d = widthDecimals(Math.min(...half, w)), root = within ? Math.sqrt(v.kn) : Math.sqrt(v.k1 / (v.k1 + v.k2) * v.k2);
       showEffect(D / seD / root, root, df, alpha);
-      for (const i of [0, 1]) { put("ml" + (i + 1), score(M[i] - half[i], d)); put("mu" + (i + 1), score(M[i] + half[i], d)); }
+      for (const i of [0, 1]) { put("ml" + (i + 1), around("m" + (i + 1), half[i], -1, d)); put("mu" + (i + 1), around("m" + (i + 1), half[i], 1, d)); }
       put("dl", score(D - w, d)); put("du", score(D + w, d));
       put("d-raw", score(D, 6)); put("d-size", score(within ? D / (seD * Math.sqrt(v.kn)) : D / pooled, 6)); put("d-t", score(t, 6)); put("d-df", df);
       put("d-p", pText(pStudent(t, df), alpha));
@@ -3058,9 +3083,9 @@
     function showTrials(v) {
       const between = mode === "between", tau = between ? v.tb : v.tw, target = power / 100, plan = trialPlan(v.td, tau, v.ts, 60 * v.tf, v.tt, between, sig, target), key = [mode, v.td, tau, v.ts, sig, power];
       showTarget();
-      const b = plan.best();
+      const found = plan.best(), b = found?.many ? null : found;
       const none = v.td > 0 ? "—" : "not attainable";
-      put("tr-m", b ? b.m : none); put("tr-n", b ? b.n : v.td > 0 ? sizeText(Infinity) : none); put("tr-h", b ? hoursText(plan.hours(b.n, b.m)) : none);
+      put("tr-m", b ? b.m : none); put("tr-n", b ? b.n : v.td > 0 && !found ? sizeText(Infinity) : none); put("tr-h", b ? hoursText(plan.hours(b.n, b.m)) : found ? "more than 10,000,000,000 trials" : none);
       const titleX = between ? "Trials per participant m" : "Trials per condition m", mark = (P, X) => !b ? "" : b.m > 1000 ? label(P.W - halfWidth("least total time > 1,000"), P.top - 12, "least total time &gt; 1,000") : upLine(P, X(b.m), "least total time");
       if (changed("plot-tn", ...key, v.tf, v.tt)) draw("plot-tn", () => {
         const P = plotSize("plot-tn"), X = sizeX3(P), Y = n => P.y0 - Math.log10(n) / 4 * P.H, { inside } = makePaths("plot-tn", X, P.y0, P.H);
@@ -3218,16 +3243,16 @@
       if (icc) { const [a, b] = limits.map(f => reliabilityOf(f, 1)), e = widthDecimals(b - a); put("rk-lower", exactly(a, e)); put("rk-upper", exactly(b, e)); put("rc-k", k); }
       const phi = ratioOf(ref, m), e = ratioP(F / phi, v1, v2);
       put("rp-p", pText(e.p, alpha));
-      const below = curves => curves.some(c => c.g(1) > 0.003 * c.peak) ? " The part below 0 is outside the graph." : ""; // F = 1 for a reliability of 0
+      const below = curves => curves.some(c => c.g(1) > 0.003 * c.peak), outside = x < 0 ? ` The observed ${name} is below 0 and outside the graph.` : ""; // F = 1 for a reliability of 0
       if (changed("plot-rc", mode, x, k, n, alpha)) draw("plot-rc", () => {
         const curves = limits.map(f => ratioCurve(f, v1, v2, m));
         drawReliability("plot-rc", name, m, x, F, curves, values);
-        put("caption-rc", `Distributions of the observed ${name} if the population value equals a limit of the confidence interval. Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + below(curves));
+        put("caption-rc", `Distributions of the observed ${name} if the population value equals a limit of the confidence interval. Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%${below(curves) ? ", including the part below 0, which is outside the graph" : ""}.` + outside);
       });
       if (changed("plot-rp", mode, x, k, n, ref)) draw("plot-rp", () => {
         const c = ratioCurve(phi, v1, v2, m), half = e.p / 2, other = half < 1e-9 ? NaN : phi * (e.upper ? 1 / criticalF(half, v2, v1) : criticalF(half, v1, v2)); // the other tail starts where its area equals that of the observed tail
         drawReliability("plot-rp", name, m, x, F, [c], [ref], e.upper ? [other, F] : [F, other]);
-        put("caption-rp", `Distribution of the observed ${name} if the population value equals the reference. The shaded area is the <i>p</i>-value.` + below([c]));
+        put("caption-rp", `Distribution of the observed ${name} if the population value equals the reference. The shaded area${below([c]) ? ", including the part below 0, which is outside the graph," : ""} is the <i>p</i>-value.` + outside);
       });
     }
     // Axis from 0 to 1. Two curves: the limits of the interval. One curve: the reference, with the two tails beyond the given values of F.
@@ -3254,13 +3279,14 @@
 
     // Reliability of the mean score on k items (Brown, 1910; Spearman, 1910)
     const stepUp = (r, k) => k * r / (1 + (k - 1) * r);
-    function neededItems(r, R) { // the margin is for the rounding of the quotient, for example 21 for r = 0.3 and R = 0.9
-      const k = R * (1 - r) / (r * (1 - R));
-      return Math.max(1, Math.ceil(k * (1 - 1e-12)));
+    // The smallest whole k with k r / (1 + (k - 1) r) >= R. It is calculated with whole numbers of the last decimal of r and of hundredths of R, so that no rounding can change it.
+    function neededItems(id, R) {
+      const [a, b] = (FIELDS[id].input.value.replace(/[\s+]/g, "").replace(",", ".") + ".").split("."), r = BigInt(a + b), one = 10n ** BigInt(b.length), q = BigInt(Math.round(100 * R)), top = q * (one - r), under = (100n - q) * r;
+      return Number((top + under - 1n) / under) || 1;
     }
     function showItems(v) {
       const r = v.ir, k = v.jk;
-      put("sb-k", grouped(k)); put("sb-r", exactly(stepUp(r, k), decimals(6, [stepUp(r, k)]))); put("sb-goal", goal.toFixed(2)); put("sb-need", grouped(neededItems(r, goal)));
+      put("sb-k", grouped(k)); put("sb-r", exactly(stepUp(r, k), decimals(6, [stepUp(r, k)]))); put("sb-goal", goal.toFixed(2)); put("sb-need", grouped(neededItems("ir", goal)));
       if (changed("plot-sb", r, k, goal)) draw("plot-sb", () => {
         const P = plotSize("plot-sb"), X = sizeX3(P), Y = p => P.y0 - p * P.H, C = TRIALS.map(m => [X(m), Y(stepUp(r, m))]), x = X(Math.min(k, 1000)), line = [[P.left, Y(goal)], [P.right, Y(goal)]], wall = k > 1000 ? [] : [[[x, P.top], [x, P.y0]]];
         let name = "target reliability", p = placeName(P, name, line, [C, ...wall], [], ["below", "above"]);
@@ -3286,15 +3312,15 @@
     }
 
     // ===== True and false positives (Ioannidis, 2005) =====
-    const reported = (p, u) => p + u * (1 - p), shareTrue = (pi, A, B) => pi * A / (pi * A + (1 - pi) * B);
+    const reported = (p, u) => p + u * (1 - p), shareTrue = (pi, A, B) => pi * A / (pi * A + (1 - pi) * B); // undefined without significant findings: pi = 1 and A = 0
     const OUTCOMES = { tp: ["true", "positives", "#1E9E4A"], fp: ["false", "positives", "#D64541"], fn: ["false", "negatives", "#F1BEBD"], tn: ["true", "negatives", "#B0DDC0"] };
     const countText = x => x > 0 && x < 0.05 ? "&lt; 0.1" : grouped(+x.toFixed(1));
     function showOutcomes(v) {
       const A = reported(v.po, v.bu), B = reported(sig, v.bu), pi = v.pi, share = shareTrue(pi, A, B);
-      put("po-share", exactly(share, 6));
+      put("po-share", Number.isFinite(share) ? exactly(share, 6) : "undefined: no significant findings");
       if (changed("plot-pie", pi, v.po, sig, v.bu)) draw("plot-pie", () => drawOutcomes({ tp: 1000 * pi * A, fp: 1000 * (1 - pi) * B, fn: 1000 * pi * (1 - A), tn: 1000 * (1 - pi) * (1 - B) }));
       if (changed("plot-po", pi, v.po, sig, v.bu)) draw("plot-po", () => {
-        const P = plotSize("plot-po"), X = t => P.left + t * (P.right - P.left), Y = p => P.y0 - p * P.H, points = u => Array.from({ length: 101 }, (_, i) => { const t = (i / 100) ** 2; return [X(t), Y(shareTrue(t, reported(v.po, u), reported(sig, u)))]; }), C = points(v.bu), x = X(pi), wall = [[[x, P.top], [x, P.y0]]];
+        const P = plotSize("plot-po"), X = t => P.left + t * (P.right - P.left), Y = p => P.y0 - p * P.H, points = u => Array.from({ length: 101 }, (_, i) => { const t = (i / 100) ** 2; return [X(t), Y(shareTrue(t, reported(v.po, u), reported(sig, u)) || 0)]; }), C = points(v.bu), x = X(pi), wall = [[[x, P.top], [x, P.y0]]];
         const D = v.bu > 0 ? points(0) : null, step = P.W < 420 ? 5 : 2;
         let s = "";
         for (let i = 0; i <= 10; i += step) s += tick(X(i / 10), P.y0, (i / 10).toFixed(1));
