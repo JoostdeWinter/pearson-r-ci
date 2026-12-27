@@ -76,19 +76,8 @@ The tool gives the exact power of a between-subjects and a within-subjects desig
 
 Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.05 → power **33.7939%** (between-subjects, 40 participants) and **56.4504%** (within-subjects, 20 participants). Both designs have equal power at a population correlation of **0.050915**.
 
-## Accuracy
-- **Exact interval:** the tail probabilities at the two limits were compared with a 25-digit evaluation of Hotelling's equation for N = 3 to 1,000,000 and *r* = −0.95 to 0.9999. The largest relative error was 1.1 × 10⁻¹². In simulations with 1,000,000 samples per condition (N = 5, 10, 20, 80 and population correlations of 0, 0.5, 0.9), the 95% interval contained the population correlation in 94.99% to 95.03% of samples.
-- **Exact p-value of one correlation:** compared with separate code for 252 combinations of *r*, N, and the reference correlation. The largest difference was 1.7 × 10⁻¹³.
-- **Exact p-value of the difference:** compared with separate code based on the t distribution for about 300 combinations of r1, N1, r2, and N2, with sample sizes from 3 to 10,000. The largest absolute difference was 3.8 × 10⁻¹². Simulations with 20,000,000 pairs of samples gave the same probabilities for population correlations from 0 to 1.00.
-- **Statistical power:** compared with separate code for 280 combinations of correlations, sample sizes, α, and power. The largest difference was 1.2 × 10⁻¹¹.
-
-- **t test:** p-values compared with a 40-digit calculation for 312 combinations of *t* and the degrees of freedom. The largest relative difference was 1.6 × 10⁻¹³. The confidence limits, *t*, and *d* were the same as those of separate code for 240 random data sets.
-- **Cohen's d:** the limits, *t*, and the p-values were the same as those of separate code for 300 combinations of settings. In 5,000,000 simulated experiments with raw data, the 95% interval contained the population value in 94.98% to 95.04% of the experiments.
-- **Power of the t test:** the required number of participants was the same as that of separate code in 450 cases. The largest difference in power was 2.2 × 10⁻¹¹.
-- **Between versus within:** both powers and their difference compared with separate code for 300 combinations of *d*, *n*, the population correlation, and α. All shown values were the same. The correlation with equal power was compared with a 120-digit calculation for 30 combinations. The largest difference was 6.6 × 10⁻¹¹.
-- **Touching confidence intervals:** compared with separate code for 440 designs. The largest difference in probability was 9.5 × 10⁻¹⁰. Simulations with 320,000,000 experiments with raw data agreed within sampling error for seven designs.
-
 ## Version history
+- **3.5 (2026):** a switch that keeps two sample sizes equal, a button that sets the reference to 0, and faster drawing.
 - **3.4 (2026):** Cohen's *d* as input of the *t* test, with its exact confidence interval and p-value.
 - **3.3 (2026):** faster calculations and drawing. All shown numbers are the same as in version 3.2.
 - **3.2 (2026):** the p-values for touching confidence intervals now apply to experiments in which the intervals touch. In versions 3.0 and 3.1, all combinations of sample SDs had the same frequency as among all experiments, and the means were placed such that the intervals touch. The difference is small for equal group sizes and large for unequal group sizes. Also in this version: observed correlations of −1 and 1 for the within-subjects *t* test, and a faster power analysis for two correlations.
@@ -102,7 +91,7 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.4) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.5) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
