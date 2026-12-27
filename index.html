@@ -776,7 +776,7 @@
     <div class="eq pair"><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></msqrt></mrow></math></div>
     </div>
     <p>More participants increase <i>δ</i> without limit. More trials increase <i>δ</i> to at most the value for <i>m</i> = ∞, which depends on <i>τ</i>.</p>
-    <p>The total time follows from the time per participant excluding the trials <i>c</i><sub>P</sub> (for example, for the consent form and the instructions) and the time per trial <i>c</i><sub>T</sub>:</p>
+    <p>The total time follows from the time per participant for consent, instructions, etc. <i>c</i><sub>P</sub> and the time per trial <i>c</i><sub>T</sub>:</p>
     <div class="within">
     <div class="eq"><math displaystyle="true"><mrow><mtext>total time</mtext><mo>=</mo><mi>n</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub><mo>+</mo><mn>2</mn><mi>m</mi><mspace width="0.2em"/><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
     </div>
@@ -1576,7 +1576,7 @@
       tw:    { type: "y", value: "40",   label: "Assumed population SD of the effect&nbsp;<i>τ</i>" },
       tb:    { type: "y", value: "100",  label: "Assumed population SD of the participants’ mean scores&nbsp;<i>τ</i>" },
       ts:    { type: "z", value: "200",  label: "Assumed SD of the scores of one participant across trials&nbsp;<i>σ</i>" },
-      tf:    { type: "u", value: "5",    label: "Time per participant, excluding the trials (minutes)" },
+      tf:    { type: "u", value: "5",    label: "Time per participant for consent, instructions, etc. (minutes)" },
       tt:    { type: "v", value: "3",    label: "Time per trial (seconds)" }
     };
     const isSize = f => f.type === "n" || f.type === "k", isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
