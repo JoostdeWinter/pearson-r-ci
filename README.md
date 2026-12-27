@@ -2,11 +2,12 @@
 
 [**Live tool**](https://joostdewinter.github.io/pearson-r-ci/)  
 
-Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers five topics:
+Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers six topics:
 
 - **Pearson correlation:** one correlation, or the difference between two correlations.
 - ***t* test:** the difference between two means, for a between-subjects or a within-subjects design.
 - **ANOVA:** one or two factors, with between-subjects, repeated measures, and mixed designs, including interactions.
+- **Multiple regression:** two correlated predictors, and measurement error in a predictor.
 - **Reliability:** Cronbach's alpha and the intraclass correlation, the number of items or trials, and the effect of measurement error on a correlation.
 - **True and false positives:** the share of significant findings that are true.
 
@@ -107,6 +108,21 @@ The input is the assumed population mean of the four conditions, the population 
 
 Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
 
+## Multiple regression: correlated predictors
+The input is the assumed population correlation *r* between two predictors, their assumed population coefficients *b*1 and *b*2, the number of participants *n*, the significance level α, and the power. Both predictors have SD 1, the error has SD 1, and all variables are normally distributed.
+
+- **Coefficients:** the two-sided *t* test of a coefficient is the test of the partial correlation between this predictor and the outcome. The partial correlation in the sample has the exact distribution of *r* for one observation less (**Fisher, 1924; Hotelling, 1953**). The tool gives the power and the required *n* for each coefficient.
+- **Both predictors together:** the power and the required *n* of the *F* test, from the exact distribution of *R*² for normally distributed predictors (**Fisher, 1928**).
+- **Both together significant, but no single coefficient significant:** the exact probability of this result.
+- **Estimated coefficient:** its distribution, its SD, the share of estimates with the wrong sign, and the mean size of the significant estimates (**Gelman & Carlin, 2014**). The variance inflation factor is 1 / (1 − *r*²) (**Marquardt, 1970**).
+
+Example: both coefficients 0.40, correlation 0.80 between the predictors, *n* = 50, α = 0.05 → power **36.8976%** for each coefficient and **99.3991%** for both together. In **29.4558%** of the samples, both together are significant, but no single coefficient. For 80% power, *n* = **142** is required for a coefficient, and *n* = **23** for both together. With uncorrelated predictors, these numbers are **55** and **36**.
+
+## Multiple regression: measurement error in a predictor
+Predictor 1 has no effect of its own, but it is correlated with predictor 2, which does have an effect. If predictor 2 is measured with error, a part of its effect is attributed to predictor 1 (**Kahneman, 1965**). The tool gives the probability that the coefficient of predictor 1 is significant. This probability increases with the number of participants.
+
+Example: correlation 0.50 between predictor 2 and the outcome, correlation 0.70 between the predictors, reliability 0.80 of predictor 2, α = 0.05 → **16.7349%** for *n* = 100, and **88.8758%** for *n* = 1,000.
+
 ## Reliability: confidence interval and p-value
 The input is the observed Cronbach's alpha or intraclass correlation, the number of items or raters *k*, and the number of participants *n*. *F* is the mean square between participants divided by the mean square of the error. The ratio of *F* to its population value has exactly an *F* distribution (**Kristof, 1963; Shrout & Fleiss, 1979**), which gives the exact confidence interval and the exact p-value compared with a reference value. For alpha and ICC(3,1), it assumes a multivariate normal distribution with equal population SDs and equal population correlations between the items or raters. For ICC(1,1), it assumes normally distributed mean scores of the participants and independent, normally distributed errors.
 
@@ -134,6 +150,7 @@ The tool shows the expected outcomes of 1,000 tested hypotheses, and the share o
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **4.2 (2026):** multiple regression with two predictors: the effect of the correlation between the predictors on the power, on the required number of participants, and on the estimated coefficients, and the effect of measurement error in a predictor.
 - **4.1 (2026):** the typical correlations between reaction-time trials now have seven decimals. With four decimals, the required number of trials differed by up to 1%, for example 830 in place of 822 trials for the flanker effect and a reliability of 0.80. Also in this version: Cronbach's alpha below −1, multivariate normality listed as an assumption for reliability, and correct results for extreme input on the page with participants and trials, which could stop responding in version 4.0.
 - **4.0 (2026):** reliability (confidence intervals of Cronbach's alpha and of intraclass correlations, the number of items or trials, and the effect of measurement error on correlations), and the share of significant findings that are true.
 - **3.9 (2026):** corrected confidence interval of the population partial η² for repeated measures and for mixed designs. In version 3.8, both limits were too low for these designs, because the noncentrality was divided by the total number of scores. Between-subjects intervals, p-values, and power are the same as in version 3.8. Also in this version: exact values at every point of the power graph for two correlations, and correct results for extreme input.
@@ -154,7 +171,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 4.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 4.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
@@ -174,7 +191,13 @@ Dang, J., King, K. M., & Inzlicht, M. (2020). Why are self-report and behavioral
 
 Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. _Metron, 1_, 3–32. http://hdl.handle.net/2440/15169
 
+Fisher, R. A. (1924). The distribution of the partial correlation coefficient. _Metron, 3_, 329–332. http://hdl.handle.net/2440/15182
+
 Fisher, R. A. (1925). _Statistical methods for research workers_. Oliver and Boyd.
+
+Fisher, R. A. (1928). The general sampling distribution of the multiple correlation coefficient. _Proceedings of the Royal Society of London. Series A, 121_, 654–673. https://doi.org/10.1098/rspa.1928.0224
+
+Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing Type S (sign) and Type M (magnitude) errors. _Perspectives on Psychological Science, 9_, 641–651. https://doi.org/10.1177/1745691614551642
 
 Gignac, G. E., & Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. _Personality and Individual Differences, 102_, 74–78. https://doi.org/10.1016/j.paid.2016.06.069
 
@@ -190,9 +213,13 @@ Ioannidis, J. P. A. (2005). Why most published research findings are false. _PLo
 
 Johnson, N. L., & Welch, B. L. (1940). Applications of the non-central t-distribution. _Biometrika, 31_, 362–389. https://doi.org/10.1093/biomet/31.3-4.362
 
+Kahneman, D. (1965). Control of spurious association and the reliability of the controlled variable. _Psychological Bulletin, 64_, 326–329. https://doi.org/10.1037/h0022529
+
 Kristof, W. (1963). The statistical theory of stepped-up reliability coefficients when a test has been divided into several equivalent parts. _Psychometrika, 28_, 221–238. https://doi.org/10.1007/BF02289571
 
 Lovakov, A., & Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. _European Journal of Social Psychology, 51_, 485–504. https://doi.org/10.1002/ejsp.2752
+
+Marquardt, D. W. (1970). Generalized inverses, ridge regression, biased linear estimation, and nonlinear estimation. _Technometrics, 12_, 591–612. https://doi.org/10.1080/00401706.1970.10488699
 
 Patnaik, P. B. (1949). The non-central χ²- and F-distributions and their applications. _Biometrika, 36_, 202–232. https://doi.org/10.1093/biomet/36.1-2.202
 
