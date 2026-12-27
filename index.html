@@ -2702,9 +2702,9 @@
       sincUpTo(last);
       return { h, k, last, weights: Float64Array.from({ length: 2 * last + 1 }, (_, i) => i >= last ? sincWeights[i - last] : 1 - sincWeights[last - i]) };
     }, 100);
-    const firstDensity = recent((N, z) => { const { h, k } = gridFor(N), g = samplingDistribution(N, z).g, first = Float64Array.from({ length: 2 * k + 1 }, (_, i) => h * g(z + h * (i - k))); return [first, first.slice().reverse()]; }, 120);
     function powerEqual(r1, r2, N, alpha) {
-      const { h, k, last, weights } = gridFor(N), c = criticalDifference(N, N, alpha), z1 = Math.atanh(r1), z2 = Math.atanh(r2), g2 = samplingDistribution(N, z2).g, size = 2 * k + 1, [first, turned] = firstDensity(N, z1);
+      const { h, k, last, weights } = gridFor(N), c = criticalDifference(N, N, alpha), z1 = Math.atanh(r1), z2 = Math.atanh(r2), g1 = samplingDistribution(N, z1).g, g2 = samplingDistribution(N, z2).g, size = 2 * k + 1;
+      const first = Float64Array.from({ length: size }, (_, i) => h * g1(z1 + h * (i - k))), turned = first.slice().reverse();
       function side(dir) { // probability of dir (Z1 - Z2) > c
         const from = c - dir * (z1 - z2), shift = Math.round(from / h), rest = from - shift * h;
         if (shift > size) return 0;
