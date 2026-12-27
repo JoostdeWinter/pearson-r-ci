@@ -22,11 +22,16 @@
 
     /* every part is a separate block: a black border around it, gray lines within it, white space between the blocks */
     .tabs { display: flex; margin-top: 20px; }
-    .tabs button { flex: 1; min-height: 44px; margin: 0 0 0 -1px; padding: 0 8px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+    .tabs button { flex: 1; min-height: 44px; margin: 0 0 0 -1px; padding: 4px 8px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
     .tabs button:first-child { margin-left: 0; }
     .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 700; }
     .views { margin-bottom: -8px; }
+    @media (max-width: 640px) {
+      .many { flex-wrap: wrap; padding: 0 0 1px 1px; }
+      .many button, .many button:first-child { flex: 1 0 40%; margin: 0 0 -1px -1px; }
+    }
     .assume, .work, .box { margin-top: 20px; }
+    .assume.cmp { margin-top: 28px; }
     .assume, .work section, .box { border: 1px solid var(--ink); }
     .in { padding: 16px; }
     .in > :last-child, .in > :last-child > :last-child { margin-bottom: 0; }
@@ -128,6 +133,7 @@
     .third { width: 34%; }
     #correlations td { white-space: nowrap; }
     .fifth, #correlations td { width: 20%; padding-left: 3px; }
+    .six .num { width: 22%; padding-left: 3px; white-space: nowrap; }
     .table-wrap th:first-child { padding-right: 0; }
     .table-wrap { overflow: auto hidden; }
     .table-wrap table { margin-bottom: 20px; }
@@ -149,16 +155,17 @@
     <button id="topic-corr" type="button" role="tab" aria-selected="true"><span>Pearson correlation</span></button>
     <button id="topic-mean" type="button" role="tab" aria-selected="false"><span><i>t</i> test</span></button>
   </div>
-  <div class="tabs views" role="tablist" aria-label="Analysis">
+  <div class="tabs views many" role="tablist" aria-label="Analysis">
     <button id="view-ci" type="button" role="tab" aria-selected="true"><span>Confidence interval and <span class="nb"><i>p</i>-value</span></span></button>
     <button id="view-touch" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Touching confidence intervals</span></button>
     <button id="view-pw" type="button" role="tab" aria-selected="false"><span>Power analysis</span></button>
+    <button id="view-cmp" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Between versus within</span></button>
   </div>
   <div class="tabs corr" role="tablist" aria-label="Number of correlations">
     <button id="tab-one" type="button" role="tab" aria-selected="true"><span>One correlation</span></button>
     <button id="tab-two" type="button" role="tab" aria-selected="false"><span>Two correlations</span></button>
   </div>
-  <div class="tabs mean" role="tablist" aria-label="Design" hidden>
+  <div class="tabs mean ci touch pw" role="tablist" aria-label="Design" hidden>
     <button id="tab-between" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
     <button id="tab-within" type="button" role="tab" aria-selected="false"><span>Within-subjects</span></button>
   </div>
@@ -183,6 +190,10 @@
     <h2>Assumptions</h2>
     <ul><li>Normally distributed scores</li><li>Independent participants</li><li>Same participants in both conditions</li><li>Equal population SDs</li></ul>
   </div>
+  <div class="assume cmp" hidden>
+    <h2>Assumptions</h2>
+    <ul><li>Normally distributed scores</li><li>Independent participants</li><li>Equal population SDs</li><li>No carry-over between conditions</li></ul>
+  </div>
 
   <div class="work cols">
   <div class="col">
@@ -192,7 +203,7 @@
   <div id="rows"></div>
   <div class="row ci touch last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
-  <div class="row pw" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i> (two-sided)</span>
+  <div id="alpha-row" class="row pw cmp" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i> (two-sided)</span>
     <div class="choices" role="group" aria-labelledby="alpha-label" id="alphas"></div></div>
   <div class="row pw last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span></span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
@@ -326,6 +337,39 @@
   </div>
   </section>
 
+  <section class="a-figure cmp" hidden>
+  <h2>Power for different numbers of participants</h2>
+  <div class="in">
+  <svg id="plot-cn" class="result" role="img" aria-label="Power of both designs for 2 to 10,000 participants per condition"></svg>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Participants</th><th scope="col" class="num">Power</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Between-subjects</th><td class="num" id="c-total-b"></td><td class="num" id="c-between"></td></tr>
+      <tr><th scope="row">Within-subjects</th><td class="num" id="c-total-w"></td><td class="num" id="c-within"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row" colspan="2">Difference in power (percentage points)</th><td class="num" id="c-diff"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="a-figure cmp" hidden>
+  <h2>Power for different population correlations</h2>
+  <div class="in">
+  <svg id="plot-cr" class="result" role="img" aria-label="Power of both designs for population correlations from -1 to 1"></svg>
+  <table class="result">
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>r</i><sub>pop</sub> with equal power in both designs</th><td class="num wide" id="c-equal"></td></tr></tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="a-figure cmp" hidden>
+  <h2>Difference in power, within-subjects minus between-subjects</h2>
+  <div class="in">
+  <svg id="plot-cd" class="result" role="img" aria-label="Difference in power for 2 to 10,000 participants per condition and population correlations of 0, .30, .50 and .70"></svg>
+  <p id="caption-cd" class="result">Lines from bottom to top: <i>r</i><sub>pop</sub> = 0, .30, .50 and .70.</p>
+  </div>
+  </section>
+
   <section class="a-figure pw" hidden>
   <h2><span class="corr">Required sample size</span><span class="mean" hidden>Required number of participants</span></h2>
   <div class="in">
@@ -370,6 +414,16 @@
   <table>
     <thead><tr><th scope="col"><i>n</i></th><th scope="col" class="num fifth">0</th><th scope="col" class="num fifth">.30</th><th scope="col" class="num fifth">.50</th><th scope="col" class="num fifth">.70</th></tr></thead>
     <tbody id="correlations"></tbody>
+  </table>
+  </div>
+  </section>
+
+  <section class="box cmp" hidden>
+  <h2>Difference in power (percentage points) for <i>n</i> participants per condition and <i>r</i><sub>pop</sub> = 0, .30, .50 and .70</h2>
+  <div class="in result table-wrap" tabindex="0" role="region" aria-label="Difference in power for different numbers of participants and correlations">
+  <table class="six">
+    <thead><tr><th scope="col"><i>n</i></th><th scope="col" class="num">0</th><th scope="col" class="num">.30</th><th scope="col" class="num">.50</th><th scope="col" class="num">.70</th></tr></thead>
+    <tbody id="designs"></tbody>
   </table>
   </div>
   </section>
@@ -486,6 +540,19 @@
   <div class="mean pw" hidden>
     <p>The required number of participants was compared with separate code for 450 cases, and it was the same in all cases. The largest difference in power was 2.2 × 10<sup>−11</sup>.</p>
   </div>
+  <div class="cmp" hidden>
+    <p>The number of participants per condition <i>n</i> is the same in both designs. The between-subjects design therefore needs 2<i>n</i> participants, and the within-subjects design <i>n</i>.</p>
+    <p>The power is the probability that the two-sided <i>t</i> test of the difference against zero is significant, if the population effect size equals the assumed value <i>d</i><sub>pop</sub>. This is the difference between the population means divided by the population SD. The test statistic <i>T</i> then follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
+    <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>T</mi><mo stretchy="false">|</mo><mo>≥</mo><msub><mi>t</mi><mrow><mi>ν</mi><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+    <p>Between-subjects:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><msub><mi>ν</mi><mi mathvariant="normal">b</mi></msub><mo>=</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><msub><mi>δ</mi><mi mathvariant="normal">b</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></msqrt></mrow></math></div>
+    <p>Within-subjects:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><msub><mi>ν</mi><mi mathvariant="normal">w</mi></msub><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math><math displaystyle="true"><mrow><msub><mi>δ</mi><mi mathvariant="normal">w</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow></msqrt></mrow></math></div>
+    <p>A higher <i>r</i><sub>pop</sub> increases <i>δ</i><sub>w</sub>, and therefore the power of the within-subjects design. With <i>r</i><sub>pop</sub> = 0, both designs have the same <i>δ</i>. The between-subjects design then has more power, because it has more degrees of freedom. Both designs have equal power at:</p>
+    <div class="eq"><math displaystyle="true"><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>δ</mi><mi mathvariant="normal">b</mi></msub><mo>/</mo><msub><mi>δ</mi><mi mathvariant="normal">e</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+    <p>Here, <i>δ</i><sub>e</sub> is the noncentrality at which the within-subjects design has the power of the between-subjects design. It is calculated numerically.</p>
+    <p>The power of both designs and their difference were compared with separate code for 300 combinations of <i>d</i><sub>pop</sub>, <i>n</i>, <i>r</i><sub>pop</sub> and <i>α</i>, and all shown values were the same. The <i>r</i><sub>pop</sub> with equal power was compared with a 120-digit calculation for 30 combinations. The largest difference was <span class="nb">6.6 × 10<sup>−11</sup></span>.</p>
+  </div>
   <div class="mean touch" hidden>
   <p>The confidence interval of a mean <i>M</i> follows from Student’s <i>t</i> distribution with <i>n</i> − 1 degrees of freedom (Student, 1908), where <i>α</i> is 1 minus the confidence level:</p>
   <div class="eq"><math displaystyle="true"><mrow><mi>M</mi><mo>±</mo><mi>w</mi><mo>,</mo><mspace width="1.2em"/><mi>w</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><mtext>SD</mtext><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
@@ -550,7 +617,7 @@
     <p class="corr ci">Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
     <p class="two between ci touch" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
     <p class="corr">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
-    <p class="mean pw" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
+    <p class="mean pw cmp" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
     <p class="mean ci touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
   </div>
   </div>
@@ -559,7 +626,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -917,6 +984,21 @@
       return smallestSize(powerAt, target, rest > 1e-8 ? 1 / rest : 1e6, 2);
     });
 
+    // Logarithm of 1 - power, also if the power is almost 1. Same integral as powerT, summed from its highest point to both sides.
+    const lnBelow = u => { if (u > -30) return Math.log(below0(u)); const y = 1 / (u * u); return -u * u / 2 - Math.log(-u) - Math.log(2 * Math.PI) / 2 + Math.log1p(-y * (1 - 3 * y * (1 - 5 * y * (1 - 7 * y)))); };
+    function lnMiss(delta, df, alpha) {
+      const c = tCritical(alpha, df), side = Math.sqrt(42 / df), h = Math.min(0.13, 0.5 / Math.sqrt(2 * df + delta * delta)), lnW = x => df * (x - Math.expm1(2 * x) / 2);
+      const f = i => { const s = c * Math.exp(i * h), a = lnBelow(s - delta); return lnW(i * h) + a + Math.log1p(-Math.exp(lnBelow(-s - delta) - a)); };
+      let total = 0, k = 0, high = f(0), sum = 1;
+      for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) total += Math.exp(lnW(i * h));
+      for (const step of [1, -1]) for (let y; (y = f(k + step)) > high; k += step) high = y;
+      for (const step of [1, -1]) for (let i = k + step, y; (y = f(i) - high) > -42; i += step) sum += Math.exp(y);
+      return high + Math.log(sum / total);
+    }
+    // Population correlation at which both designs have the same power. With delta the noncentrality of the between-subjects design
+    // and delta exp(z) that of the within-subjects design, 1 - r = exp(-2z).
+    const equalPower = recent((d, n, alpha) => { const delta = d * Math.sqrt(n / 2), target = lnMiss(delta, 2 * n - 2, alpha); return -Math.expm1(-2 * solveIncreasing(z => target - lnMiss(delta * Math.exp(z), n - 1, alpha), 0.5 / n, 0.5 / n)); });
+
     // ===== Touching confidence intervals: distribution of the p-value =====
     function lnGamma(x) {
       let f = 0;
@@ -1024,6 +1106,7 @@
       dref:  { type: "d", value: "0",    label: "Reference difference" },
       // power analysis of the t test
       pd:    { type: "e", value: "0.50", label: "Assumed population effect size <i>d</i><sub>pop</sub>" },
+      kc:    { type: "k", value: "20",   label: "Participants per condition <i>n</i>" },
       rp:    { type: "r", value: "0.50", label: "Assumed population correlation <i>r</i><sub>pop</sub>" },
       pk1:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>1</sub>, if fixed" },
       pk2:   { type: "k", value: "100",  label: "Participants <i>n</i><sub>2</sub>, if fixed" }
@@ -1032,7 +1115,8 @@
     const VISIBLE = {
       one: { ci: ["r", "n", "ref"], pw: ["pr"] }, two: { ci: ["r1", "n1", "r2", "n2"], pw: ["pr1", "pr2", "pn1", "pn2"] },
       between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"] },
-      within: { ci: ["m1", "s1", "m2", "s2", "kn", "ro", "dref"], touch: ["kn", "rp"], pw: ["pd", "rp"] }
+      within: { ci: ["m1", "s1", "m2", "s2", "kn", "ro", "dref"], touch: ["kn", "rp"], pw: ["pd", "rp"] },
+      both: { cmp: ["pd", "kc", "rp"] } // both designs together
     };
     const TOPICS = { corr: ["one", "two"], mean: ["between", "within"] };
     let topic = "corr", view = "ci", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
@@ -1132,14 +1216,15 @@
 
     // Each part of the page names in its class the topic, the analysis and the design to which it belongs
     function layout() {
-      mode = designs[topic];
-      if (!VISIBLE[mode][view]) view = "ci";
+      if (topic === "corr" && !VISIBLE.one[view]) view = "ci";
+      mode = view === "cmp" ? "both" : designs[topic];
       for (const id in FIELDS) $("row-" + id).hidden = !VISIBLE[mode][view].includes(id);
-      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw"], view], [["one", "two", "between", "within"], mode]];
-      for (const e of all(".corr, .mean, .ci, .touch, .pw, .one, .two, .between, .within"))
+      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw", "cmp"], view], [["one", "two", "between", "within"], mode]];
+      for (const e of all(".corr, .mean, .ci, .touch, .pw, .cmp, .one, .two, .between, .within"))
         e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
       for (const x of ["corr", "mean"]) $("topic-" + x).setAttribute("aria-selected", x === topic);
-      for (const x of ["ci", "touch", "pw"]) $("view-" + x).setAttribute("aria-selected", x === view);
+      $("alpha-row").classList.toggle("last", view === "cmp");
+      for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).setAttribute("aria-selected", x === view);
       for (const x of [...TOPICS.corr, ...TOPICS.mean]) $("tab-" + x).setAttribute("aria-selected", x === mode);
       update();
     }
@@ -1159,6 +1244,7 @@
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
       for (const e of all(".level")) e.textContent = lev;
       if (view === "touch") showTouching(v, alpha);
+      else if (view === "cmp") showDesigns(v);
       else if (topic === "mean") showMeans(v, alpha);
       else if (mode === "one") showOne(v.r, v.n, v.ref, alpha);
       else showTwo(v, alpha);
@@ -1558,9 +1644,117 @@
         label(clamp(X(q[1] * M), halfWidth("median"), W - halfWidth("median")), LH - 6, "median", "#0a4bff"));
     }
 
+    // ===== Between versus within: figures =====
+    // The parts of a graph: axes with round values, and a function that finds a free place for the name of a curve
+    const plotSize = (id, top = LH + 12, high = [190, 240]) => { const W = figureWidth(id), right = 28, H = high[W < 420 ? 0 : 1]; return { W, left: 74, right: W - right, top, H, y0: top + H }; };
+    const tick = (x, y, t, long = true) => `<path d="M${x} ${y}v${long ? 7 : 4}" stroke="#000" stroke-width="${long ? 2 : 1}"/>` + (long ? `<text x="${x}" y="${y + 8 + LH}" text-anchor="middle">${t}</text>` : "");
+    function plotFrame(P, Y, values, unit, titleX, titleY) {
+      let s = `<path d="M${P.left} ${P.top}V${P.y0}H${P.right}" fill="none" stroke="#000" stroke-width="2"/>`;
+      for (const v of values) s += `<path d="M${P.left} ${Y(v)}h-7" stroke="#000" stroke-width="2"/><text x="${P.left - 11}" y="${Y(v) + 6}" text-anchor="end">${minus(String(v))}${unit}</text>`;
+      return s + `<text x="${(P.left + P.right) / 2}" y="${P.y0 + 12 + 2 * LH}" text-anchor="middle">${subscripts(titleX)}</text><text transform="translate(16 ${P.y0 - P.H / 2}) rotate(-90)" text-anchor="middle">${titleY}</text>`;
+    }
+    const sizeX = P => n => P.left + Math.log(n / 2) / Math.log(5000) * (P.right - P.left);
+    function sizeTicks(P, X) {
+      let s = "";
+      for (let size = 1; size <= 10000; size *= 10) for (let k = 1; k < 10; k++) { const n = k * size; if (n >= 2 && n <= 10000) s += tick(X(n), P.y0, n === 1000 ? "1,000" : n === 10000 ? "10,000" : n, k === 1 || n === 2); }
+      return s;
+    }
+    const lineOf = (points, color) => `<path d="${points.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2)).join("")}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`;
+    const upLine = (P, x, text) => `<path d="M${x} ${P.top - 4}V${P.y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), P.W - halfWidth(text)), P.top - 12, text);
+    // points at most 3 pixels apart
+    const dense = pts => pts.flatMap(([x, y], i) => { if (!i) return [[x, y]]; const [a, b] = pts[i - 1], n = Math.ceil(Math.hypot(x - a, y - b) / 3); return Array.from({ length: n }, (_, k) => [a + (x - a) * (k + 1) / n, b + (y - b) * (k + 1) / n]); });
+    // The name stands beside its own curve and nearer to it than to any other line. sides: above, below, left, right
+    const measure = document.createElement("canvas").getContext("2d");
+    const nameWidth = t => { measure.font = FS + "px Arial, Helvetica, sans-serif"; const [a, b] = t.split("ₚ"); let w = measure.measureText(a + (b || "")).width; if (b !== undefined) { measure.font = "12px Arial, Helvetica, sans-serif"; w += measure.measureText("pop").width; } return w; };
+    function placeName(P, text, own, others, taken, sides) {
+      const half = nameWidth(text) / 2 + 1, tall = text.includes("ₚ") ? 10 : 7, mine = dense(own), rest = others.flatMap(dense);
+      // squared distance from the name to the nearest point of the lines; it stops as soon as this is below least
+      const away = (list, x, y, least) => { let d = 1e9; for (let i = 0; i < list.length && d >= least; i++) { const a = Math.max(0, Math.abs(list[i][0] - x) - half), b = Math.max(0, Math.abs(list[i][1] - y) - tall), e = a * a + b * b; if (e < d) d = e; } return d; };
+      let best = null, value = -1e9;
+      for (let i = 0; i < mine.length; i += 3) for (const side of sides) for (const gap of [7, 10, 14, 19, 24]) {
+        const x = mine[i][0] + (side === "left" ? -half - gap : side === "right" ? half + gap : 0), y = mine[i][1] + (side === "above" ? -tall - gap : side === "below" ? tall + gap : 0);
+        if (x - half < P.left + 6 || x + half > P.W - 2 || y - tall < P.top || y + tall > P.y0 - 6 || taken.some(t => Math.abs(t[0] - x) < half + t[2] + 8 && Math.abs(t[1] - y) < 24)) continue;
+        const near = Math.sqrt(away(mine, x, y, 36)), least = Math.max(near + 2, value + near);
+        if (near < 6 || 40 - near <= value) continue;
+        const free = Math.sqrt(away(rest, x, y, least * least)), score = Math.min(free, 40) - near;
+        if (free >= least && score > value) { value = score; best = [x, y, half]; }
+      }
+      return best;
+    }
+    const nameAt = (p, text, color) => label(p[0], p[1] + 6, text, color);
+    // names of both designs, or one name if the curves cannot be told apart
+    function nameBoth(P, between, within, walls) {
+      const D = dense(within), same = dense(between).every(([x, y]) => D.some(q => Math.abs(q[0] - x) < 3 && Math.abs(q[1] - y) < 5)), all4 = ["right", "left", "above", "below"];
+      if (same) { const p = placeName(P, "both designs", within, walls, [], ["below", "above", "right"]); return p ? nameAt(p, "both designs", "#000") : ""; }
+      let a = placeName(P, "between", between, [within, ...walls], [], all4), b = placeName(P, "within", within, [between, ...walls], a ? [a] : [], all4);
+      // no room beside a curve: both names in the free part of the graph, in the order of the curves
+      if (!a || !b) {
+        const x = P.right - 60, up = within[Math.floor(within.length / 4)][1] <= between[Math.floor(between.length / 4)][1], half = halfWidth("between");
+        const lines = [between, within, ...walls].flatMap(dense), spot = [0.45, 0.6, 0.3, 0.72].flatMap(f => [x, (P.left + P.right) / 2, P.left + 60].map(X => [X, P.y0 - f * P.H])).find(([X, Y]) => !lines.some(([p, q]) => Math.abs(p - X) < half + 8 && Math.abs(q - Y) < 32));
+        if (!spot) return "";
+        a = [spot[0], spot[1] + (up ? 12 : -12)]; b = [spot[0], spot[1] + (up ? -12 : 12)];
+      }
+      return nameAt(a, "between", colors[0]) + nameAt(b, "within", colors[1]);
+    }
+
+    const SHOWN_R = [0, 0.3, 0.5, 0.7], SHADES = ["#f59a9a", "#ee4b4b", "#b80000", "#5a0000"], shortR = r => r ? r.toFixed(2).slice(1) : "0";
+    const withinDelta = (d, n, r) => d * Math.sqrt(n / (2 - 2 * r));
+    const percent = p => { if (p > 1 - 1e-10) return "> 99.99999999%"; let k = 4; while (k < 8 && Number((100 * p).toFixed(k)) === 100) k++; return (100 * p).toFixed(k) + "%"; };
+    const GRAPH_R = [...Array.from({ length: 29 }, (_, i) => (i - 19) / 20), ...Array.from({ length: 40 }, (_, i) => 0.5 + i / 100), ...Array.from({ length: 26 }, (_, i) => 1 - 0.1 * 0.84 ** i)]; // closer together near 1
+    const withinOverR = recent((d, n, alpha) => [[-1, powerT(d * Math.sqrt(n) / 2, n - 1, alpha)], ...GRAPH_R.map(r => [r, powerT(withinDelta(d, n, r), n - 1, alpha)]), [1, d ? 1 : alpha]]);
+    const GRAPH_D = [...new Set([...Array.from({ length: 39 }, (_, i) => i + 2), ...Array.from({ length: 45 }, (_, i) => Math.round(40 * 250 ** ((i + 1) / 45)))])];
+    const differences = recent((d, alpha) => { const b = GRAPH_D.map(n => powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha)); return SHOWN_R.map(r => GRAPH_D.map((n, i) => [n, 100 * (powerT(withinDelta(d, n, r), n - 1, alpha) - b[i])])); });
+    let lastPowerTable = "";
+
+    function showDesigns(v) {
+      const d = v.pd, n = v.kc, r = v.rp, b = powerT(d * Math.sqrt(n / 2), 2 * n - 2, sig), w = powerT(withinDelta(d, n, r), n - 1, sig);
+      $("c-total-b").textContent = 2 * n; $("c-total-w").textContent = n;
+      $("c-between").textContent = percent(b); $("c-within").textContent = percent(w); $("c-diff").textContent = fixed(100 * (w - b), 4);
+      $("c-equal").textContent = d ? fixed(equalPower(d, n, sig), 6) : "every value";
+
+      if (changed("plot-cn", d, n, r, sig)) {
+        const P = plotSize("plot-cn"), X = sizeX(P), Y = p => P.y0 - p / 100 * P.H, path = c => c.map(([m, p]) => [X(m), Y(100 * p)]), A = path(powerCurveBetween(d, sig)), B = path(powerCurveWithin(d, r, sig));
+        const x = X(Math.min(n, 10000)), wall = [[[x, P.top], [x, P.y0]]];
+        show("plot-cn", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [0, 20, 40, 60, 80, 100], "%", "Participants per condition n", "Power") + sizeTicks(P, X) + lineOf(A, colors[0]) + lineOf(B, colors[1]) +
+          (n > 10000 ? label(P.W - halfWidth("chosen n > 10,000"), P.top - 12, "chosen n &gt; 10,000") : upLine(P, x, "chosen n")) + nameBoth(P, A, B, n > 10000 ? [] : wall));
+      }
+      if (changed("plot-cr", d, n, r, sig)) {
+        const P = plotSize("plot-cr"), X = q => P.left + (q + 1) / 2 * (P.right - P.left), Y = p => P.y0 - p / 100 * P.H, A = [[X(-1), Y(100 * b)], [X(1), Y(100 * b)]], B = withinOverR(d, n, sig).map(([q, p]) => [X(q), Y(100 * p)]), x = X(r);
+        let s = ""; const step = P.W < 420 ? 5 : 2;
+        for (let i = -10; i <= 10; i += step) s += tick(X(i / 10), P.y0, fixed(i / 10, 1));
+        show("plot-cr", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [0, 20, 40, 60, 80, 100], "%", "Population correlation rₚ", "Power") + s + lineOf(A, colors[0]) + lineOf(B, colors[1]) + upLine(P, x, "chosen rₚ") + nameBoth(P, A, B, [[[x, P.top], [x, P.y0]]]));
+      }
+      if (changed("plot-cd", d, sig)) {
+        const P = plotSize("plot-cd", 12, [270, 330]), C = differences(d, sig), least = Math.min(...C[0].map(p => p[1])), low = Math.min(-20, 20 * Math.floor(least / 20)), high = C[3].some(p => p[1] > 79) ? 100 : 80, X = sizeX(P), Y = p => P.y0 - (p - low) / (high - low) * P.H, L = C.map(c => c.map(([m, p]) => [X(m), Y(p)]));
+        const values = []; for (let y = low; y <= high; y += 20) values.push(y);
+        const zero = [[P.left, Y(0)], [P.right, Y(0)]], taken = [];
+        let s = `<path d="M${P.left} ${Y(0)}H${P.right}" stroke="#000" stroke-width="1"/>`;
+        const texts = SHOWN_R.map((r, i) => (i === 3 ? "rₚ = " : "") + shortR(r)), spots = L.map(() => null);
+        for (let i = 3; i >= 0; i--) if ((spots[i] = placeName(P, texts[i], L[i], [...L.filter((_, k) => k !== i), ...(i ? [zero] : [])], taken, [i ? "above" : "below"]))) taken.push(spots[i]);
+        // no room above every curve: a thin line from the highest point of each curve to its name, in the empty part of the graph
+        if (!spots.every(Boolean)) {
+          const peaks = L.map(c => c.reduce((a, b) => b[1] < a[1] ? b : a)), wide = nameWidth(texts[3]), leftSide = peaks[3][0] + 34 + wide < P.right + 24, end = leftSide ? Math.max(P.left + 0.78 * (P.right - P.left), peaks[3][0] + 34 + wide) : Math.min(P.left + 0.3 * (P.right - P.left), peaks[3][0] - 40);
+          for (let i = 3, last = -1e9; i > 0; i--) {
+            const half = nameWidth(texts[i]) / 2, y = peaks[i][1];
+            if (y - last < 20 || y > Y(0) - 14) { spots[i] = null; continue; }
+            spots[i] = [end - half, y]; last = y;
+            s += `<path d="M${peaks[i][0]} ${y}H${leftSide ? end - 2 * half - 6 : end + 6}" stroke="#6b6b6b" stroke-width="1"/>`;
+          }
+        }
+        L.forEach((c, i) => { s += lineOf(c, SHADES[i]); });
+        $("caption-cd").hidden = spots.every(Boolean); // names all lines if one has no name in the graph
+        const names = spots.map((p, i) => p ? nameAt(p, texts[i], "#000") : "").join("");
+        show("plot-cd", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, values, "", "Participants per condition n", "Percentage points") + sizeTicks(P, X) + s + names);
+      }
+      const key = d + "," + sig;
+      if (lastPowerTable === key) return;
+      lastPowerTable = key;
+      $("designs").innerHTML = [5, 10, 20, 50, 100, 200].map(m => { const q = powerT(d * Math.sqrt(m / 2), 2 * m - 2, sig); return `<tr><th scope="row">${m}</th>${SHOWN_R.map(c => `<td class="num">${fixed(100 * (powerT(withinDelta(d, m, c), m - 1, sig) - q), 4)}</td>`).join("")}</tr>`; }).join("");
+    }
+
     // ===== Events =====
     for (const x of ["corr", "mean"]) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
-    for (const x of ["ci", "touch", "pw"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
+    for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
     for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[x] = d; layout(); });
     addEventListener("resize", () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
     addEventListener("pageshow", e => { if (e.persisted) layout(); });

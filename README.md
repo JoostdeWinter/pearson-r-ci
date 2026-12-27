@@ -7,7 +7,7 @@ Interactive tool for exact confidence intervals, p-values, and required sample s
 - **Pearson correlation:** one correlation, or the difference between two correlations.
 - ***t* test:** the difference between two means, for a between-subjects or a within-subjects design.
 
-Each topic has a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For two means, a third analysis gives the p-value if the two confidence intervals touch.
+Each topic has a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For two means, a third analysis gives the p-value if the two confidence intervals touch, and a fourth compares the power of a between-subjects and a within-subjects design.
 
 ## Pearson correlation: one correlation
 - **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
@@ -55,6 +55,11 @@ The power follows from the noncentral *t* distribution (**Johnson & Welch, 1940*
 
 Example: *d* = 0.50, α = 0.05, 80% power → n = **64** per group for a between-subjects design, and n = **34** for a within-subjects design with a population correlation of 0.50.
 
+## t test: between versus within
+The tool gives the exact power of a between-subjects and a within-subjects design with the same number of participants per condition *n*. The between-subjects design then has 2*n* participants, and the within-subjects design *n*. The graphs show the power as a function of *n*, the power as a function of the population correlation between the conditions, and the difference in power for both together. The tool also gives the correlation at which both designs have equal power. The comparison assumes normal distributions, equal population SDs, and no carry-over between the conditions.
+
+Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.05 → power **33.7939%** (between-subjects, 40 participants) and **56.4504%** (within-subjects, 20 participants). Both designs have equal power at a population correlation of **0.050915**.
+
 ## Accuracy
 - **Exact interval:** the tail probabilities at the two limits were compared with a 25-digit evaluation of Hotelling's equation for N = 3 to 1,000,000 and *r* = −0.95 to 0.9999. The largest relative error was 1.1 × 10⁻¹². In simulations with 1,000,000 samples per condition (N = 5, 10, 20, 80 and population correlations of 0, 0.5, 0.9), the 95% interval contained the population correlation in 94.99% to 95.03% of samples.
 - **Exact p-value of one correlation:** compared with separate code for 252 combinations of *r*, N, and the reference correlation. The largest difference was 1.7 × 10⁻¹³.
@@ -63,8 +68,10 @@ Example: *d* = 0.50, α = 0.05, 80% power → n = **64** per group for a between
 
 - **t test:** p-values compared with a 40-digit calculation for 312 combinations of *t* and the degrees of freedom. The largest relative difference was 1.6 × 10⁻¹³. The confidence limits, *t*, and *d* were the same as those of separate code for 240 random data sets.
 - **Power of the t test:** the required number of participants was the same as that of separate code in 450 cases. The largest difference in power was 2.2 × 10⁻¹¹.
+- **Between versus within:** both powers and their difference compared with separate code for 300 combinations of *d*, *n*, the population correlation, and α. All shown values were the same. The correlation with equal power was compared with a 120-digit calculation for 30 combinations. The largest difference was 6.6 × 10⁻¹¹.
 
 ## Version history
+- **3.1 (2026):** comparison of the power of between-subjects and within-subjects designs.
 - **3.0 (2026):** *t* test for two means (between-subjects and within-subjects), with confidence intervals, p-value, power analysis, and the p-value if two confidence intervals touch.
 - **2.0 (2026):** exact confidence interval, sample sizes up to 1,000,000,000, exact p-values for one correlation and for the difference between two correlations, and the sample size for a given power.
 - **1.0 (2025):** reported quantiles of the sampling distribution with the population correlation fixed at the observed *r*. These differ from the exact confidence interval, mainly for small samples. For `r = 0.42`, `N = 80`, version 1.0 gave [0.2232, 0.5875]. For large N, version 1.0 could also give strongly incorrect limits because of its numerical integration. This started at N = 371 for r = 0.98, and at higher N for weaker correlations.
@@ -74,7 +81,7 @@ Example: *d* = 0.50, α = 0.05, 80% power → n = **64** per group for a between
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
