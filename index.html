@@ -84,6 +84,7 @@
     /* a line between the settings, so that each number is seen with its own slider */
     #rows .row, #source-row, .a-input .row.pw:not(.last) { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
     .a-input .row.pw:not(.last), #source-row { padding-bottom: 16px; }
+    .define { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
     .num.wide { width: 34%; }
     .need-num { font-weight: 700; }
     .row > span { grid-column: 1 / -1; }
@@ -191,7 +192,7 @@
   <p class="assume cmp" hidden><b>Assumptions:</b> <span>normally distributed scores and differences</span><span>, independent participants</span><span>, equal population SDs</span><span>, no carry-over between conditions</span>.</p>
 
   <p class="assume within tr" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants and trials</span><span>, same participants in both conditions</span><span>, same SD across trials for all participants and conditions</span><span>, same effect during the whole session (no practice or fatigue)</span><span>, same effect for all stimuli</span>.</p>
-  <p class="assume between tr" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants and trials</span><span>, different participants in the two groups</span><span>, same SD across participants in both groups</span><span>, same SD across trials for all participants</span><span>, same effect during the whole session and for all stimuli</span>.</p>
+  <p class="assume between tr" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants and trials</span><span>, different participants in the two groups</span><span>, same SD of the mean scores in both groups</span><span>, same SD across trials for all participants</span><span>, same effect during the whole session and for all stimuli</span>.</p>
 
   <div class="work cols">
   <div class="col">
@@ -200,6 +201,8 @@
   <div class="in">
   <div class="row mean ci" id="source-row" style="grid-template-rows:auto" hidden>
     <div class="choices" role="group" aria-label="Input" id="sources"><button type="button" data-source="d">Cohen’s <i>d</i></button><button type="button" data-source="raw">Means and SDs</button></div></div>
+  <p class="define within tr" hidden><b>Effect:</b> the mean score of a participant in condition 2 minus the mean score in condition 1, over an unlimited number of trials.</p>
+  <p class="define between tr" hidden><b>Mean score:</b> the mean of the scores of a participant over an unlimited number of trials.</p>
   <div id="rows"></div>
   <div class="row ci touch last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
@@ -757,11 +760,11 @@
   </div>
   <div class="tr" hidden>
     <div class="within">
-    <p>Each participant completes <i>m</i> trials in each of the two conditions. The true difference of a participant is the difference between the conditions with an unlimited number of trials. It varies across participants, with mean <i>Δ</i> and SD <i>τ</i>. The scores of one participant in one condition vary across trials, with SD <i>σ</i>. For reaction times with <i>Δ</i> = 20, <i>τ</i> = 40 and <i>σ</i> = 200 ms, one condition is on average 20 ms slower, this effect has an SD of 40 ms across participants, and the single reaction times of one participant in one condition have an SD of 200 ms. The observed difference of a participant then has the variance:</p>
+    <p>Each participant completes <i>m</i> trials in each of the two conditions. The effect of a participant is the mean score in condition 2 minus the mean score in condition 1, over an unlimited number of trials. In the population, the effect has mean <i>Δ</i> and SD <i>τ</i>. The scores of one participant in one condition have SD <i>σ</i> across trials. For reaction times with <i>Δ</i> = 20, <i>τ</i> = 40 and <i>σ</i> = 200 ms, the mean effect is 20 ms, 68% of the people have an effect between −20 and 60 ms, and the reaction times of one participant in one condition have an SD of 200 ms across trials. The effect that is observed with <i>m</i> trials then has the variance:</p>
     <div class="eq"><math displaystyle="true"><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow><mrow><mi>m</mi></mrow></mfrac></mrow></math></div>
     </div>
     <div class="between" hidden>
-    <p>Each participant completes <i>m</i> trials in one of the two conditions. The true score of a participant is the mean score with an unlimited number of trials. It varies across the participants of a group, with SD <i>τ</i>. The population means of the two groups differ by <i>Δ</i>. The scores of one participant vary across trials, with SD <i>σ</i>. For reaction times with <i>Δ</i> = 20, <i>τ</i> = 100 and <i>σ</i> = 200 ms, one group is on average 20 ms slower, the true mean reaction times have an SD of 100 ms across the participants of a group, and the single reaction times of one participant have an SD of 200 ms. The mean score of a participant then has the variance:</p>
+    <p>Each participant completes <i>m</i> trials in one of the two conditions. The mean score of a participant applies to an unlimited number of trials. In the population, the mean scores have SD <i>τ</i> within each group, and the means of the two groups differ by <i>Δ</i>. The scores of one participant have SD <i>σ</i> across trials. For reaction times with <i>Δ</i> = 20, <i>τ</i> = 100 and <i>σ</i> = 200 ms, one group is on average 20 ms slower, the mean reaction times of the participants within a group have an SD of 100 ms, and the reaction times of one participant have an SD of 200 ms across trials. The mean score that is observed with <i>m</i> trials then has the variance:</p>
     <div class="eq"><math displaystyle="true"><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><msup><mi>σ</mi><mn>2</mn></msup></mrow><mrow><mi>m</mi></mrow></mfrac></mrow></math></div>
     </div>
     <p>The power is the probability that the two-sided <i>t</i> test of the participants’ means is significant. The test statistic <i>T</i> follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940):</p>
@@ -773,7 +776,7 @@
     <div class="eq pair"><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></msqrt></mrow></math></div>
     </div>
     <p>More participants increase <i>δ</i> without limit. More trials increase <i>δ</i> to at most the value for <i>m</i> = ∞, which depends on <i>τ</i>.</p>
-    <p>The total time follows from the setup time per participant <i>c</i><sub>P</sub> and the time per trial <i>c</i><sub>T</sub>:</p>
+    <p>The total time follows from the time per participant excluding the trials <i>c</i><sub>P</sub> (for example, for the consent form and the instructions) and the time per trial <i>c</i><sub>T</sub>:</p>
     <div class="within">
     <div class="eq"><math displaystyle="true"><mrow><mtext>total time</mtext><mo>=</mo><mi>n</mi><mspace width="0.2em"/><mo stretchy="false">(</mo><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub><mo>+</mo><mn>2</mn><mi>m</mi><mspace width="0.2em"/><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
     </div>
@@ -783,7 +786,7 @@
     <p>For each whole number <i>m</i>, the smallest <i>n</i> with at least the chosen power is calculated. The table below the first graph gives the combination with the least total time. The curves in the graphs also use the values between the whole numbers.</p>
     <p>For a given total time, the variance of the observed difference between the means is lowest at:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>m</mi><mo>=</mo><mfrac><mrow><mi>σ</mi></mrow><mrow><mi>τ</mi></mrow></mfrac><mspace width="0.2em"/><msqrt><mrow><mfrac><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">P</mi></mrow></msub></mrow><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">T</mi></mrow></msub></mrow></mfrac></mrow></msqrt></mrow></math></div>
-    <p>This number of trials does not depend on <i>Δ</i>, <i>α</i>, the power or the total time. The least total time can be at a slightly different <i>m</i>, because <i>m</i> and <i>n</i> are whole numbers and <i>ν</i> depends on <i>n</i>. Without setup time, one trial <span class="within">per condition</span><span class="between" hidden>per participant</span> is best: for a given total number of trials, more participants give a lower variance (if <i>τ</i> &gt; 0).</p>
+    <p>This number of trials does not depend on <i>Δ</i>, <i>α</i>, the power or the total time. The least total time can be at a slightly different <i>m</i>, because <i>m</i> and <i>n</i> are whole numbers and <i>ν</i> depends on <i>n</i>. If <i>c</i><sub>P</sub> = 0, one trial <span class="within">per condition</span><span class="between" hidden>per participant</span> is best: for a given total number of trials, more participants give a lower variance (if <i>τ</i> &gt; 0).</p>
   </div>
   <div class="one pw" hidden>
     <p>Typical values: the first row gives the recommended range of the average correlation between the items, and 0.30 as a middle value (judgment). The second row gives the median correlation over 13 days for items, facets and domains of a personality questionnaire. The third row gives the reported range and its midpoint. The last two rows give the 25th, 50th and 75th percentile of the correlations in published meta-analyses. All values are correlations between observed scores, so they include the effect of measurement error.</p>
@@ -794,7 +797,7 @@
   <div class="within both pw cmp" hidden>
     <p>Typical values: the values of <i>d</i><sub>pop</sub> are the 25th, 50th and 75th percentile of the effect sizes in published meta-analyses. Both <i>d</i><sub>pop</sub> and <i>r</i><sub>pop</sub> apply to the mean scores of the participants, so both depend on the number of trials <i>m</i> per condition. The correlation between the mean scores equals the correlation between the true scores times the reliability of the mean scores (Spearman, 1904):</p>
     <div class="eq"><math displaystyle="true"><mrow><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><msup><mi>τ</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>ω</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false">)</mo><mspace width="0.2em"/><mfrac><mrow><msup><mi>ω</mi><mn>2</mn></msup></mrow><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mi>m</mi></mrow></mfrac></mrow></math></div>
-    <p>Here, <i>ω</i> is the SD of the true score across participants, <i>τ</i> is the SD of the true difference across participants, and <i>σ</i> is the SD of the score across trials of one participant. The table uses <i>ω</i> = 100, <i>τ</i> = 25 and <i>σ</i> = 200 ms for reaction time, and <i>ω</i> = 15, <i>τ</i> = 10 and <i>σ</i> = 20 for ratings. These values are a judgment.</p>
+    <p>A true score is the mean score of a participant in one condition over an unlimited number of trials. Here, <i>ω</i> is the SD of the true scores of the participants, <i>τ</i> is the SD of the difference between their two true scores, and <i>σ</i> is the SD of the scores of one participant across trials. The table uses <i>ω</i> = 100, <i>τ</i> = 25 and <i>σ</i> = 200 ms for reaction time, and <i>ω</i> = 15, <i>τ</i> = 10 and <i>σ</i> = 20 for ratings. These values are a judgment.</p>
   </div>
   <div class="within tr" hidden>
     <p>Typical values: the values for reaction time are the medians of the 9 Stroop, 6 Simon and 7 flanker data sets in Rouder et al. (2023). The values for ratings are a judgment.</p>
@@ -1569,11 +1572,11 @@
       pk1:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>1</sub>" },
       pk2:   { type: "k", value: "50",   label: "Participants <i>n</i><sub>2</sub>" },
       // participants versus trials
-      td:    { type: "x", value: "20",   label: "Assumed difference between the two population means&nbsp;<i>Δ</i>" },
-      tw:    { type: "y", value: "40",   label: "Assumed SD of the true difference across participants&nbsp;<i>τ</i>" },
-      tb:    { type: "y", value: "100",  label: "Assumed SD of the true score across participants&nbsp;<i>τ</i>" },
-      ts:    { type: "z", value: "200",  label: "Assumed SD of the score across trials of one participant&nbsp;<i>σ</i>" },
-      tf:    { type: "u", value: "5",    label: "Setup time per participant (minutes)" },
+      td:    { type: "x", value: "20",   label: `<span class="within">Assumed population mean of the effect&nbsp;<i>Δ</i></span><span class="between" hidden>Assumed difference between the population means of the two groups&nbsp;<i>Δ</i></span>` },
+      tw:    { type: "y", value: "40",   label: "Assumed population SD of the effect&nbsp;<i>τ</i>" },
+      tb:    { type: "y", value: "100",  label: "Assumed population SD of the participants’ mean scores&nbsp;<i>τ</i>" },
+      ts:    { type: "z", value: "200",  label: "Assumed SD of the scores of one participant across trials&nbsp;<i>σ</i>" },
+      tf:    { type: "u", value: "5",    label: "Time per participant, excluding the trials (minutes)" },
       tt:    { type: "v", value: "3",    label: "Time per trial (seconds)" }
     };
     const isSize = f => f.type === "n" || f.type === "k", isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
@@ -1710,10 +1713,10 @@
       d: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the reference difference as a number." },
       c: { ok: x => Math.abs(x) <= 100, text: () => "Enter Cohen’s d as a number from −100 to 100." },
       e: { ok: x => x >= 0 && x <= 100, text: () => "Enter Cohen’s d as a number from 0 to 100." },
-      x: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter the difference as a number from 0." },
-      y: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter the SD across participants as a number from 0." },
-      z: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter the SD across trials as a number above 0." },
-      u: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter the setup time as a number from 0." },
+      x: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter Δ as a number from 0." },
+      y: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter τ as a number from 0." },
+      z: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter σ as a number above 0." },
+      u: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter the time per participant as a number from 0." },
       v: { ok: x => x >= 0.001 && x <= 1e6, text: () => "Enter the time per trial as a number above 0." }
     };
 
@@ -1764,7 +1767,7 @@
       waiting.clear();
       if (topic === "corr" && !VISIBLE.one[view]) view = "ci";
       mode = view === "cmp" ? "both" : view === "tr" ? designs.trials : designs[topic];
-      if (view === "tr") respan();
+      if (view === "tr") { respan(); FIELDS.td.slider.setAttribute("aria-label", $("row-td").querySelector("label ." + mode).textContent); }
       for (const id in FIELDS) $("row-" + id).hidden = !fieldsNow().includes(id);
       const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw", "cmp", "tr"], view], [["one", "two", "between", "within"], mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
       for (const e of all(".corr, .mean, .byd, .byraw, .ci, .touch, .pw, .cmp, .tr, .one, .two, .between, .within"))
