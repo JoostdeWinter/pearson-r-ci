@@ -33,6 +33,7 @@
     .assume, .work, .box { margin-top: 20px; }
     .assume.cmp { margin-top: 28px; }
     .assume, .work section, .box { border: 1px solid var(--ink); }
+    .a-figure, .box, .assume { contain: content; } /* a change in one block does not affect the layout of the others */
     .in { padding: 16px; }
     .in > :last-child, .in > :last-child > :last-child { margin-bottom: 0; }
 
@@ -626,7 +627,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.3) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -716,7 +717,7 @@
         return A * alt(y) + sign * Math.pow(y / x, s) * direct(y);
       }
       return { hyper, C: (N - 2) * ratio / Math.sqrt(2 * Math.PI) };
-    }, 8);
+    }, 300);
 
     // In the integrals, advance the offset u from zeta to keep small steps accurate.
     function samplingDistribution(N, zeta) {
@@ -744,7 +745,7 @@
     }
 
     // Root of an increasing function: expand a bracket around x0, then Brent's method
-    function solveIncreasing(f, x0, step) {
+    function solveIncreasing(f, x0, step, precision = 1e-16) {
       let a = x0, fa = f(a), b = a, fb = fa, h = step;
       while (fb < 0) { a = b; fa = fb; b += h; fb = f(b); h *= 2; }
       while (fa > 0) { b = a; fb = fa; a -= h; fa = f(a); h *= 2; }
@@ -754,7 +755,7 @@
       for (let it = 0; it < 200; it++) {
         if (fb * fc > 0) { c = a; fc = fa; d = e = b - a; }
         if (Math.abs(fc) < Math.abs(fb)) { a = b; b = c; c = a; fa = fb; fb = fc; fc = fa; }
-        const tol = 2.3e-16 * Math.abs(b) + 1e-16, m = (c - b) / 2;
+        const tol = 2.3e-16 * Math.abs(b) + precision, m = (c - b) / 2;
         if (Math.abs(m) <= tol || fb === 0) return b;
         if (Math.abs(e) >= tol && Math.abs(fa) > Math.abs(fb)) {
           let p, q; const u = fb / fa;
@@ -800,19 +801,25 @@
     }
 
     // Two-sided p-value of a standard normal statistic: erfc(|z| / sqrt 2)
+    // erfc by the rational functions of W. J. Cody (Mathematics of Computation, 1969), accurate to about 16 digits
+    const poly = (c, x) => { let s = c[0]; for (let i = 1; i < c.length; i++) s = s * x + c[i]; return s; };
+    const ERF = [[1.85777706184603153e-1, 3.16112374387056560, 1.13864154151050156e2, 3.77485237685302021e2, 3.20937758913846947e3], [1, 2.36012909523441209e1, 2.44024637934444173e2, 1.28261652607737228e3, 2.84423683343917062e3]];
+    const ERFC1 = [[2.15311535474403846e-8, 5.64188496988670089e-1, 8.88314979438837594, 6.61191906371416295e1, 2.98635138197400131e2, 8.81952221241769090e2, 1.71204761263407058e3, 2.05107837782607147e3, 1.23033935479799725e3],
+      [1, 1.57449261107098347e1, 1.17693950891312499e2, 5.37181101862009858e2, 1.62138957456669019e3, 3.29079923573345963e3, 4.36261909014324716e3, 3.43936767414372164e3, 1.23033935480374942e3]];
+    const ERFC2 = [[1.63153871373020978e-2, 3.05326634961232344e-1, 3.60344899949804439e-1, 1.25781726111229246e-1, 1.60837851487422766e-2, 6.58749161529837803e-4], [1, 2.56852019228982242, 1.87295284992346725, 5.27905102951428412e-1, 6.05183413124413191e-2, 2.33520497626869185e-3]];
+    // P(|Z| > |z|), standard normal
     function pNormal(z) {
       const x = Math.abs(z) / Math.SQRT2;
-      if (x < 2.5) { // power series of erf
-        let term = x, sum = x;
-        for (let k = 1; k < 200; k++) { term *= -x * x / k; const add = term / (2 * k + 1); sum += add; if (Math.abs(add) < 1e-17 * Math.abs(sum)) break; }
-        return 1 - 2 / Math.sqrt(Math.PI) * sum;
-      }
-      let f = 0; // continued fraction of erfc
-      for (let k = 120; k >= 1; k--) f = k / 2 / (x + f);
-      return Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + f);
+      if (x <= 0.46875) return 1 - x * poly(ERF[0], x * x) / poly(ERF[1], x * x);
+      if (x > 27) return 0;
+      const a = Math.trunc(16 * x) / 16, e = Math.exp(-a * a) * Math.exp(-(x - a) * (x + a)); // exp(-x^2) without loss of digits
+      if (x <= 4) return e * poly(ERFC1[0], x) / poly(ERFC1[1], x);
+      const y = 1 / (x * x);
+      return e * (1 / Math.sqrt(Math.PI) - y * poly(ERFC2[0], y) / poly(ERFC2[1], y)) / x;
     }
 
-    // 6-point Gauss-Legendre rule on [0, 1]
+    // 3-point and 6-point Gauss-Legendre rules on [0, 1]
+    const G3 = { x: [0.1127016653792583, 0.5, 0.8872983346207417], w: [5 / 18, 8 / 18, 5 / 18] };
     const G6 = { x: [0.033765242898424, 0.169395306766868, 0.380690406958402, 0.619309593041598, 0.830604693233132, 0.966234757101576],
                  w: [0.085662246189585, 0.180380786524069, 0.233956967286346, 0.233956967286346, 0.180380786524069, 0.085662246189585] };
 
@@ -836,7 +843,7 @@
         return h * sum / 2;
       }
       return { g, upperPositive };
-    });
+    }, 1500);
 
     // Moving from x to x-h adds the area under the broader density on one panel.
     // The trapezoidal rule for the outer integral uses the narrower density.
@@ -871,7 +878,7 @@
         return sum;
       }
       return { probability, density };
-    });
+    }, 200);
 
     const differenceLaw = (n1, n2) => nullPair(Math.max(n1, n2), Math.min(n1, n2));
     const exactComparison = recent((r1, N1, r2, N2) => {
@@ -887,8 +894,8 @@
 
     // ===== Sample size for a given power =====
     // Critical values of the two-sided tests, on the scale of artanh r
-    const criticalZ = (N, alpha) => solveIncreasing(z => Math.log(alpha / 2) - Math.log(nullDistribution(N).upperPositive(z)), invNorm(1 - alpha / 2) / Math.sqrt(N - 2), 1 / Math.sqrt(N - 2));
-    const criticalDifference = (N1, N2, alpha) => { const se = Math.sqrt(1 / (N1 - 2) + 1 / (N2 - 2)); return solveIncreasing(d => Math.log(alpha) - Math.log(differenceLaw(N1, N2).probability(Math.max(0, d))), invNorm(1 - alpha / 2) * se, se); };
+    const criticalZ = recent((N, alpha) => solveIncreasing(z => Math.log(alpha / 2) - Math.log(nullDistribution(N).upperPositive(z)), invNorm(1 - alpha / 2) / Math.sqrt(N - 2), 1 / Math.sqrt(N - 2)), 1500);
+    const criticalDifference = recent((N1, N2, alpha) => { const se = Math.sqrt(1 / (N1 - 2) + 1 / (N2 - 2)); return solveIncreasing(d => Math.log(alpha) - Math.log(differenceLaw(N1, N2).probability(Math.max(0, d))), invNorm(1 - alpha / 2) * se, se); }, 1500);
 
     // Test of zero correlation, if the population correlation is r
     function powerOne(r, N, alpha) {
@@ -897,17 +904,17 @@
     }
 
     // Test of equal correlations, if the population correlations are r1 and r2
-    function powerTwo(r1, N1, r2, N2, alpha, c = criticalDifference(N1, N2, alpha)) {
+    function powerTwo(r1, N1, r2, N2, alpha, c = criticalDifference(N1, N2, alpha), graph = false) { // for the graph, larger steps are enough
       const [rl, L, rs, S] = N1 >= N2 ? [r1, N1, r2, N2] : [r2, N2, r1, N1], m = L - 2, z0 = Math.atanh(rl);
       // outer integral over the larger sample, which has the narrower density
-      const h = Math.min(0.23, 0.45 / Math.sqrt(m)), k = Math.ceil(Math.asinh(Math.sqrt(Math.expm1(92 / m))) / h);
-      const large = samplingDistribution(L, z0), small = samplingDistribution(S, Math.atanh(rs));
+      const h = Math.min(0.23, 0.45 / Math.sqrt(m)) * (graph ? 1.8 : 1), k = Math.ceil(Math.asinh(Math.sqrt(Math.expm1((graph ? 36 : 92) / m))) / h);
+      const large = samplingDistribution(L, z0), small = samplingDistribution(S, Math.atanh(rs)), rule = graph ? G3 : G6;
       function side(dir) { // probability that the smaller sample lies beyond the larger one by at least c, in one direction
         let z = z0 + dir * k * h + dir * c, tail = dir > 0 ? small.upperTail(z) : small.lowerTail(z), total = large.g(z0 + dir * k * h) * tail;
         for (let i = k - 1; i >= -k; i--) {
           z = z0 + dir * i * h + dir * c;
           let part = 0;
-          for (let j = 0; j < 6; j++) part += G6.w[j] * small.g(z + dir * h * G6.x[j]);
+          for (let j = 0; j < rule.x.length; j++) part += rule.w[j] * small.g(z + dir * h * rule.x[j]);
           tail += h * part;
           total += large.g(z0 + dir * i * h) * tail;
         }
@@ -964,15 +971,27 @@
 
     // Power of the two-sided t test: mean of P(|Z + delta| > critical t * s) over the distribution of s = sample SD / population SD.
     // With s = exp(x), the density of x is proportional to exp(df (x - (exp(2x) - 1) / 2)). The trapezoidal rule is very accurate for this function.
+    // They do not depend on delta, except for the step size, and are kept for the next value of delta.
+    const spreads = new Map();
     function powerT(delta, df, alpha) {
-      const c = tCritical(alpha, df), side = Math.sqrt(42 / df), h = Math.min(0.13, 0.5 / Math.sqrt(2 * df + delta * delta));
-      if (Math.abs(delta) > 10 + c * (1 + 10 / Math.sqrt(df))) return 1; // the difference from 1 is below 1e-20
-      let total = 0, sum = 0;
-      for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) {
-        const x = i * h, w = Math.exp(df * (x - Math.expm1(2 * x) / 2)), s = c * Math.exp(x);
-        total += w; sum += w * (below0(delta - s) + below0(-delta - s));
+      const fine = Math.max(0, Math.ceil(Math.log2((1 + delta * delta / (2 * df)) * (1 - 1e-12)))), key = df + "," + alpha + "," + fine;
+      let g = spreads.get(key);
+      if (!g) {
+        const c = tCritical(alpha, df), side = Math.sqrt(42 / df), h = Math.min(0.13, 0.5 / Math.sqrt(2 * df * 2 ** fine)), s = [], w = [];
+        let total = 0;
+        for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) {
+          const x = i * h, y = Math.exp(df * (x - Math.expm1(2 * x) / 2));
+          total += y;
+          if (y > 1e-19) { s.push(c * Math.exp(x)); w.push(y); }
+        }
+        g = { s: Float64Array.from(s), w: Float64Array.from(w, y => y / total), sure: 10 + c * (1 + 10 / Math.sqrt(df)) };
+        if (spreads.size > 3000) spreads.clear();
+        spreads.set(key, g);
       }
-      return Math.min(1, sum / total);
+      if (Math.abs(delta) > g.sure) return 1; // the difference from 1 is below 1e-20
+      let sum = 0;
+      for (let i = 0; i < g.s.length; i++) { const u = delta - g.s[i], v = -delta - g.s[i]; sum += g.w[i] * ((u > 9 ? 1 : below0(u)) + (v < -39 ? 0 : below0(v))); }
+      return Math.min(1, sum);
     }
     const spread = (d, alpha, target) => ((invNorm(1 - alpha / 2) + invNorm(target)) / d) ** 2; // 1 / (1/n1 + 1/n2) in the normal approximation
     const neededBetween = recent((d, alpha, target) => smallestSize(n => powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha), target, 2 * spread(d, alpha, target), 2));
@@ -1035,16 +1054,27 @@
       return { x, w };
     })(40);
 
+    // cubic interpolation at i + t between equally spaced points with values y and slopes d
+    const cubic = (y, d, i, t, h) => { const t2 = t * t, t3 = t2 * t; return (2*t3 - 3*t2 + 1) * y[i] + (t3 - 2*t2 + t) * h * d[i] + (3*t2 - 2*t3) * y[i + 1] + (t3 - t2) * h * d[i + 1]; };
     // Gauss-Legendre rule with 40 points on each of the panels between the cuts, for a density with its mode at 0 and a width of about 1.
     // smooth: the last panel ends where the function behaves like a root of the distance to hi.
     const CUTS = [-56, -28, -14, -7, -3, 0, 3, 7, 14, 28, 56];
+    function panel(f, a, b, smooth) {
+      let sum = 0;
+      for (let i = 0, len = b - a; i < 40; i++) { const x = GL40.x[i]; sum += GL40.w[i] * (smooth ? 2 * x * f(b - len * x * x) : f(a + len * x)); }
+      return sum * (b - a);
+    }
     function panels(f, lo, hi, smooth) {
       let sum = 0;
-      for (let j = 1; j < CUTS.length; j++) {
-        const a = Math.max(lo, CUTS[j - 1]), b = Math.min(hi, CUTS[j]), len = b - a;
-        if (len > 0) for (let i = 0; i < 40; i++) { const x = GL40.x[i]; sum += len * GL40.w[i] * (smooth && b === hi ? 2 * x * f(b - len * x * x) : f(a + len * x)); }
-      }
+      for (let j = 1; j < CUTS.length; j++) { const a = Math.max(lo, CUTS[j - 1]), b = Math.min(hi, CUTS[j]); if (b > a) sum += panel(f, a, b, smooth && b === hi); }
       return sum;
+    }
+    // integral of a fixed density from the left up to x: whole panels are calculated once
+    function accumulated(f) {
+      const whole = [0];
+      for (let j = 1; j < CUTS.length; j++) whole.push(whole[j - 1] + panel(f, CUTS[j - 1], CUTS[j]));
+      const all = x => { if (x <= CUTS[0]) return 0; let j = 1; while (j < CUTS.length && CUTS[j] <= x) j++; return whole[j - 1] + (j < CUTS.length ? panel(f, CUTS[j - 1], x) : 0); };
+      return { all, total: whole[CUTS.length - 1] };
     }
 
     // Distribution of the p-value among experiments in which the intervals touch, for equal population means and SDs.
@@ -1056,10 +1086,10 @@
       const s = c * tCritical(alpha, v1) / Math.sqrt(n1 * v1), k = c * tCritical(alpha, v2) / Math.sqrt(n2 * v2), K = Math.sqrt(df) * Math.hypot(s, k), phi0 = Math.atan2(s, k), psiMax = Math.max(phi0, right - phi0);
       const A = 1 + s * s, B = s * k, C = 1 + k * k, h = (v2 - v1) * B, m = 2 * v1 * C / (h + Math.hypot(h, 2 * Math.sqrt(v1 * v2 * A * C))), D = A * m * m + 2 * B * m + C, unit = Math.sqrt(1 / v1 + 1 / v2);
       const density = x => { const y = x * unit, e = Math.expm1(y); return Math.exp(v1 * y - df / 2 * Math.log1p(e * (A * m * m * (2 + e) + 2 * B * m) / D)); };
-      const place = phi => phi <= 0 ? -Infinity : phi >= right ? Infinity : Math.log(Math.tan(phi) / m) / unit, total = panels(density, -Infinity, Infinity);
-      const p = psi => pStudent(K * Math.cos(psi), df), F = psi => Math.min(1, panels(density, place(phi0 - psi), place(phi0 + psi)) / total);
+      const place = phi => phi <= 0 ? -Infinity : phi >= right ? Infinity : Math.log(Math.tan(phi) / m) / unit, { all, total } = accumulated(density);
+      const p = psi => pStudent(K * Math.cos(psi), df), F = psi => Math.min(1, (all(place(phi0 + psi)) - all(place(phi0 - psi))) / total);
       const solve = q => { let lo = 0, hi = psiMax; for (let i = 0; i < 52; i++) { const mid = (lo + hi) / 2; if (F(mid) < q) lo = mid; else hi = mid; } return (lo + hi) / 2; };
-      return { p, psi: solve, cumulative: x => { const c = tCritical(x, df) / K; return c >= 1 ? 0 : F(Math.min(psiMax, Math.acos(c))); } };
+      return { p, psi: solve, df, limit: 1, share: () => t => t >= K ? 0 : F(Math.min(psiMax, Math.acos(t / K))) }; // share: experiments with |t| of t or more
     }
 
     // Same participants: t^2 = tc^2 Q with Q = (cosh x + 1) / (cosh x - r), where x = ln(SD1 / SD2) and r is the sample correlation.
@@ -1072,18 +1102,39 @@
       // density of x, multiplied by the probability that Q is at least 1 + e
       const part = (x, e) => {
         const cosh1 = 2 * Math.sinh(x * unit / 2) ** 2, a = (1 + k) * cosh1, f = Math.exp(Math.log1p(a / A0) - (v + 1) / 2 * Math.log1p(a * (2 * A0 + a) / (low * high)));
-        if (e < 0 || f < 1e-300) return f;
+        if (e < 0 || f < 1e-20) return f;
         const minus = low + a, plus = high + a;
         if (v === 1) return f * plus / (minus + plus); // two participants: r is always -1 or 1, and Q = 1 for r = -1
         const u = plus * (2 - e * cosh1), w = minus * e * (2 + cosh1);
-        return u <= 0 ? 0 : f * (plus * betaDistribution(u / (u + w), w / (u + w), d, d + 1, lnB) + minus * betaDistribution(u / (u + w), w / (u + w), d + 1, d, lnB)) / (minus + plus);
+        if (u <= 0) return 0;
+        const a1 = u / (u + w), b1 = w / (u + w), first = betaDistribution(a1, b1, d, d + 1, lnB), second = first - Math.exp(d * Math.log(a1 * b1) - lnB) / d; // for beta(d + 1, d)
+        return f * (plus * first + minus * Math.max(0, second)) / (minus + plus);
       };
       const total = panels(x => part(x, -1), 0, Infinity), most = v === 1 ? panels(x => part(x, 0), 0, Infinity) / total : 1; // for two participants, the other samples have p = alpha
       const F = y => { const e = Math.exp(y); return e === 0 ? most : Math.min(1, panels(x => part(x, e), 0, 2 * Math.asinh(1 / Math.sqrt(e)) / unit, v > 1) / total); }; // P(p-value <= p(y)), y = ln(Q - 1)
+      // the same with 16 points per panel, for the figure and as a first estimate of a percentile
+      const quick = y => {
+        const e = Math.exp(y), hi = 2 * Math.asinh(1 / Math.sqrt(e)) / unit;
+        let sum = 0;
+        for (let j = CUTS.indexOf(0) + 1; j < CUTS.length && CUTS[j - 1] < hi; j++) {
+          const a = CUTS[j - 1], b = Math.min(hi, CUTS[j]), len = b - a, end = b === hi && v > 1;
+          let one = 0;
+          for (let i = 0; i < GL.x.length; i++) { const x = (1 + GL.x[i]) / 2; one += GL.w[i] / 2 * (end ? 2 * x * part(b - len * x * x, e) : part(a + len * x, e)); }
+          sum += len * one;
+          if (len * one < 1e-12 * sum) break;
+        }
+        return e === 0 ? most : Math.min(1, sum / total);
+      };
+      const place = q => solveIncreasing(z => quick(-z) - q, 0, 1, 1e-9);
       return {
-        p: y => pStudent(tc * Math.sqrt(1 + Math.exp(y)), v),
-        psi: q => q >= most ? -Infinity : -solveIncreasing(z => F(-z) - q, 0, 1),
-        cumulative: x => { if (x >= alpha) return 1; const t = tCritical(x, v) / tc; return F(Math.log((t - 1) * (t + 1))); }
+        p: z => pStudent(tc * Math.sqrt(1 + Math.exp(-z)), v), // z = -ln(Q - 1)
+        psi: q => q >= most ? Infinity : solveIncreasing(z => F(-z) - q, place(q), 1e-6),
+        df: v, limit: alpha * (1 - 1e-12), // p is at most alpha
+        share: () => { // for the figure: cubic interpolation between 56 points
+          const a = place(1e-5 * most), n = 56, h = (place((1 - 1e-5) * most) - a) / n, y = Array.from({ length: n + 1 }, (_, i) => quick(-(a + i * h)));
+          const d = y.map((_, i) => i < 2 || i > n - 2 ? (y[Math.min(n, i + 1)] - y[Math.max(0, i - 1)]) / (Math.min(n, i + 1) - Math.max(0, i - 1)) / h : (y[i - 2] - 8 * y[i - 1] + 8 * y[i + 1] - y[i + 2]) / (12 * h));
+          return t => { const z = -Math.log((t / tc - 1) * (t / tc + 1)), x = (z - a) / h; return !(x < n) ? most : x <= 0 ? 0 : cubic(y, d, Math.floor(x), x - Math.floor(x), h); };
+        }
       };
     }
 
@@ -1221,22 +1272,25 @@
         if (!RULES[f.type].ok(x)) { bad.push(id); text = text || RULES[f.type].text(); continue; }
         f.slider.value = isSize(f) ? sizeIndex(f.type, x) : x;
         fillSlider(f.slider);
-        if (isSize(f)) f.slider.setAttribute("aria-valuetext", String(x));
+        if (isSize(f)) mark(f.slider, "aria-valuetext", x);
       }
       if (!bad.length && "ro" in v) {
         if (v.kn === 2 && Math.abs(v.ro) !== 1) { bad.push("ro"); text = "With two participants, the observed correlation is always −1 or 1."; }
         else if (v.ro === 1 && v.s1 === v.s2) { bad.push("ro"); text = "The differences between the conditions are the same for all participants, so t cannot be calculated."; }
       }
-      for (const id in FIELDS) FIELDS[id].input.setAttribute("aria-invalid", bad.includes(id));
-      for (const b of all("[data-level]")) b.setAttribute("aria-pressed", Number(b.dataset.level) === level);
-      for (const b of all("[data-power]")) b.setAttribute("aria-pressed", Number(b.dataset.power) === power);
-      for (const b of all("[data-alpha]")) b.setAttribute("aria-pressed", Number(b.dataset.alpha) === sig);
-      $("error").textContent = text; $("error").hidden = !text;
+      for (const id in FIELDS) mark(FIELDS[id].input, "aria-invalid", bad.includes(id));
+      for (const b of all("[data-level]")) mark(b, "aria-pressed", Number(b.dataset.level) === level);
+      for (const b of all("[data-power]")) mark(b, "aria-pressed", Number(b.dataset.power) === power);
+      for (const b of all("[data-alpha]")) mark(b, "aria-pressed", Number(b.dataset.alpha) === sig);
+      if ($("error").textContent !== text) { $("error").textContent = text; $("error").hidden = !text; }
       return bad.length ? null : v;
     }
 
     // Each part of the page names in its class the topic, the analysis and the design to which it belongs
     function layout() {
+      for (const id in widths) delete widths[id];
+      for (const id of waiting.keys()) delete drawn[id];
+      waiting.clear();
       if (topic === "corr" && !VISIBLE.one[view]) view = "ci";
       mode = view === "cmp" ? "both" : designs[topic];
       for (const id in FIELDS) $("row-" + id).hidden = !VISIBLE[mode][view].includes(id);
@@ -1247,7 +1301,7 @@
       $("alpha-row").classList.toggle("last", view === "cmp");
       for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).setAttribute("aria-selected", x === view);
       for (const x of [...TOPICS.corr, ...TOPICS.mean]) $("tab-" + x).setAttribute("aria-selected", x === mode);
-      update();
+      moving = "open"; update(); moving = false;
     }
 
     // ===== Result =====
@@ -1263,19 +1317,35 @@
       if (!v) return;
       if (view === "pw") return topic === "mean" ? showNeededMeans(v) : showNeeded(v);
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
-      for (const e of all(".level")) e.textContent = lev;
+      if (shown.level !== lev) { shown.level = lev; for (const e of all(".level")) e.textContent = lev; }
       if (view === "touch") showTouching(v, alpha);
       else if (view === "cmp") showDesigns(v);
       else if (topic === "mean") showMeans(v, alpha);
       else if (mode === "one") showOne(v.r, v.n, v.ref, alpha);
       else showTwo(v, alpha);
-      stick();
     }
     // If the input is taller than the window, it stops at its lower edge while scrolling
     function stick() { const e = document.querySelector(".a-input"); e.style.setProperty("--stick", Math.min(12, innerHeight - e.offsetHeight - 12) + "px"); }
     function queueUpdate() {
       if (frame) return;
-      frame = requestAnimationFrame(() => { frame = 0; update(true); });
+      frame = requestAnimationFrame(() => { frame = 0; moving = true; update(true); moving = false; });
+    }
+
+    // A number or text is written only if it changes
+    const shown = {};
+    const put = (id, text) => { text = String(text); if (shown[id] !== text) { shown[id] = text; $(id).innerHTML = text.replace(/^([<>]) /, (_, c) => c === "<" ? "&lt; " : "&gt; "); } };
+    const mark = (e, name, value) => { if (e.getAttribute(name) !== String(value)) e.setAttribute(name, value); };
+    // While a slider moves, only the figures and tables on the screen are drawn. The others follow as soon as it rests.
+    let moving = false, timer = 0;
+    const waiting = new Map(), hiddenPart = new Set();
+    const offScreen = id => moving === "open" ? $(id).getBoundingClientRect().top > innerHeight : hiddenPart.has(id);
+    function draw(id, work) {
+      if (!moving || !offScreen(id)) { waiting.delete(id); return work(); }
+      waiting.set(id, work); clearTimeout(timer); timer = setTimeout(drawWaiting, moving === "open" ? 0 : 100);
+    }
+    function drawWaiting() { // one at a time, so that the page keeps responding
+      for (const [id, work] of waiting) { waiting.delete(id); work(); break; }
+      if (waiting.size) timer = setTimeout(drawWaiting, 0);
     }
 
     // Power analysis, with its own input
@@ -1284,15 +1354,15 @@
       const target = power / 100, text = sizeText;
       if (mode === "one") {
         const n = v.pr === 0 ? NaN : neededOne(Math.abs(v.pr), sig, target);
-        $("need-n").textContent = text(n);
-        drawPower(powerCurveOne(v.pr, sig), n, target, "Sample size N");
+        put("need-n", text(n));
+        drawPower(powerCurveOne, [v.pr, sig], n, target, "Sample size N");
         return;
       }
       const same = v.pr1 === v.pr2, equal = same ? NaN : neededEqual(v.pr1, v.pr2, sig, target);
-      $("need-2").textContent = text(same ? NaN : neededSecond(v.pr1, v.pn1, v.pr2, sig, target));
-      $("need-1").textContent = text(same ? NaN : neededSecond(v.pr2, v.pn2, v.pr1, sig, target));
-      $("equal").textContent = text(equal);
-      drawPower(powerCurveTwo(v.pr1, v.pr2, sig), equal, target, "Sample size N₁ = N₂");
+      put("need-2", text(same ? NaN : neededSecond(v.pr1, v.pn1, v.pr2, sig, target)));
+      put("need-1", text(same ? NaN : neededSecond(v.pr2, v.pn2, v.pr1, sig, target)));
+      put("equal", text(equal));
+      drawPower(powerCurveTwo, [v.pr1, v.pr2, sig], equal, target, "Sample size N₁ = N₂");
     }
 
     // Retain meaningful digits at the boundaries, even when tanh(z) rounds to 1.
@@ -1316,23 +1386,23 @@
     function showOne(r, N, ref, alpha) {
       const ci = exactCI(r, N, alpha), limits = [ci.lower, ci.upper], base = widthDecimals(ci.upper - ci.lower);
       const d = decimals(base, limits);
-      $("lower").textContent = bound(ci.zLower, d); $("upper").textContent = bound(ci.zUpper, d);
+      put("lower", bound(ci.zLower, d)); put("upper", bound(ci.zUpper, d));
       const f = N > 3 ? fisherCI(r, N, alpha) : null;
-      $("f-lower").textContent = f ? bound(f.zLower, d) : "—"; $("f-upper").textContent = f ? bound(f.zUpper, d) : "—";
+      put("f-lower", f ? bound(f.zLower, d) : "—"); put("f-upper", f ? bound(f.zUpper, d) : "—");
 
       const e = exactAgainst(r, N, ref), z = (Math.atanh(r) - Math.atanh(ref)) * Math.sqrt(N - 3);
-      $("p-one").innerHTML = pText(e.p, alpha);
+      put("p-one", pText(e.p, alpha));
       $("stat-one").innerHTML = N > 3 ? "&nbsp;=&nbsp;" + fixed(z, 6) : " (requires <i>N</i> above 3)";
-      $("p-one-fisher").innerHTML = N > 3 ? pText(pNormal(z), alpha) : "—";
+      put("p-one-fisher", N > 3 ? pText(pNormal(z), alpha) : "—");
 
-      if (changed("plot", r, N, alpha)) {
+      if (changed("plot", r, N, alpha)) draw("plot", () => {
         const cut = drawCorrelation({ id: "plot", k: "", r, N, ...ci });
         $("caption").innerHTML = `Distributions of <i>r</i> if <i>r</i><sub>pop</sub> equals a limit of the confidence interval. Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + CUT(cut);
-      }
-      if (changed("plot-ref", r, N, ref)) {
+      });
+      if (changed("plot-ref", r, N, ref)) draw("plot-ref", () => {
         const cut = drawReference(r, N, ref, e);
-        $("caption-ref").innerHTML = "Distribution of <i>r</i> if <i>r</i><sub>pop</sub> equals the reference correlation. The shaded area is the <i>p</i>-value." + CUT(cut);
-      }
+        put("caption-ref", "Distribution of <i>r</i> if <i>r</i><sub>pop</sub> equals the reference correlation. The shaded area is the <i>p</i>-value." + CUT(cut));
+      });
     }
 
     // Six decimals, and scientific notation below 0.001. More decimals if rounding would hide on which side of alpha the p-value lies.
@@ -1344,30 +1414,36 @@
       const [m, e] = write(k).split("e");
       return e ? `<span class="nb">${m} × 10<sup>${minus(e)}</sup></span>` : m;
     }
+    const clipped = [false, false];
     function showTwo(v, alpha) {
       const c1 = exactCI(v.r1, v.n1, alpha), c2 = exactCI(v.r2, v.n2, alpha), e = exactComparison(v.r1, v.n1, v.r2, v.n2);
       const base = Math.max(widthDecimals(c1.upper - c1.lower), widthDecimals(c2.upper - c2.lower));
       const d = decimals(base, [c1.lower, c1.upper, c2.lower, c2.upper]);
       [[v.r1, v.n1, c1], [v.r2, v.n2, c2]].forEach(([r, n, c], i) => {
         const k = i + 1; 
-        $("l" + k).textContent = bound(c.zLower, d); $("u" + k).textContent = bound(c.zUpper, d);
+        put("l" + k, bound(c.zLower, d)); put("u" + k, bound(c.zUpper, d));
       });
-      $("raw").textContent = fixed(v.r1 - v.r2, 6); $("scaled").textContent = bound(Math.atanh(v.r1) - Math.atanh(v.r2), 6);
-      $("p").innerHTML = pText(e.p, alpha);
+      put("raw", fixed(v.r1 - v.r2, 6)); put("scaled", bound(Math.atanh(v.r1) - Math.atanh(v.r2), 6));
+      put("p", pText(e.p, alpha));
       const f = v.n1 > 3 && v.n2 > 3 ? fisherTest(v.r1, v.n1, v.r2, v.n2) : null;
       $("stat").innerHTML = f ? "&nbsp;=&nbsp;" + fixed(f.z, 6) : " (requires both sample sizes above 3)";
-      $("p-fisher").innerHTML = f ? pText(f.p, alpha) : "—";
-      if (!changed("plot-1", v.r1, v.r2, v.n1, v.n2, alpha)) return;
-      const cut = [[v.r1, v.n1, c1, "₁"], [v.r2, v.n2, c2, "₂"]].map(([r, N, c, k], i) =>
-        drawCorrelation({ id: "plot-" + (i + 1), k, r, N, ...c }));
-      $("caption-r").innerHTML = `Distributions of <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub> if <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal a limit of their confidence interval. Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + CUT(cut[0] || cut[1]);
-      const cutD = drawDifference(v);
-      $("caption-d").innerHTML = 'Distribution of the scaled difference if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = 0</span>, which gives the largest <i>p</i>-value. The shaded area is this <i>p</i>-value.' + CUT(cutD);
+      put("p-fisher", f ? pText(f.p, alpha) : "—");
+      [[v.r1, v.n1, c1, "₁"], [v.r2, v.n2, c2, "₂"]].forEach(([r, N, c, k], i) => {
+        if (changed("plot-" + (i + 1), r, N, alpha)) draw("plot-" + (i + 1), () => {
+          clipped[i] = drawCorrelation({ id: "plot-" + (i + 1), k, r, N, ...c });
+          put("caption-r", `Distributions of <i>r</i><sub>1</sub> and <i>r</i><sub>2</sub> if <i>r</i><sub>pop,1</sub> and <i>r</i><sub>pop,2</sub> equal a limit of their confidence interval. Each shaded area is ${plain(+(50 * alpha).toPrecision(7))}%.` + CUT(clipped[0] || clipped[1]));
+        });
+      });
+      if (changed("plot-d", v.r1, v.r2, v.n1, v.n2)) draw("plot-d", () => {
+        const cutD = drawDifference(v);
+        put("caption-d", 'Distribution of the scaled difference if <span class="nb"><i>r</i><sub>pop,1</sub> = <i>r</i><sub>pop,2</sub> = 0</span>, which gives the largest <i>p</i>-value. The shaded area is this <i>p</i>-value.' + CUT(cutD));
+      });
     }
 
     // ===== Figures =====
     const FS = 16, LH = 22, colors = ["#0a4bff", "#e3000f"], green = "#00802b";
-    const figureWidth = id => Math.max(240, $(id).clientWidth || 480);
+    const widths = {}; // measured once, and again if the width of the page changes
+    const figureWidth = id => widths[id] ??= Math.max(240, $(id).clientWidth || 480);
     function show(id, W, H, content) {
       const svg = $(id); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
       svg.innerHTML = `<g font-size="${FS}" fill="#000">${content}</g>`;
@@ -1491,12 +1567,23 @@
       return c.top > 1.001 * c.peak;
     }
     // ===== Graph of the power for sample sizes up to 10,000, on a logarithmic axis =====
+    const rising = (sizes, f) => { let full = false; return sizes.map((n, i) => { const p = full ? 1 : f(n, i); if (p > 1 - 1e-9) full = true; return [n, p]; }); };
     const GRAPH_N = [...new Set(Array.from({ length: 56 }, (_, i) => Math.round(3 * (10000 / 3) ** (i / 55))))];
-    const powerCurveOne = recent((r, alpha) => GRAPH_N.map(N => [N, powerOne(r, N, alpha)]));
-    const graphCritical = recent(alpha => GRAPH_N.map(N => criticalDifference(N, N, alpha)));
-    const powerCurveTwo = recent((r1, r2, alpha) => GRAPH_N.map((N, i) => [N, powerTwo(r1, N, r2, N, alpha, graphCritical(alpha)[i])]));
-    function drawPower(points, n, target, title, first = 3, word = "required N") {
-      const W = Math.max(240, $("plot-p").clientWidth || 380), left = 74, right = 28, top = LH + 12, H = W < 420 ? 170 : 260, y0 = top + H;
+    const powerCurveOne = recent((r, alpha) => rising(GRAPH_N, N => powerOne(r, N, alpha)));
+    const KNOTS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 17, 22, 29, 38, 50, 65, 85, 110, 145, 190, 250, 330, 430, 560, 740, 970, 1270, 1670, 2190, 2870, 3760, 4930, 6470, 8480, 10000];
+    // cubic interpolation over ln N, for the graph
+    function between(points, sizes) {
+      const x = points.map(p => Math.log(p[0])), y = points.map(p => p[1]), last = x.length - 1;
+      const d = x.map((_, i) => { const a = Math.max(0, i - 1), b = Math.min(last, i + 1); if (b - a < 2) return (y[b] - y[a]) / (x[b] - x[a]); const h = x[i] - x[a], k = x[b] - x[i]; return ((y[i] - y[a]) / h * k + (y[b] - y[i]) / k * h) / (h + k); });
+      let i = 0;
+      return sizes.map(N => { const u = Math.log(N); while (i < last - 1 && x[i + 1] < u) i++; const h = x[i + 1] - x[i]; return [N, Math.min(1, cubic(y, d, i, (u - x[i]) / h, h))]; });
+    }
+    const powerCurveTwo = recent((r1, r2, alpha) => between(rising(KNOTS, N => powerTwo(r1, N, r2, N, alpha, criticalDifference(N, N, alpha), true)), GRAPH_N));
+    function drawPower(powerCurve, values, n, target, title, first = 3, word = "required N") {
+      if (changed("plot-p", title, ...values, n, target)) draw("plot-p", () => paintPower(powerCurve(...values), n, target, title, first, word));
+    }
+    function paintPower(points, n, target, title, first, word) {
+      const W = figureWidth("plot-p"), left = 74, right = 28, top = LH + 12, H = W < 420 ? 170 : 260, y0 = top + H;
       const X = N => left + Math.log(N / first) / Math.log(10000 / first) * (W - left - right), Y = p => y0 - p * H;
       let s = `<path d="M${left} ${top}V${y0}H${W - right}" fill="none" stroke="#000" stroke-width="2"/>`;
       for (let p = 0; p <= 100; p += 20) s += `<path d="M${left} ${Y(p / 100)}h-7" stroke="#000" stroke-width="2"/><text x="${left - 11}" y="${Y(p / 100) + 6}" text-anchor="end">${p}%</text>`;
@@ -1531,33 +1618,32 @@
       const seD = within ? Math.sqrt(((v.s1 - v.s2) ** 2 + 2 * v.s1 * v.s2 * (1 - v.ro)) / v.kn) : pooled * Math.sqrt(1 / v.k1 + 1 / v.k2);
       const D = v.m1 - v.m2, w = seD * tCritical(alpha, df), t = (D - v.dref) / seD;
       const d = widthDecimals(Math.min(...half, w));
-      for (const i of [0, 1]) { $("ml" + (i + 1)).textContent = score(M[i] - half[i], d); $("mu" + (i + 1)).textContent = score(M[i] + half[i], d); }
-      $("dl").textContent = score(D - w, d); $("du").textContent = score(D + w, d);
-      $("d-raw").textContent = score(D, 6); $("d-size").textContent = score(D / pooled, 6); $("d-t").textContent = score(t, 6); $("d-df").textContent = df;
-      $("d-p").innerHTML = pText(pStudent(t, df), alpha);
-      for (const e of all(".tail")) e.textContent = plain(+(50 * alpha).toPrecision(7));
+      for (const i of [0, 1]) { put("ml" + (i + 1), score(M[i] - half[i], d)); put("mu" + (i + 1), score(M[i] + half[i], d)); }
+      put("dl", score(D - w, d)); put("du", score(D + w, d));
+      put("d-raw", score(D, 6)); put("d-size", score(D / pooled, 6)); put("d-t", score(t, 6)); put("d-df", df);
+      put("d-p", pText(pStudent(t, df), alpha));
+      if (shown.tail !== alpha) { shown.tail = alpha; for (const e of all(".tail")) e.textContent = plain(+(50 * alpha).toPrecision(7)); }
 
-      if (!changed("plot-m1", mode, ...M, ...SD, ...n, v.ro, v.dref, alpha, scale, below)) return;
       // the same axis for both means, wider only if a limit lies outside it
       const wide = (x, usual) => Math.abs(x) <= Math.abs(usual) || x * usual < 0 ? usual : Math.sign(x) * niceUp(Math.abs(x));
       const axisM = [wide(Math.min(M[0] - half[0], M[1] - half[1]), below ? -1.2 * scale : -0.2 * scale), wide(Math.max(M[0] + half[0], M[1] + half[1]), 1.2 * scale)];
       const far = Math.max(Math.abs(D - w), Math.abs(D + w), Math.abs(v.dref)), high = far > scale ? niceUp(far) : scale;
-      for (const i of [0, 1]) drawLimits({ id: "plot-m" + (i + 1), k: ["₁", "₂"][i], obs: M[i], half: half[i], se: se[i], df: n[i] - 1, range: axisM, title: "Mean M" + ["₁", "₂"][i], name: "observed M" + ["₁", "₂"][i], small: true });
-      drawLimits({ id: "plot-dc", obs: D, half: w, se: seD, df, range: [-high, high], title: "Difference M₁ − M₂", name: "observed difference" });
-      drawCompared({ obs: D, ref: v.dref, se: seD, df, range: [-high, high] });
+      for (const i of [0, 1]) if (changed("plot-m" + (i + 1), M[i], half[i], se[i], n[i], ...axisM)) draw("plot-m" + (i + 1), () => drawLimits({ id: "plot-m" + (i + 1), k: ["₁", "₂"][i], obs: M[i], half: half[i], se: se[i], df: n[i] - 1, range: axisM, title: "Mean M" + ["₁", "₂"][i], name: "observed M" + ["₁", "₂"][i], small: true }));
+      if (changed("plot-dc", D, w, seD, df, high)) draw("plot-dc", () => drawLimits({ id: "plot-dc", obs: D, half: w, se: seD, df, range: [-high, high], title: "Difference M₁ − M₂", name: "observed difference" }));
+      if (changed("plot-dp", D, v.dref, seD, df, high)) draw("plot-dp", () => drawCompared({ obs: D, ref: v.dref, se: seD, df, range: [-high, high] }));
     }
     function showNeededMeans(v) {
       const target = power / 100, d = v.pd;
       if (mode === "within") {
         const n = d === 0 ? NaN : neededWithin(d, v.rp, sig, target);
-        $("need-kn").textContent = sizeText(n);
-        return drawPower(powerCurveWithin(d, v.rp, sig), n, target, "Participants n", 2, "required n");
+        put("need-kn", sizeText(n));
+        return drawPower(powerCurveWithin, [d, v.rp, sig], n, target, "Participants n", 2, "required n");
       }
       const equal = d === 0 ? NaN : neededBetween(d, sig, target);
-      $("need-k2").textContent = sizeText(d === 0 ? NaN : neededOther(d, v.pk1, sig, target));
-      $("need-k1").textContent = sizeText(d === 0 ? NaN : neededOther(d, v.pk2, sig, target));
-      $("need-k").textContent = sizeText(equal);
-      drawPower(powerCurveBetween(d, sig), equal, target, "Participants per group n₁ = n₂", 2, "required n");
+      put("need-k2", sizeText(d === 0 ? NaN : neededOther(d, v.pk1, sig, target)));
+      put("need-k1", sizeText(d === 0 ? NaN : neededOther(d, v.pk2, sig, target)));
+      put("need-k", sizeText(equal));
+      drawPower(powerCurveBetween, [d, sig], equal, target, "Participants per group n₁ = n₂", 2, "required n");
     }
 
     // ===== t test: figures =====
@@ -1606,31 +1692,27 @@
         `<path d="M${x} ${y + 8}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), W - halfWidth(text)), y, text) + label(clamp(X(o.ref), halfWidth(name), W - halfWidth(name)), LH - 4, name, green));
     }
     const GRAPH_K = [...new Set(Array.from({ length: 56 }, (_, i) => Math.round(2 * 5000 ** (i / 55))))];
-    const powerCurveBetween = recent((d, alpha) => GRAPH_K.map(n => [n, powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha)]));
-    const powerCurveWithin = recent((d, r, alpha) => GRAPH_K.map(n => [n, powerT(d * Math.sqrt(n / (2 - 2 * r)), n - 1, alpha)]));
+    const powerCurveBetween = recent((d, alpha) => rising(GRAPH_K, n => powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha)));
+    const powerCurveWithin = recent((d, r, alpha) => rising(GRAPH_K, n => powerT(d * Math.sqrt(n / (2 - 2 * r)), n - 1, alpha)));
 
     // ===== Touching confidence intervals: result and figures =====
     const Q = [0.025, 0.5, 0.975];
-    let lastTable = "";
     // for the overview tables, with fewer decimals on a phone
     const shortP = (p, digits) => p >= 0.001 || digits === 6 ? pText(p, 0) : `<span class="nb">${p.toExponential(digits).replace("e-", "&#8201;×&#8201;10<sup>−")}</sup></span>`;
     function showTouching(v, alpha) {
       const between = mode === "between";
-      $("touch-alpha").textContent = plain(alpha);
+      put("touch-alpha", plain(alpha));
       const D = between ? touchingDistribution(v.k1, v.k2, alpha) : touchingWithin(v.kn, v.rp, alpha), q = Q.map(x => D.p(D.psi(x)));
-      $("median").innerHTML = pText(q[1], 0); $("range").innerHTML = pText(q[0], 0) + " to " + pText(q[2], 0);
-      if (changed("plot-t", mode, v.k1, v.k2, v.kn, v.rp, level)) {
-        drawPicture(between ? [v.k1, v.k2] : [v.kn, v.kn], alpha, between ? "group " : "condition ");
-        drawDistribution(D, q, alpha);
-      }
-      const digits = innerWidth < 380 ? 1 : innerWidth < 640 ? 2 : 6, key = mode + level + digits; // room for four columns on a phone
-      if (lastTable === key) return;
-      lastTable = key;
-      if (between) $("sizes").innerHTML = [5, 10, 20, 50, 100, 1000].map(n => {
+      put("median", pText(q[1], 0)); put("range", pText(q[0], 0) + " to " + pText(q[2], 0));
+      if (changed("picture", mode, v.k1, v.k2, v.kn, level)) draw("picture", () => drawPicture(between ? [v.k1, v.k2] : [v.kn, v.kn], alpha, between ? "group " : "condition "));
+      if (changed("plot-t", mode, v.k1, v.k2, v.kn, v.rp, level)) draw("plot-t", () => drawDistribution(D, q, alpha));
+      const digits = innerWidth < 380 ? 1 : innerWidth < 640 ? 2 : 6, table = between ? "sizes" : "correlations"; // room for four columns on a phone
+      if (!changed(table, level, digits)) return;
+      if (between) draw(table, () => put(table, [5, 10, 20, 50, 100, 1000].map(n => {
         const E = touchingDistribution(n, n, alpha), s = Q.map(x => pText(E.p(E.psi(x)), 0));
         return `<tr><th scope="row">${n}</th><td class="num"><strong>${s[1]}</strong></td><td class="num">${s[0]} to ${s[2]}</td></tr>`;
-      }).join("");
-      else $("correlations").innerHTML = [10, 20, 50, 100].map(n => `<tr><th scope="row">${n}</th>${[0, 0.3, 0.5, 0.7].map(r => { const E = touchingWithin(n, r, alpha); return `<td class="num">${shortP(E.p(E.psi(0.5)), digits)}</td>`; }).join("")}</tr>`).join("");
+      }).join("")));
+      else draw(table, () => put(table, [10, 20, 50, 100].map(n => `<tr><th scope="row">${n}</th>${[0, 0.3, 0.5, 0.7].map(r => { const E = touchingWithin(n, r, alpha); return `<td class="num">${shortP(E.p(E.psi(0.5)), digits)}</td>`; }).join("")}</tr>`).join("")));
     }
     // two intervals that touch, with the widths that follow from the group sizes for equal SDs
     function drawPicture(n, alpha, word) {
@@ -1651,12 +1733,24 @@
     const BASE = { 90: 0.1, 95: 0.05, 99: 0.002, 99.5: 5e-4, 99.9: 2.5e-5 };
 
     // The curve gives the exact probability per step of 1.5 pixels
+    // For the figure: the two-sided critical value of t for p between low and high, from the cubic interpolation of ln p between 48 exact points
+    function quickCritical(df, low, high) {
+      const law = nullDistribution(df + 2), n = 48, a = Math.asinh(tCritical(high, df) / Math.sqrt(df)), h = (Math.asinh(tCritical(low, df) / Math.sqrt(df)) - a) / n, y = [], d = [];
+      for (let i = 0; i <= n; i++) { const p = 2 * law.upperPositive(a + i * h); y.push(Math.log(p)); d.push(-2 * law.g(a + i * h) / p); }
+      return p => {
+        const goal = Math.log(p);
+        let i = 0, k = n, lo = 0, hi = 1;
+        while (k - i > 1) { const m = (i + k) >> 1; if (y[m] >= goal) i = m; else k = m; }
+        for (let j = 0; j < 26; j++) { const t = (lo + hi) / 2; if (cubic(y, d, i, t, h) >= goal) lo = t; else hi = t; }
+        return Math.sqrt(df) * Math.sinh(a + (i + lo) * h);
+      };
+    }
     function drawDistribution(D, q, alpha) {
       const W = figureWidth("plot-t"), far = D.p(D.psi(0.99)), base = BASE[level], xmax = mode === "within" && far > 0.5 * alpha ? alpha : far > 0.95 * base ? niceUp(1.1 * far, [1, 2, 2.5, 5, 10]) : far > base / 10 ? base : niceUp(1.15 * far, [1, 2, 2.5, 5, 10]);
       if (!(xmax > 1e-200)) { show("plot-t", W, 60, `<text x="4" y="30">The p-values are too small to draw.</text>`); return; }
       const pow = xmax < 3e-4 ? Math.ceil(-Math.log10(xmax) - 1e-9) : 0, M = 10 ** pow, unit = pow ? ` (× 10<tspan dy="-6" font-size="12">−${pow}</tspan><tspan dy="6">)</tspan>` : "";
       const top = LH + 14, plotH = W < 420 ? 160 : 190, y0 = top + plotH;
-      const { X, svg } = valueAxis(W, y0, 0, xmax * M, "p-value" + unit), x0 = X(0), x1 = X(xmax * M), steps = Math.round((x1 - x0) / (mode === "between" ? 1.5 : 2.5)), P = x => D.cumulative(x), pts = [];
+      const { X, svg } = valueAxis(W, y0, 0, xmax * M, "p-value" + unit), x0 = X(0), x1 = X(xmax * M), steps = Math.round((x1 - x0) / (mode === "between" ? 1.5 : 2.5)), critical = quickCritical(D.df, xmax / steps, xmax), share = D.share(), P = x => x >= D.limit ? 1 : share(critical(x)), pts = [];
       let before = 0;
       for (let i = 1; i <= steps; i++) { const c = P(xmax * i / steps); pts.push([x0 + (i - 0.5) * (x1 - x0) / steps, c - before]); before = c; }
       const high = Math.max(...pts.map(p => p[1])), xy = pts.map(([x, h]) => [x, y0 - h / high * plotH]), last = xy.length - 1;
@@ -1682,8 +1776,8 @@
     }
     const lineOf = (points, color) => `<path d="${points.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2)).join("")}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`;
     const upLine = (P, x, text) => `<path d="M${x} ${P.top - 4}V${P.y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), P.W - halfWidth(text)), P.top - 12, text);
-    // points at most 3 pixels apart
-    const dense = pts => pts.flatMap(([x, y], i) => { if (!i) return [[x, y]]; const [a, b] = pts[i - 1], n = Math.ceil(Math.hypot(x - a, y - b) / 3); return Array.from({ length: n }, (_, k) => [a + (x - a) * (k + 1) / n, b + (y - b) * (k + 1) / n]); });
+    // points at most 5 pixels apart
+    const dense = pts => pts.flatMap(([x, y], i) => { if (!i) return [[x, y]]; const [a, b] = pts[i - 1], n = Math.ceil(Math.hypot(x - a, y - b) / 5); return Array.from({ length: n }, (_, k) => [a + (x - a) * (k + 1) / n, b + (y - b) * (k + 1) / n]); });
     // The name stands beside its own curve and nearer to it than to any other line. sides: above, below, left, right
     const measure = document.createElement("canvas").getContext("2d");
     const nameWidth = t => { measure.font = FS + "px Arial, Helvetica, sans-serif"; const [a, b] = t.split("ₚ"); let w = measure.measureText(a + (b || "")).width; if (b !== undefined) { measure.font = "12px Arial, Helvetica, sans-serif"; w += measure.measureText("pop").width; } return w; };
@@ -1705,7 +1799,7 @@
     const nameAt = (p, text, color) => label(p[0], p[1] + 6, text, color);
     // names of both designs, or one name if the curves cannot be told apart
     function nameBoth(P, between, within, walls) {
-      const D = dense(within), same = dense(between).every(([x, y]) => D.some(q => Math.abs(q[0] - x) < 3 && Math.abs(q[1] - y) < 5)), all4 = ["right", "left", "above", "below"];
+      const D = dense(within), same = dense(between).every(([x, y]) => D.some(q => Math.abs(q[0] - x) < 5 && Math.abs(q[1] - y) < 5)), all4 = ["right", "left", "above", "below"];
       if (same) { const p = placeName(P, "both designs", within, walls, [], ["below", "above", "right"]); return p ? nameAt(p, "both designs", "#000") : ""; }
       let a = placeName(P, "between", between, [within, ...walls], [], all4), b = placeName(P, "within", within, [between, ...walls], a ? [a] : [], all4);
       // no room beside a curve: both names in the free part of the graph, in the order of the curves
@@ -1724,28 +1818,27 @@
     const GRAPH_R = [...Array.from({ length: 29 }, (_, i) => (i - 19) / 20), ...Array.from({ length: 40 }, (_, i) => 0.5 + i / 100), ...Array.from({ length: 26 }, (_, i) => 1 - 0.1 * 0.84 ** i)]; // closer together near 1
     const withinOverR = recent((d, n, alpha) => [[-1, powerT(d * Math.sqrt(n) / 2, n - 1, alpha)], ...GRAPH_R.map(r => [r, powerT(withinDelta(d, n, r), n - 1, alpha)]), [1, d ? 1 : alpha]]);
     const GRAPH_D = [...new Set([...Array.from({ length: 39 }, (_, i) => i + 2), ...Array.from({ length: 45 }, (_, i) => Math.round(40 * 250 ** ((i + 1) / 45)))])];
-    const differences = recent((d, alpha) => { const b = GRAPH_D.map(n => powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha)); return SHOWN_R.map(r => GRAPH_D.map((n, i) => [n, 100 * (powerT(withinDelta(d, n, r), n - 1, alpha) - b[i])])); });
-    let lastPowerTable = "";
+    const differences = recent((d, alpha) => { const b = rising(GRAPH_D, n => powerT(d * Math.sqrt(n / 2), 2 * n - 2, alpha)); return SHOWN_R.map(r => rising(GRAPH_D, n => powerT(withinDelta(d, n, r), n - 1, alpha)).map(([n, p], i) => [n, 100 * (p - b[i][1])])); });
 
     function showDesigns(v) {
       const d = v.pd, n = v.kc, r = v.rp, b = powerT(d * Math.sqrt(n / 2), 2 * n - 2, sig), w = powerT(withinDelta(d, n, r), n - 1, sig);
-      $("c-total-b").textContent = 2 * n; $("c-total-w").textContent = n;
-      $("c-between").textContent = percent(b); $("c-within").textContent = percent(w); $("c-diff").textContent = fixed(100 * (w - b), 4);
-      $("c-equal").textContent = d ? fixed(equalPower(d, n, sig), 6) : "every value";
+      put("c-total-b", 2 * n); put("c-total-w", n);
+      put("c-between", percent(b)); put("c-within", percent(w)); put("c-diff", fixed(100 * (w - b), 4));
+      put("c-equal", d ? fixed(equalPower(d, n, sig), 6) : "every value");
 
-      if (changed("plot-cn", d, n, r, sig)) {
+      if (changed("plot-cn", d, n, r, sig)) draw("plot-cn", () => {
         const P = plotSize("plot-cn"), X = sizeX(P), Y = p => P.y0 - p / 100 * P.H, path = c => c.map(([m, p]) => [X(m), Y(100 * p)]), A = path(powerCurveBetween(d, sig)), B = path(powerCurveWithin(d, r, sig));
         const x = X(Math.min(n, 10000)), wall = [[[x, P.top], [x, P.y0]]];
         show("plot-cn", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [0, 20, 40, 60, 80, 100], "%", "Participants per condition n", "Power") + sizeTicks(P, X) + lineOf(A, colors[0]) + lineOf(B, colors[1]) +
           (n > 10000 ? label(P.W - halfWidth("chosen n > 10,000"), P.top - 12, "chosen n &gt; 10,000") : upLine(P, x, "chosen n")) + nameBoth(P, A, B, n > 10000 ? [] : wall));
-      }
-      if (changed("plot-cr", d, n, r, sig)) {
+      });
+      if (changed("plot-cr", d, n, r, sig)) draw("plot-cr", () => {
         const P = plotSize("plot-cr"), X = q => P.left + (q + 1) / 2 * (P.right - P.left), Y = p => P.y0 - p / 100 * P.H, A = [[X(-1), Y(100 * b)], [X(1), Y(100 * b)]], B = withinOverR(d, n, sig).map(([q, p]) => [X(q), Y(100 * p)]), x = X(r);
         let s = ""; const step = P.W < 420 ? 5 : 2;
         for (let i = -10; i <= 10; i += step) s += tick(X(i / 10), P.y0, fixed(i / 10, 1));
         show("plot-cr", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [0, 20, 40, 60, 80, 100], "%", "Population correlation rₚ", "Power") + s + lineOf(A, colors[0]) + lineOf(B, colors[1]) + upLine(P, x, "chosen rₚ") + nameBoth(P, A, B, [[[x, P.top], [x, P.y0]]]));
-      }
-      if (changed("plot-cd", d, sig)) {
+      });
+      if (changed("plot-cd", d, sig)) draw("plot-cd", () => {
         const P = plotSize("plot-cd", 12, [270, 330]), C = differences(d, sig), least = Math.min(...C[0].map(p => p[1])), low = Math.min(-20, 20 * Math.floor(least / 20)), high = C[3].some(p => p[1] > 79) ? 100 : 80, X = sizeX(P), Y = p => P.y0 - (p - low) / (high - low) * P.H, L = C.map(c => c.map(([m, p]) => [X(m), Y(p)]));
         const values = []; for (let y = low; y <= high; y += 20) values.push(y);
         const zero = [[P.left, Y(0)], [P.right, Y(0)]], taken = [];
@@ -1766,20 +1859,29 @@
         $("caption-cd").hidden = spots.every(Boolean); // names all lines if one has no name in the graph
         const names = spots.map((p, i) => p ? nameAt(p, texts[i], "#000") : "").join("");
         show("plot-cd", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, values, "", "Participants per condition n", "Percentage points") + sizeTicks(P, X) + s + names);
-      }
-      const key = d + "," + sig;
-      if (lastPowerTable === key) return;
-      lastPowerTable = key;
-      $("designs").innerHTML = [5, 10, 20, 50, 100, 200].map(m => { const q = powerT(d * Math.sqrt(m / 2), 2 * m - 2, sig); return `<tr><th scope="row">${m}</th>${SHOWN_R.map(c => `<td class="num">${fixed(100 * (powerT(withinDelta(d, m, c), m - 1, sig) - q), 4)}</td>`).join("")}</tr>`; }).join("");
+      });
+      if (changed("designs", d, sig)) draw("designs", () => { put("designs", [5, 10, 20, 50, 100, 200].map(m => { const q = powerT(d * Math.sqrt(m / 2), 2 * m - 2, sig); return `<tr><th scope="row">${m}</th>${SHOWN_R.map(c => `<td class="num">${fixed(100 * (powerT(withinDelta(d, m, c), m - 1, sig) - q), 4)}</td>`).join("")}</tr>`; }).join("")); });
     }
 
     // ===== Events =====
     for (const x of ["corr", "mean"]) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
     for (const x of ["ci", "touch", "pw", "cmp"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
     for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[x] = d; layout(); });
-    addEventListener("resize", () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
+    addEventListener("resize", () => { stick(); for (const id in widths) delete widths[id]; if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
+    if (window.IntersectionObserver) {
+      const watch = new IntersectionObserver(list => { for (const e of list) hiddenPart[e.isIntersecting ? "delete" : "add"](e.target.id); }, { rootMargin: "120px" });
+      for (const e of all(".a-figure svg, #sizes, #correlations, #designs")) watch.observe(e);
+    }
+    if (window.ResizeObserver) {
+      let wide = 0;
+      new ResizeObserver(() => { const w = document.querySelector("main").clientWidth; if (w === wide) return; wide = w; for (const id in widths) delete widths[id]; queueUpdate(); }).observe(document.querySelector("main"));
+      new ResizeObserver(stick).observe(document.querySelector(".a-input"));
+    }
     addEventListener("pageshow", e => { if (e.persisted) layout(); });
     layout();
+    // calculated in spare time after the start, so that the power analysis opens at once
+    const spare = [() => powerCurveOne(0.3, sig), () => powerCurveTwo(0.5, 0.3, sig), () => powerCurveBetween(0.5, sig), () => powerCurveWithin(0.5, 0.5, sig), () => differences(0.5, sig)];
+    (function next() { if (spare.length) setTimeout(() => { spare.shift()(); next(); }, 120); })();
 </script>
 </body>
 </html>

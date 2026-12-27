@@ -77,6 +77,7 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - **Touching confidence intervals:** compared with separate code for 440 designs. The largest difference in probability was 9.5 × 10⁻¹⁰. Simulations with 320,000,000 experiments with raw data agreed within sampling error for seven designs.
 
 ## Version history
+- **3.3 (2026):** faster calculations and drawing. All shown numbers are the same as in version 3.2.
 - **3.2 (2026):** the p-values for touching confidence intervals now apply to experiments in which the intervals touch. In versions 3.0 and 3.1, all combinations of sample SDs had the same frequency as among all experiments, and the means were placed such that the intervals touch. The difference is small for equal group sizes and large for unequal group sizes. Also in this version: observed correlations of −1 and 1 for the within-subjects *t* test, and a faster power analysis for two correlations.
 - **3.1 (2026):** comparison of the power of between-subjects and within-subjects designs.
 - **3.0 (2026):** *t* test for two means (between-subjects and within-subjects), with confidence intervals, p-value, power analysis, and the p-value if two confidence intervals touch.
@@ -88,7 +89,7 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.3) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
