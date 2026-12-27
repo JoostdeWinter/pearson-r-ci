@@ -108,13 +108,13 @@ The input is the assumed population mean of the four conditions, the population 
 
 Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
 
-## Multiple regression: correlated predictors
+## Multiple regression: multicollinearity
 The input is the assumed population correlation *r* between two predictors, their assumed population coefficients *b*1 and *b*2, the number of participants *n*, the significance level α, and the power. Both predictors have SD 1, the error has SD 1, and all variables are normally distributed.
 
 - **Coefficients:** the two-sided *t* test of a coefficient is the test of the partial correlation between this predictor and the outcome. The partial correlation in the sample has the exact distribution of *r* for one observation less (**Fisher, 1924; Hotelling, 1953**). The tool gives the power and the required *n* for each coefficient.
 - **Both predictors together:** the power and the required *n* of the *F* test, from the exact distribution of *R*² for normally distributed predictors (**Fisher, 1928**).
 - **Both together significant, but no single coefficient significant:** the exact probability of this result.
-- **Estimated coefficient:** its distribution, its SD, the share of estimates with the wrong sign, and the mean size of the significant estimates (**Gelman & Carlin, 2014**). The variance inflation factor is 1 / (1 − *r*²) (**Marquardt, 1970**).
+- **Estimated coefficients:** the ellipse that contains 95% of the pairs of estimates, the SD of an estimated coefficient, the correlation between both estimated coefficients (−*r*), and the probability of an estimate with the wrong sign. The variance inflation factor is 1 / (1 − *r*²) (**Marquardt, 1970**).
 
 Example: both coefficients 0.40, correlation 0.80 between the predictors, *n* = 50, α = 0.05 → power **36.8976%** for each coefficient and **99.3991%** for both together. In **29.4558%** of the samples, both together are significant, but no single coefficient. For 80% power, *n* = **142** is required for a coefficient, and *n* = **23** for both together. With uncorrelated predictors, these numbers are **55** and **36**.
 
@@ -150,6 +150,7 @@ The tool shows the expected outcomes of 1,000 tested hypotheses, and the share o
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **4.3 (2026):** corrected probability that both predictors together are significant while no single coefficient is. In version 4.2, this probability was incorrect for very strong effects with nearly perfectly correlated predictors and for *n* = 4, and its last decimals could be incorrect in other cases. Version 4.2 also gave incorrect values for the significant estimates (wrong sign and mean size) with large samples. These values are no longer included. New is a graph of both estimated coefficients together.
 - **4.2 (2026):** multiple regression with two predictors: the effect of the correlation between the predictors on the power, on the required number of participants, and on the estimated coefficients, and the effect of measurement error in a predictor.
 - **4.1 (2026):** the typical correlations between reaction-time trials now have seven decimals. With four decimals, the required number of trials differed by up to 1%, for example 830 in place of 822 trials for the flanker effect and a reliability of 0.80. Also in this version: Cronbach's alpha below −1, multivariate normality listed as an assumption for reliability, and correct results for extreme input on the page with participants and trials, which could stop responding in version 4.0.
 - **4.0 (2026):** reliability (confidence intervals of Cronbach's alpha and of intraclass correlations, the number of items or trials, and the effect of measurement error on correlations), and the share of significant findings that are true.
@@ -171,7 +172,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.3) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
@@ -196,8 +197,6 @@ Fisher, R. A. (1924). The distribution of the partial correlation coefficient. _
 Fisher, R. A. (1925). _Statistical methods for research workers_. Oliver and Boyd.
 
 Fisher, R. A. (1928). The general sampling distribution of the multiple correlation coefficient. _Proceedings of the Royal Society of London. Series A, 121_, 654–673. https://doi.org/10.1098/rspa.1928.0224
-
-Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing Type S (sign) and Type M (magnitude) errors. _Perspectives on Psychological Science, 9_, 641–651. https://doi.org/10.1177/1745691614551642
 
 Gignac, G. E., & Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. _Personality and Individual Differences, 102_, 74–78. https://doi.org/10.1016/j.paid.2016.06.069
 
