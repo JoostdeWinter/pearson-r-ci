@@ -77,6 +77,7 @@ The tool gives the exact power of a between-subjects and a within-subjects desig
 Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.05 → power **33.7939%** (between-subjects, 40 participants) and **56.4504%** (within-subjects, 20 participants). Both designs have equal power at a population correlation of **0.050915**.
 
 ## Version history
+- **3.6 (2026):** lighter sliders and figures, so that they move more smoothly. All shown numbers are the same as in version 3.5.
 - **3.5 (2026):** a switch that keeps two sample sizes equal, a button that sets the reference to 0, and faster drawing.
 - **3.4 (2026):** Cohen's *d* as input of the *t* test, with its exact confidence interval and p-value.
 - **3.3 (2026):** faster calculations and drawing. All shown numbers are the same as in version 3.2.
@@ -91,7 +92,7 @@ Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.0
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.5) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r and t test — confidence intervals (Version 3.6) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl

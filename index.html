@@ -75,13 +75,16 @@
 
     .row { display: grid; grid-template-columns: 1fr 100px; grid-template-rows: 38px; gap: 0 20px; align-items: center; margin-bottom: 8px; }
     .row input[type="text"] { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); }
-    /* slider with its own blue marker, because a phone otherwise draws a white one */
-    .row input[type="range"] { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; touch-action: pan-y;
-      --bar: linear-gradient(to right, var(--blue) calc(12px + var(--part, 0) * (100% - 24px)), #c4c4c4 0); }
-    .row input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--bar); }
-    .row input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--bar); }
-    .row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--blue); }
-    .row input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--blue); }
+    /* Slider. Its blue parts are only shifted and stretched, so that moving it needs no new layout and no repainting. The standard slider lies invisibly over it, for the keyboard and for screen readers. */
+    .slide { grid-column: 1 / -1; position: relative; height: 32px; cursor: pointer; touch-action: pan-y; contain: layout style; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .slide > * { position: absolute; pointer-events: none; }
+    .slide .bar { left: 0; right: 0; top: 12px; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--blue) 12px, #c4c4c4 0); }
+    .slide .done { left: 12px; width: calc(100% - 24px); top: 12px; height: 8px; background: var(--blue); transform-origin: 0 0; }
+    .slide .knob { left: 0; width: calc(100% - 24px); top: 4px; height: 24px; }
+    .slide:hover > div, .slide.on > div { will-change: transform; }
+    .slide .knob::before { content: ""; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); }
+    .slide input { left: 0; top: 0; width: 100%; height: 32px; margin: 0; opacity: 0; }
+    .slide:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
     input[aria-invalid="true"] { outline: 2px solid var(--red); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .nb { white-space: nowrap; }
@@ -684,7 +687,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.5) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test — confidence intervals</i> (Version 3.6) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -1095,13 +1098,13 @@
     const lnLower = (t, delta, df) => lnUpper(-t, -delta, df); // P(T <= t)
 
     // Values of s and their weights, for a step size that suits values of t and delta up to size. They are kept for the next step of a slider.
-    const spreadOf = recent((df, fine) => {
-      const side = Math.sqrt(42 / df), h = Math.min(0.13, 0.5 / Math.sqrt(2 * df * 2 ** fine)), s = [], w = [];
+    const spreadOf = recent((df, fine, figure) => {
+      const side = Math.sqrt((figure ? 18 : 42) / df), h = Math.min(0.13, (figure ? 0.95 : 0.5) / Math.sqrt(2 * df * 2 ** fine)), s = [], w = [];
       let total = 0;
-      for (let i = -Math.ceil((side + 42 / df) / h), end = Math.ceil(side / h); i <= end; i++) { const y = Math.exp(df * (i * h - Math.expm1(2 * i * h) / 2)); total += y; if (y > 1e-19) { s.push(Math.exp(i * h)); w.push(y); } }
+      for (let i = -Math.ceil((side + (figure ? 18 : 42) / df) / h), end = Math.ceil(side / h); i <= end; i++) { const y = Math.exp(df * (i * h - Math.expm1(2 * i * h) / 2)); total += y; if (y > (figure ? 1e-8 : 1e-19)) { s.push(Math.exp(i * h)); w.push(y); } }
       return { s: Float64Array.from(s), w: Float64Array.from(w, y => y / total) };
     }, 200);
-    const spreadFor = (df, size) => spreadOf(df, Math.max(0, Math.ceil(Math.log2(1 + size * size / (2 * df)))));
+    const spreadFor = (df, size, figure = false) => spreadOf(df, Math.max(0, Math.ceil(Math.log2(1 + size * size / (2 * df)))), figure);
 
     // Exact equal-tailed interval for the noncentrality: P(T >= t | lower) = alpha / 2 and P(T <= t | upper) = alpha / 2.
     // Newton's method, first on the scale of a normal distribution, on which the probability is almost linear.
@@ -1129,8 +1132,8 @@
     }, 50);
     // Density of T, for the figures
     function noncentralDensity(delta, df) {
-      const { s, w } = spreadFor(df, Math.abs(delta) + 6);
-      return t => { let sum = 0; for (let i = 0; i < s.length; i++) { const u = t * s[i] - delta, v = u * u; if (v < 60) sum += w[i] * s[i] * Math.exp(-v / 2); } return sum; };
+      const { s, w } = spreadFor(df, Math.abs(delta) + 6, true);
+      return t => { let sum = 0; for (let i = 0; i < s.length; i++) { const u = t * s[i] - delta, v = u * u; if (v < 40) sum += w[i] * s[i] * Math.exp(-v / 2); } return sum; };
     }
 
     // ===== Touching confidence intervals: distribution of the p-value =====
@@ -1324,7 +1327,7 @@
       const high = Math.max(Math.abs(m1), Math.abs(m2), 2 * s1, 2 * s2, Math.abs(d));
       if (!(high > 0) || !Number.isFinite(high)) return;
       scale = niceUp(high); below = m1 < 0 || m2 < 0;
-      for (const id in FIELDS) if (isScore(FIELDS[id])) [FIELDS[id].slider.min, FIELDS[id].slider.max, FIELDS[id].slider.step] = sliderRange(FIELDS[id]);
+      for (const id in FIELDS) if (isScore(FIELDS[id])) { [FIELDS[id].slider.min, FIELDS[id].slider.max, FIELDS[id].slider.step] = sliderRange(FIELDS[id]); FIELDS[id].place = NaN; }
     }
 
     // Two sample sizes that can be kept equal. The other one then takes over each new value.
@@ -1334,24 +1337,48 @@
       if (first && linked[first]) FIELDS[first === id ? PAIRS[id] : first].input.value = FIELDS[id].input.value;
     }
 
+    // Mouse, pen and finger. A finger that moves up or down scrolls the page and leaves the value as it is.
+    function drag(e, f, slide) {
+      let left = 0, travel = 1, shift = 0, active = false, from = null;
+      const place = x => { const [min, max, step] = [f.slider.min, f.slider.max, f.slider.step].map(Number), t = Math.min(1, Math.max(0, (x - shift - left - 12) / travel)); return Math.min(max, min + step * Math.round(t * (max - min) / step)); };
+      e.addEventListener("pointerdown", p => {
+        if (p.button || !p.isPrimary) return;
+        const box = e.getBoundingClientRect(), marker = box.left + 12 + (f.part || 0) * (box.width - 24);
+        left = box.left; travel = box.width - 24; shift = Math.abs(p.clientX - marker) <= 16 ? p.clientX - marker : 0;
+        from = p.pointerType === "touch" ? [p.clientX, p.clientY] : null; active = true;
+        e.setPointerCapture(p.pointerId); e.classList.add("on");
+        if (!from) { p.preventDefault(); f.slider.focus({ preventScroll: true }); slide(place(p.clientX)); }
+      });
+      e.addEventListener("pointermove", p => {
+        if (!active) return;
+        if (from) { const x = Math.abs(p.clientX - from[0]), y = Math.abs(p.clientY - from[1]); if (x < 4 || x < y) return; from = null; }
+        slide(place(p.clientX));
+      });
+      e.addEventListener("pointerup", p => { if (active && from) slide(place(p.clientX)); active = false; e.classList.remove("on"); });
+      e.addEventListener("pointercancel", () => { active = false; e.classList.remove("on"); });
+    }
+
     for (const id in FIELDS) {
       const f = FIELDS[id], row = document.createElement("div"), [min, max, step] = sliderRange(f);
       row.className = "row"; row.id = "row-" + id;
       const zero = ["ref", "dd", "dz", "dref"].includes(id), first = Object.keys(PAIRS).find(a => PAIRS[a] === id), letter = f.type === "n" ? "N" : "n";
       const button = zero ? `<button type="button" class="small">Set to 0</button>` : first ? `<button type="button" class="small" aria-pressed="false"><i>${letter}</i><sub>1</sub> = <i>${letter}</i><sub>2</sub></button>` : "";
       row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
-        `<input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" />`;
+        `<div class="slide"><div class="bar"></div><div class="done"></div><div class="knob"></div><input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" /></div>`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
       if (zero) { f.zero = row.querySelector(".small"); f.zero.addEventListener("click", () => { f.input.value = f.value; queueUpdate(); f.slider.focus({ preventScroll: true }); }); }
       if (first) { f.link = row.querySelector(".small"); f.link.addEventListener("click", () => { linked[first] = !linked[first]; follow(first); queueUpdate(); }); }
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
-      f.slider.addEventListener("input", () => {
-        fillSlider(f.slider);
-        const v = Number(f.slider.value);
-        f.input.value = isSize(f) ? SIZES[f.type][v] : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : 2);
-        follow(id); queueUpdate();
-      });
+      f.done = row.querySelector(".done"); f.knob = row.querySelector(".knob");
+      const slide = v => { // new value from the slider
+        const text = isSize(f) ? String(SIZES[f.type][v]) : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : 2);
+        if (f.input.value === text) return;
+        f.input.value = text; follow(id); queueUpdate();
+      };
+      f.slider.addEventListener("input", () => slide(Number(f.slider.value)));
+      f.slider.addEventListener("keydown", () => { if (frame) update(true); clearTimeout(rest); settle(); }); // the keys start from the value that is shown
+      drag(row.querySelector(".slide"), f, slide);
       f.input.addEventListener("input", () => { if (isScore(f)) rescale(); follow(id); queueUpdate(); });
       f.input.addEventListener("keydown", e => { // arrow keys step the value
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
@@ -1395,7 +1422,18 @@
     };
 
     // blue part of the slider, up to the marker
-    const fillSlider = s => { const part = ((s.value - s.min) / (s.max - s.min)).toFixed(4); if (s.part !== part) { s.part = part; s.style.setProperty("--part", part); } };
+// The marker moves at once. The standard slider under it follows when the marker rests.
+    const later = new Map();
+    let rest = 0;
+    function moveSlider(f, place) {
+      const s = f.slider, part = +((place - s.min) / (s.max - s.min)).toFixed(5), inside = Math.min(1, Math.max(0, part));
+      if (f.part !== inside) { f.part = inside; f.knob.style.transform = `translateX(${100 * inside}%)`; f.done.style.transform = `scaleX(${inside})`; }
+      if (f.place === place) return;
+      f.place = place; later.set(f, place); clearTimeout(rest);
+      if (moving === true) rest = setTimeout(settle, 120); else settle();
+    }
+    function settle() { for (const [f, place] of later) { f.slider.value = place; if (isSize(f)) f.slider.setAttribute("aria-valuetext", f.input.value); } later.clear(); }
+    let buttons = ""; // state of the buttons and of the marked errors
     function read() {
       const v = { level }, bad = [];
       let text = "";
@@ -1404,19 +1442,21 @@
         if (f.zero && (f.zero.disabled !== (x === 0))) f.zero.disabled = x === 0;
         if (!RULES[f.type].ok(x)) { bad.push(id); text = text || RULES[f.type].text(); continue; }
         const place = isSize(f) ? sizeIndex(f.type, x) : x;
-        if (Number(f.slider.value) !== place) f.slider.value = place;
-        fillSlider(f.slider);
-        if (isSize(f)) mark(f.slider, "aria-valuetext", x);
+        moveSlider(f, place);
       }
       if (!bad.length && "ro" in v) {
         if (v.kn === 2 && Math.abs(v.ro) !== 1) { bad.push("ro"); text = "With two participants, the observed correlation is always −1 or 1."; }
         else if (v.ro === 1 && v.s1 === v.s2) { bad.push("ro"); text = "The differences between the conditions are the same for all participants, so t cannot be calculated."; }
       }
-      for (const id in FIELDS) mark(FIELDS[id].input, "aria-invalid", bad.includes(id));
-      for (const first in PAIRS) mark(FIELDS[PAIRS[first]].link, "aria-pressed", linked[first]);
-      for (const b of all("[data-level]")) mark(b, "aria-pressed", Number(b.dataset.level) === level);
-      for (const b of all("[data-power]")) mark(b, "aria-pressed", Number(b.dataset.power) === power);
-      for (const b of all("[data-alpha]")) mark(b, "aria-pressed", Number(b.dataset.alpha) === sig);
+      const state = [bad, level, power, sig, ...Object.values(linked)].join();
+      if (state !== buttons) {
+        buttons = state;
+        for (const id in FIELDS) mark(FIELDS[id].input, "aria-invalid", bad.includes(id));
+        for (const first in PAIRS) mark(FIELDS[PAIRS[first]].link, "aria-pressed", linked[first]);
+        for (const b of all("[data-level]")) mark(b, "aria-pressed", Number(b.dataset.level) === level);
+        for (const b of all("[data-power]")) mark(b, "aria-pressed", Number(b.dataset.power) === power);
+        for (const b of all("[data-alpha]")) mark(b, "aria-pressed", Number(b.dataset.alpha) === sig);
+      }
       if ($("error").textContent !== text) { $("error").textContent = text; $("error").hidden = !text; }
       return bad.length ? null : v;
     }
@@ -1441,7 +1481,7 @@
     }
 
     // ===== Result =====
-    let counted = false, frame = 0;
+    let counted = false, frame = 0, stale = false;
     const drawn = {}; // a figure is drawn again only if its values change
     const changed = (id, ...values) => { const key = [figureWidth(id), ...values].join(","); return drawn[id] === key ? false : (drawn[id] = key, true); };
     const CUT = cut => cut ? " The highest part is cut off." : "";
@@ -1449,7 +1489,7 @@
       if (byUser === true && !counted && window.plausible) { counted = true; plausible("compute_clicked"); }
       if (frame) { cancelAnimationFrame(frame); frame = 0; }
       const v = read();
-      for (const e of all(".result")) e.classList.toggle("stale", !v);
+      if (stale !== !v) { stale = !v; for (const e of all(".result")) e.classList.toggle("stale", stale); }
       if (!v) return;
       if (view === "pw") return topic === "mean" ? showNeededMeans(v) : showNeeded(v);
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
@@ -1469,7 +1509,7 @@
 
     // A number or text is written only if it changes
     const shown = {};
-    const put = (id, text) => { text = String(text); if (shown[id] !== text) { shown[id] = text; $(id).innerHTML = text.replace(/^([<>]) /, (_, c) => c === "<" ? "&lt; " : "&gt; "); } };
+    const put = (id, text) => { text = String(text); if (shown[id] !== text) { shown[id] = text; const e = $(id), t = e.firstChild; if (!/[<>&]/.test(text)) { if (t && t === e.lastChild && t.nodeType === 3) t.data = text; else e.textContent = text; } else e.innerHTML = text.replace(/^([<>]) /, (_, c) => c === "<" ? "&lt; " : "&gt; "); } };
     const mark = (e, name, value) => { if (e.getAttribute(name) !== String(value)) e.setAttribute(name, value); };
     // While a slider moves, only the figures and tables on the screen are drawn. The others follow as soon as it rests.
     let moving = false, timer = 0;
@@ -1582,28 +1622,35 @@
     const figureWidth = id => widths[id] ??= Math.max(240, $(id).clientWidth || 480);
     // A figure keeps its elements. If it has the same elements as before, only the attributes and texts that differ are changed.
     const figures = {};
+    const tagOf = piece => piece.slice(0, piece.search(/[ >]/));
     function show(id, W, H, content) {
-      const svg = $(id), old = figures[id], kinds = [], attributes = [], texts = [];
+      const svg = $(id), old = figures[id], pieces = content.split("<"), changes = [];
       if (!old || old.W !== W || old.H !== H) { svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px"; }
-      for (const [, end, tag, list, text] of content.matchAll(/<(\/?)([a-zA-Z]+)([^>]*)>([^<]*)/g)) {
-        if (end) kinds.push("/"); else { kinds.push(tag); attributes.push(list); }
-        if (text) { kinds.push("#"); texts.push(text); }
+      let same = old && old.pieces.length === pieces.length;
+      for (let i = 1; same && i < pieces.length; i++) {
+        const a = old.pieces[i], b = pieces[i];
+        if (a === b) continue;
+        same = tagOf(a) === tagOf(b) && a.endsWith(">") === b.endsWith(">");
+        changes.push(i);
       }
-      const kind = kinds.join(" ");
-      if (!old || old.kind !== kind) {
+      if (!same) {
         svg.innerHTML = `<g font-size="${FS}" fill="#000">${content}</g>`;
-        const walk = document.createTreeWalker(svg, NodeFilter.SHOW_TEXT), leaves = [];
-        while (walk.nextNode()) leaves.push(walk.currentNode);
-        figures[id] = { W, H, kind, attributes, texts, leaves, nodes: [...svg.firstChild.querySelectorAll("*")] };
+        const elements = svg.firstChild.querySelectorAll("*"), walk = document.createTreeWalker(svg, NodeFilter.SHOW_TEXT), nodes = [], leaves = [];
+        let n = 0;
+        pieces.forEach((piece, i) => { if (i && piece[0] !== "/") nodes[i] = elements[n++]; if (i && !piece.endsWith(">")) { walk.nextNode(); leaves[i] = walk.currentNode; } });
+        figures[id] = { W, H, pieces, nodes, leaves };
         return;
       }
-      attributes.forEach((list, i) => {
-        if (list === old.attributes[i]) return;
-        for (const [part, name, value] of list.matchAll(/ ([\w-]+)="([^"]*)"/g)) if (!old.attributes[i].includes(part)) old.nodes[i].setAttribute(name, value);
-        for (const [, name] of old.attributes[i].matchAll(/ ([\w-]+)="/g)) if (!list.includes(` ${name}="`)) old.nodes[i].removeAttribute(name);
-      });
-      texts.forEach((text, i) => { if (text !== old.texts[i]) old.leaves[i].data = text.replaceAll("&gt;", ">").replaceAll("&lt;", "<"); });
-      Object.assign(old, { W, H, attributes, texts });
+      for (const i of changes) {
+        const a = old.pieces[i], b = pieces[i], [x, y] = [a.indexOf(">"), b.indexOf(">")], before = a.slice(0, x), now = b.slice(0, y);
+        if (before !== now) {
+          for (const [part, name, value] of now.matchAll(/ ([\w-]+)="([^"]*)"/g)) if (!before.includes(part)) old.nodes[i].setAttribute(name, value);
+          for (const [, name] of before.matchAll(/ ([\w-]+)="/g)) if (!now.includes(` ${name}="`)) old.nodes[i].removeAttribute(name);
+        }
+        const text = b.slice(y + 1);
+        if (text !== a.slice(x + 1)) old.leaves[i].data = text.replaceAll("&gt;", ">").replaceAll("&lt;", "<");
+      }
+      Object.assign(old, { W, H, pieces });
     }
     // subscripts: ₁, ₂, ₓ for "z" and ₚ for "pop"
     const subText = p => p.replace("ₓₚ", "z,pop").replace("ₓ", "z").replace("ₚ₁", "pop,1").replace("ₚ₂", "pop,2").replace("ₚ", "pop").replace("₁", "1").replace("₂", "2");
