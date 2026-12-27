@@ -1,4 +1,4 @@
-# Pearson r, t test and ANOVA
+# Exact statistics: correlation, t test, ANOVA, regression and reliability
 
 [**Live tool**](https://joostdewinter.github.io/pearson-r-ci/)  
 
@@ -171,7 +171,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 4.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.2) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl

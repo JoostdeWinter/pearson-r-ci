@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Pearson r, t test and ANOVA"
+title: "Exact statistics: correlation, t test, ANOVA, regression and reliability"
 message: "If you use this tool, please cite it using the metadata below."
 type: software
 authors:
@@ -12,7 +12,7 @@ version: "4.2"
 date-released: "2026-12-27"
 preferred-citation:
   type: software
-  title: "Pearson r, t test and ANOVA (web tool)"
+  title: "Exact statistics: correlation, t test, ANOVA, regression and reliability (web tool)"
   authors:
     - family-names: "de Winter"
       given-names: "J. C. F."
