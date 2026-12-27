@@ -1,13 +1,14 @@
-# Pearson r and t test
+# Pearson r, t test and ANOVA
 
 [**Live tool**](https://joostdewinter.github.io/pearson-r-ci/)  
 
-Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers two topics:
+Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers three topics:
 
 - **Pearson correlation:** one correlation, or the difference between two correlations.
 - ***t* test:** the difference between two means, for a between-subjects or a within-subjects design.
+- **ANOVA:** one or two factors, with between-subjects, repeated measures, and mixed designs, including interactions.
 
-Each topic has a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For two means, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages list typical effect sizes from published overviews.
+Each topic has a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages list typical effect sizes from published overviews.
 
 ## Pearson correlation: one correlation
 - **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
@@ -83,7 +84,27 @@ The tool gives the required number of participants for each number of trials, an
 
 Example (within-subjects): Δ = 20, τ = 40, σ = 200, 5 minutes per participant for consent, instructions, etc., 3 seconds per trial, α = 0.05, 80% power → least total time with *m* = **53** trials per condition and *n* = **63** participants. With 10 trials per condition, *n* = **191**. With an unlimited number of trials, *n* = **34**.
 
+## ANOVA: confidence interval and p-value
+The input is the observed *F*, the number of levels of factor A and factor B, and the number of participants. With two factors, the tested effect is main effect A, main effect B, or the interaction A × B.
+
+- **Exact p-value:** from the *F* distribution (**Fisher, 1925**).
+- **Exact confidence interval of the population partial η²:** from the noncentral *F* distribution (**Patnaik, 1949; Venables, 1975**). Partial η² is the variance of the effect divided by the sum of this variance and the error variance.
+- **Repeated measures:** *F* has exactly this distribution with sphericity, which means that all differences between the conditions have the same population SD (**Huynh & Feldt, 1970**).
+
+Example (between-subjects): *F* = 5.00, one factor with 3 levels, 20 participants per condition → degrees of freedom 2, 57, p = **0.009984**, partial η² = 0.149254, 95% CI = **[0.009900, 0.299978]**.
+
+## ANOVA: number of participants for a given power
+The input is the assumed population Cohen's *f*, the number of levels, the significance level α, and the power. A repeated measures or mixed design also needs the assumed population correlation between the conditions. The power follows from the noncentral *F* distribution.
+
+Example: *f* = 0.25, one factor with 3 levels, α = 0.05, 80% power → n = **53** per condition for a between-subjects design, and n = **28** for repeated measures with a population correlation of 0.50.
+
+## ANOVA: 2 × 2 interaction
+The input is the assumed population mean of the four conditions, the population SD, and the number of participants. The tool gives the exact power and the required number of participants for both main effects and the interaction. The interaction is the difference between B2 and B1 in A2, minus the difference between B2 and B1 in A1. With two levels per factor, each *F* test equals a two-sided *t* test, and sphericity is always met.
+
+Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
+
 ## Version history
+- **3.8 (2026):** ANOVA with one or two factors: between-subjects, repeated measures, and mixed designs, and the power for a 2 × 2 interaction.
 - **3.7 (2026):** participants versus trials, typical effect sizes, the power for the chosen sample sizes, and a tick box that keeps two sample sizes equal.
 - **3.6 (2026):** lighter sliders and figures, so that they move more smoothly. All shown numbers are the same as in version 3.5.
 - **3.5 (2026):** a switch that keeps two sample sizes equal, a button that sets the reference to 0, and faster drawing.
@@ -100,7 +121,7 @@ Example (within-subjects): Δ = 20, τ = 40, σ = 200, 5 minutes per participant
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Pearson r and t test (Version 3.7) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Pearson r, t test and ANOVA (Version 3.8) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
@@ -109,6 +130,8 @@ Joost de Winter, j.c.f.dewinter@tudelft.nl
 Brydges, C. R. (2019). Effect size guidelines, sample size calculations, and statistical power in gerontology. _Innovation in Aging, 3_, igz036. https://doi.org/10.1093/geroni/igz036
 
 Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues in objective scale development. _Psychological Assessment, 7_, 309–319. https://doi.org/10.1037/1040-3590.7.3.309
+
+Cohen, J. (1988). _Statistical power analysis for the behavioral sciences_ (2nd ed.). Lawrence Erlbaum Associates.
 
 Dang, J., King, K. M., & Inzlicht, M. (2020). Why are self-report and behavioral measures weakly correlated? _Trends in Cognitive Sciences, 24_, 267–269. https://doi.org/10.1016/j.tics.2020.01.007
 
@@ -122,9 +145,13 @@ Henry, S., Thielmann, I., Booth, T., & Mõttus, R. (2022). Test-retest reliabili
 
 Hotelling, H. (1953). New light on the correlation coefficient and its transforms. _Journal of the Royal Statistical Society. Series B (Methodological), 15_, 193–232. https://doi.org/10.1111/j.2517-6161.1953.tb00135.x
 
+Huynh, H., & Feldt, L. S. (1970). Conditions under which mean square ratios in repeated measurements designs have exact F-distributions. _Journal of the American Statistical Association, 65_, 1582–1589. https://doi.org/10.1080/01621459.1970.10481187
+
 Johnson, N. L., & Welch, B. L. (1940). Applications of the non-central t-distribution. _Biometrika, 31_, 362–389. https://doi.org/10.1093/biomet/31.3-4.362
 
 Lovakov, A., & Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. _European Journal of Social Psychology, 51_, 485–504. https://doi.org/10.1002/ejsp.2752
+
+Patnaik, P. B. (1949). The non-central χ²- and F-distributions and their applications. _Biometrika, 36_, 202–232. https://doi.org/10.1093/biomet/36.1-2.202
 
 Rouder, J. N., Kumar, A., & Haaf, J. M. (2023). Why many studies of individual differences with inhibition tasks may not localize correlations. _Psychonomic Bulletin & Review, 30_, 2049–2066. https://doi.org/10.3758/s13423-023-02293-3
 
@@ -133,3 +160,5 @@ Schäfer, T., & Schwarz, M. A. (2019). The meaningfulness of effect sizes in psy
 Spearman, C. (1904). The proof and measurement of association between two things. _American Journal of Psychology, 15_, 72–101. https://doi.org/10.2307/1412159
 
 Student. (1908). The probable error of a mean. _Biometrika, 6_, 1–25. https://doi.org/10.1093/biomet/6.1.1
+
+Venables, W. (1975). Calculation of confidence intervals for noncentrality parameters. _Journal of the Royal Statistical Society. Series B (Methodological), 37_, 406–412. https://doi.org/10.1111/j.2517-6161.1975.tb01554.x

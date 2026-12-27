@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pearson r and t test</title>
-  <meta name="description" content="Exact confidence intervals, p-values and required sample sizes for Pearson correlations and for the difference between two means (t test)." />
+  <title>Pearson r, t test and ANOVA</title>
+  <meta name="description" content="Exact confidence intervals, p-values and required sample sizes for Pearson correlations, for the difference between two means (t test) and for ANOVA." />
   <style>
     /* one font and one font size for the whole page, with approximations smaller and gray */
     :root { color-scheme: light; --ink:#000; --line:#bbb; --blue:#0a4bff; --red:#e3000f; }
@@ -145,9 +145,11 @@
     @media (max-width: 640px) { .typical tr > :nth-child(5):last-child { width: 66px; } .typical tr:has(> :nth-child(5)) > .num:not(:last-child) { width: 48px; } .typical .group th { overflow-wrap: normal; } }
     .typical .group:not(:first-child) > th { padding-top: 10px; }
     .pick { min-width: 52px; height: 28px; padding: 0 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .effects .num { width: 23%; padding-left: 8px; } .effects tbody th, .effects td, .dfs td { white-space: nowrap; }
+    .dfs { width: auto; margin: 0 0 14px; } .dfs :is(th, td) { padding: 5px 28px 5px 0; text-align: left; }
     .combos .num { width: 24%; }
     .grid .num { width: 15%; }
-    @media (max-width: 640px) { .grid :is(th, td):nth-child(even) { display: none; } .grid .num { width: 27%; } .combos .num { width: auto; padding-left: 8px; } .combos th { overflow-wrap: normal; } }
+    @media (max-width: 640px) { .grid :is(th, td):nth-child(even) { display: none; } .grid .num { width: 27%; } .effects .num { width: auto; padding-left: 8px; } .effects th { overflow-wrap: normal; } .effects tbody th { white-space: normal; } .dfs :is(th, td) { padding-right: 14px; } .combos .num { width: auto; padding-left: 8px; } .combos th { overflow-wrap: normal; } }
     .table-wrap { overflow: auto hidden; }
     .table-wrap table { margin-bottom: 20px; }
     @media (max-width: 640px) { .fifth, #correlations td { width: 21%; } .fifth:nth-child(n+4), #correlations td:nth-child(n+4) { width: 25%; } }
@@ -163,10 +165,11 @@
 </head>
 <body>
 <main>
-  <h1>Pearson <i>r</i> and <i>t</i> test</h1>
+  <h1>Pearson <i>r</i>, <i>t</i> test and ANOVA</h1>
   <div class="tabs views" role="tablist" aria-label="Topic">
     <button id="topic-corr" type="button" role="tab" aria-selected="true"><span>Pearson correlation</span></button>
     <button id="topic-mean" type="button" role="tab" aria-selected="false"><span><i>t</i> test</span></button>
+    <button id="topic-anova" type="button" role="tab" aria-selected="false"><span>ANOVA</span></button>
   </div>
   <div class="tabs views many" role="tablist" aria-label="Analysis">
     <button id="view-ci" type="button" role="tab" aria-selected="true"><span>Confidence interval and <span class="nb"><i>p</i>-value</span></span></button>
@@ -174,6 +177,7 @@
     <button id="view-pw" type="button" role="tab" aria-selected="false"><span>Power analysis</span></button>
     <button id="view-cmp" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Between versus within</span></button>
     <button id="view-tr" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Participants versus trials</span></button>
+    <button id="view-int" class="anova" type="button" role="tab" aria-selected="false" hidden><span>2 × 2 interaction</span></button>
   </div>
   <div class="tabs corr" role="tablist" aria-label="Number of correlations">
     <button id="tab-one" type="button" role="tab" aria-selected="true"><span>One correlation</span></button>
@@ -182,6 +186,11 @@
   <div class="tabs mean ci touch pw tr" role="tablist" aria-label="Design" hidden>
     <button id="tab-between" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
     <button id="tab-within" type="button" role="tab" aria-selected="false"><span>Within-subjects</span></button>
+  </div>
+  <div class="tabs anova" role="tablist" aria-label="Design" hidden>
+    <button id="tab-groups" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
+    <button id="tab-repeated" type="button" role="tab" aria-selected="false"><span>Repeated measures</span></button>
+    <button id="tab-mixed" type="button" role="tab" aria-selected="false"><span>Mixed</span></button>
   </div>
 
   <p class="assume one"><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent observations</span>.</p>
@@ -194,6 +203,9 @@
   <p class="assume within tr" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants and trials</span><span>, same participants in both conditions</span><span>, same SD across trials for all participants and conditions</span><span>, same effect during the whole session (no practice or fatigue)</span><span>, same effect for all stimuli</span>.</p>
   <p class="assume between tr" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants and trials</span><span>, different participants in the two groups</span><span>, same SD of the mean scores in both groups</span><span>, same SD across trials for all participants</span><span>, same effect during the whole session and for all stimuli</span>.</p>
 
+  <p class="assume groups" hidden><b>Assumptions:</b> <span>normally distributed scores</span><span>, independent participants</span><span>, different participants in all conditions</span><span>, equal population SDs</span><span>, equal numbers of participants</span>.</p>
+  <p class="assume repeated" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, same participants in all conditions</span><span class="ci">, sphericity (equal population SDs of all differences between conditions)</span><span class="pw int" hidden>, equal population SDs</span><span class="pw int" hidden>, equal population correlations between all conditions</span>.</p>
+  <p class="assume mixed" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, different participants for the levels of factor A</span><span>, same participants for all levels of factor B</span><span>, equal group sizes</span><span class="ci">, same population SDs and correlations in all groups</span><span class="ci">, sphericity (equal population SDs of all differences between the levels of factor B)</span><span class="pw int" hidden>, equal population SDs</span><span class="pw int" hidden>, equal population correlations between all levels of factor B</span>.</p>
   <div class="work cols">
   <div class="col">
   <section class="a-input">
@@ -203,12 +215,17 @@
     <div class="choices" role="group" aria-label="Input" id="sources"><button type="button" data-source="d">Cohen’s <i>d</i></button><button type="button" data-source="raw">Means and SDs</button></div></div>
   <p class="define within tr" hidden><b>Effect:</b> the mean score of a participant in condition 2 minus the mean score in condition 1, over an unlimited number of trials.</p>
   <p class="define between tr" hidden><b>Mean score:</b> the mean of the scores of a participant over an unlimited number of trials.</p>
+  <p class="define anova ci" hidden><b>Partial <i>η</i><sup>2</sup>:</b> the variance of the effect divided by the sum of this variance and the error variance.</p>
+  <div class="define anova pw" hidden><b>Cohen’s <i>f</i>:</b> the SD of <span class="when-main">the population means<span class="only-two"> of the levels of factor <span class="factor"></span></span></span><span class="when-int" hidden>what remains of the population means after subtraction of both main effects</span>, divided by the population SD of the scores within a condition.</div>
+  <p class="define anova int" hidden><b>Interaction:</b> the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>2</sub>, minus the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>1</sub>.</p>
   <div id="rows"></div>
+  <div class="only-two" hidden><div class="row anova ci pw" id="effect-row" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="effect-label">Effect: main effect A, main effect B or interaction A × B</span>
+    <div class="choices" role="group" aria-labelledby="effect-label" id="effects"><button type="button" data-effect="A">A</button><button type="button" data-effect="B">B</button><button type="button" data-effect="AB">A × B</button></div></div></div>
   <div class="row ci touch last" style="grid-template-rows:38px auto"><span id="level-label">Confidence level</span>
     <div class="choices" role="group" aria-labelledby="level-label" id="levels"></div></div>
-  <div id="alpha-row" class="row pw cmp tr" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i> (two-sided)</span>
+  <div id="alpha-row" class="row pw cmp tr int" style="grid-template-rows:38px auto" hidden><span id="alpha-label">Significance level <i>α</i><span class="corr mean"> (two-sided)</span></span>
     <div class="choices" role="group" aria-labelledby="alpha-label" id="alphas"></div></div>
-  <div class="row pw tr last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span></span>
+  <div class="row pw tr int last" style="grid-template-rows:auto auto;gap:4px 20px" hidden><span id="power-label"><span class="one">Statistical power for detecting a correlation significantly different from 0</span><span class="two" hidden>Statistical power for detecting a significant difference between the two correlations</span><span class="mean" hidden>Statistical power for detecting a significant difference between the two means</span><span class="anova" hidden>Statistical power for detecting a significant effect</span></span>
     <div class="choices" role="group" aria-labelledby="power-label" id="powers"></div></div>
   <p id="error" role="alert" hidden></p>
   </div>
@@ -400,6 +417,55 @@
   </div>
   </section>
 
+  <section class="a-figure anova ci" hidden>
+  <h2>Exact <span class="level"></span>% confidence interval for the population partial <i>η</i><sup>2</sup></h2>
+  <div class="in">
+  <svg id="plot-fe" class="result" role="img" aria-labelledby="caption-fe"></svg>
+  <table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody><tr class="main" aria-live="polite"><th scope="row">Population partial <i>η</i><sup>2</sup></th><td class="num" id="fe-lower"></td><td class="num" id="fe-upper"></td></tr></tbody>
+  </table>
+  <p id="caption-fe" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-figure anova ci" hidden>
+  <h2><i>p</i>-value</h2>
+  <div class="in">
+  <svg id="plot-fp" class="result" role="img" aria-labelledby="caption-fp"></svg>
+  <table class="result">
+    <tbody>
+      <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="fp-df"></td></tr>
+      <tr><th scope="row">Observed partial <i>η</i><sup>2</sup></th><td class="num wide" id="fp-eta"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row">Exact <i>p</i>-value</th><td class="num wide" id="fp-p"></td></tr>
+    </tbody>
+  </table>
+  <p id="caption-fp" class="result"></p>
+  </div>
+  </section>
+
+  <section class="a-figure anova int" hidden>
+  <h2>Assumed population means</h2>
+  <div class="in">
+  <svg id="plot-im" class="result" role="img" aria-label="Population mean for each combination of factor A and factor B"></svg>
+  </div>
+  </section>
+
+  <section class="a-figure anova int" hidden>
+  <h2>Power for the main effects A and B, and the interaction A × B</h2>
+  <div class="in">
+  <svg id="plot-ip" class="result" role="img" aria-label="Power for both main effects and the interaction, for each number of participants"></svg>
+  <table class="result effects">
+    <thead><tr><td></td><th scope="col" class="num">Difference</th><th scope="col" class="num">Power for <span class="nb"><i>n</i> = <span id="int-n"></span></span></th><th scope="col" class="num"><i>n</i> for <span class="nb"><span class="target"></span>% power</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Main effect A</th><td class="num" id="int-dA"></td><td class="num" id="int-pA"></td><td class="num need-num" id="int-nA"></td></tr>
+      <tr><th scope="row">Main effect B</th><td class="num" id="int-dB"></td><td class="num" id="int-pB"></td><td class="num need-num" id="int-nB"></td></tr>
+      <tr><th scope="row">Interaction <span class="nb">A × B</span></th><td class="num" id="int-dAB"></td><td class="num" id="int-pAB"></td><td class="num need-num" id="int-nAB"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
+
   <section class="a-figure tr" hidden>
   <h2>Participants and trials for <span class="target"></span>% power</h2>
   <div class="in">
@@ -423,7 +489,7 @@
   </section>
 
   <section class="a-figure pw" hidden>
-  <h2><span class="one">Required sample size</span><span class="two" hidden>Power and required sample sizes</span><span class="between" hidden>Power and required number of participants</span><span class="within" hidden>Required number of participants</span></h2>
+  <h2><span class="one">Required sample size</span><span class="two" hidden>Power and required sample sizes</span><span class="between" hidden>Power and required number of participants</span><span class="within" hidden>Required number of participants</span><span class="anova" hidden>Required number of participants</span></h2>
   <div class="in">
   <svg id="plot-p" class="result" role="img" aria-label="Statistical power for each sample size"></svg>
   <table class="one pw result" hidden>
@@ -445,12 +511,30 @@
       <tr class="free" hidden><th scope="row">Required <i>n</i><sub>1</sub> for <span class="target"></span>% power, if <i>n</i><sub>2</sub> = <span id="need-k1-2"></span></th><td class="num wide need-num" id="need-k1"></td></tr>
     </tbody>
   </table>
+  <table class="anova pw result" hidden>
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="groups">Participants per condition <i>n</i></span><span class="repeated" hidden>Participants <i>n</i></span><span class="mixed" hidden>Participants per group <i>n</i></span></th><td class="num wide" id="need-f"></td></tr>
+      <tr class="groups mixed"><th scope="row">Total number of participants</th><td class="num wide" id="need-ft"></td></tr>
+    </tbody>
+  </table>
   <table class="within pw result" hidden>
     <tbody><tr class="main" aria-live="polite"><th scope="row"><i>n</i></th><td class="num wide" id="need-kn"></td></tr></tbody>
   </table>
   </div>
   </section>
 
+  <section class="a-typical anova pw" hidden>
+  <h2>Typical values of <i>f</i><sub>pop</sub></h2>
+  <div class="in">
+  <table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Conventions for a small, medium and large effect (Cohen, 1988)</th><td class="num"><button type="button" class="pick" data-set="pf=0.10">0.10</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.25">0.25</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.40">0.40</button></td></tr>
+      <tr><th scope="row">Two levels, social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pf=0.08">0.08</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.18">0.18</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.33">0.33</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  </section>
   <section class="a-typical one pw" hidden>
   <h2>Typical values of <i>r</i><sub>pop</sub></h2>
   <div class="in">
@@ -805,6 +889,90 @@
   <div class="between tr" hidden>
     <p>Typical values: all values are a judgment.</p>
   </div>
+  <div class="anova ci pw" hidden>
+    <p>Factor A has <i>a</i> levels and factor B has <i>b</i> levels.<span class="groups repeated"> With one factor, <i>b</i> = 1.</span> <span class="groups">Each condition has <i>n</i> participants.</span><span class="repeated" hidden>Each of the <i>n</i> participants completes all conditions.</span><span class="mixed" hidden>Each level of factor A has <i>n</i> participants, who complete all levels of factor B.</span> The test statistic <i>F</i> is the mean square of the effect divided by the mean square of the error. Its degrees of freedom are:</p>
+    <div class="groups">
+    <table class="dfs">
+      <thead><tr><td></td><th scope="col"><i>ν</i><sub>1</sub></th><th scope="col"><i>ν</i><sub>2</sub></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Factor A</th><td><i>a</i> − 1</td><td><i>a</i> <i>b</i> (<i>n</i> − 1)</td></tr>
+        <tr class="only-two" hidden><th scope="row">Factor B</th><td><i>b</i> − 1</td><td><i>a</i> <i>b</i> (<i>n</i> − 1)</td></tr>
+        <tr class="only-two" hidden><th scope="row">Interaction <span class="nb">A × B</span></th><td>(<i>a</i> − 1)(<i>b</i> − 1)</td><td><i>a</i> <i>b</i> (<i>n</i> − 1)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="repeated" hidden>
+    <table class="dfs">
+      <thead><tr><td></td><th scope="col"><i>ν</i><sub>1</sub></th><th scope="col"><i>ν</i><sub>2</sub></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Factor A</th><td><i>a</i> − 1</td><td>(<i>a</i> − 1)(<i>n</i> − 1)</td></tr>
+        <tr class="only-two" hidden><th scope="row">Factor B</th><td><i>b</i> − 1</td><td>(<i>b</i> − 1)(<i>n</i> − 1)</td></tr>
+        <tr class="only-two" hidden><th scope="row">Interaction <span class="nb">A × B</span></th><td>(<i>a</i> − 1)(<i>b</i> − 1)</td><td>(<i>a</i> − 1)(<i>b</i> − 1)(<i>n</i> − 1)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="mixed" hidden>
+    <table class="dfs">
+      <thead><tr><td></td><th scope="col"><i>ν</i><sub>1</sub></th><th scope="col"><i>ν</i><sub>2</sub></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Factor A</th><td><i>a</i> − 1</td><td><i>a</i> (<i>n</i> − 1)</td></tr>
+        <tr class="only-two" hidden><th scope="row">Factor B</th><td><i>b</i> − 1</td><td><i>a</i> (<i>b</i> − 1)(<i>n</i> − 1)</td></tr>
+        <tr class="only-two" hidden><th scope="row">Interaction <span class="nb">A × B</span></th><td>(<i>a</i> − 1)(<i>b</i> − 1)</td><td><i>a</i> (<i>b</i> − 1)(<i>n</i> − 1)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="anova ci" hidden>
+    <p>Without an effect in the population, <i>F</i> follows an <i>F</i> distribution with these degrees of freedom (Fisher, 1925). The <i>p</i>-value is the probability of the observed <i>F</i> or a higher value. The observed partial <i>η</i><sup>2</sup> is:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mfrac><mrow><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><mi>F</mi></mrow><mrow><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mspace width="0.2em"/><mi>F</mi><mo>+</mo><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub></mrow></mfrac></mrow></math></div>
+    <p>With an effect in the population, <i>F</i> follows a noncentral <i>F</i> distribution with noncentrality <i>λ</i> (Patnaik, 1949):</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>λ</mi><mo>=</mo><mi>a</mi><mspace width="0.2em"/><mi>b</mi><mspace width="0.2em"/><mi>n</mi><mspace width="0.2em"/><mfrac><mrow><msubsup><mi>η</mi><mrow><mi mathvariant="normal">p</mi><mo>,</mo><mtext>pop</mtext></mrow><mn>2</mn></msubsup></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi>η</mi><mrow><mi mathvariant="normal">p</mi><mo>,</mo><mtext>pop</mtext></mrow><mn>2</mn></msubsup></mrow></mfrac></mrow></math></div>
+    <p>The lower limit is the population partial <i>η</i><sup>2</sup> for which the observed <i>F</i> or a higher value has probability (100% − <span class="level"></span>%) / 2. The upper limit is the population partial <i>η</i><sup>2</sup> for which the observed <i>F</i> or a lower value has this probability (Venables, 1975). If no value above 0 meets this condition, the limit is 0. The lower limit is therefore above 0 only if the <i>p</i>-value is below (100% − <span class="level"></span>%) / 2.</p>
+  </div>
+  <div class="repeated mixed ci" hidden>
+    <p><span class="repeated">With</span><span class="mixed" hidden>For factor B and the interaction, with</span> sphericity, <i>F</i> has exactly this distribution (Huynh &amp; Feldt, 1970). Sphericity is always met <span class="repeated">for an effect with <i>ν</i><sub>1</sub> = 1</span><span class="mixed" hidden>if factor B has two levels</span>.</p>
+  </div>
+  <div class="anova pw" hidden>
+    <p>The power is the probability that <i>F</i> is significant, if the population Cohen’s <i>f</i> equals the assumed value <i>f</i><sub>pop</sub>. The test statistic <i>F</i> then follows a noncentral <i>F</i> distribution with noncentrality <i>λ</i> (Patnaik, 1949):</p>
+    <div class="eq"><math displaystyle="true"><mrow><mtext>power</mtext><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>F</mi><mo>≥</mo><msub><mi>F</mi><mrow><msub><mi>ν</mi><mrow><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>ν</mi><mrow><mn>2</mn></mrow></msub><mo>,</mo><mn>1</mn><mo>−</mo><mi>α</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+    <div class="groups">
+    <div class="eq"><math displaystyle="true"><mrow><mi>λ</mi><mo>=</mo><mi>a</mi><mspace width="0.2em"/><mi>b</mi><mspace width="0.2em"/><mi>n</mi><mspace width="0.2em"/><msubsup><mi>f</mi><mtext>pop</mtext><mn>2</mn></msubsup></mrow></math></div>
+    </div>
+    <div class="repeated" hidden>
+    <div class="eq"><math displaystyle="true"><mrow><mi>λ</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mspace width="0.2em"/><mi>b</mi><mspace width="0.2em"/><mi>n</mi><mspace width="0.2em"/><msubsup><mi>f</mi><mtext>pop</mtext><mn>2</mn></msubsup></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></mfrac></mrow></math></div>
+    </div>
+    <div class="mixed" hidden>
+    <p>Factor A:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>λ</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mspace width="0.2em"/><mi>b</mi><mspace width="0.2em"/><mi>n</mi><mspace width="0.2em"/><msubsup><mi>f</mi><mtext>pop</mtext><mn>2</mn></msubsup></mrow><mrow><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.2em"/><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></mfrac></mrow></math></div>
+    <p>Factor B and interaction A × B:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>λ</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mspace width="0.2em"/><mi>b</mi><mspace width="0.2em"/><mi>n</mi><mspace width="0.2em"/><msubsup><mi>f</mi><mtext>pop</mtext><mn>2</mn></msubsup></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></mfrac></mrow></math></div>
+    </div>
+    <p>The smallest <i>n</i> with at least the chosen power is calculated, up to 1,000,000. For a factor with two levels, <i>f</i> equals half of Cohen’s <i>d</i>.</p>
+    <p class="repeated mixed" hidden>Equal SDs and equal correlations imply sphericity, with which <i>F</i> has exactly this distribution (Huynh &amp; Feldt, 1970).</p>
+    <p>Typical values: the first row gives the conventions of Cohen (1988). The second row gives half of the 25th, 50th and 75th percentile of Cohen’s <i>d</i> in published meta-analyses.</p>
+  </div>
+  <div class="anova int" hidden>
+    <p>The main effect of factor A is the mean of A<sub>2</sub> minus the mean of A<sub>1</sub>, and the main effect of factor B is the mean of B<sub>2</sub> minus the mean of B<sub>1</sub>. The interaction is the difference between two differences:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mo stretchy="false">(</mo><msub><mi>μ</mi><mrow><mn>22</mn></mrow></msub><mo>−</mo><msub><mi>μ</mi><mrow><mn>21</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>μ</mi><mrow><mn>12</mn></mrow></msub><mo>−</mo><msub><mi>μ</mi><mrow><mn>11</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+    <p>Here, the first number is the level of factor A and the second number is the level of factor B. With two levels per factor, each <i>F</i> test equals a two-sided <i>t</i> test. The test statistic follows a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom and noncentrality <i>δ</i> (Johnson &amp; Welch, 1940). In the equations, <i>Δ</i> is the difference in the table and <i>σ</i> is the population SD.</p>
+    <div class="groups">
+    <div class="eq"><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mn>4</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></div>
+    <p>Main effects A and B, and interaction A × B:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow><mrow><mi>σ</mi></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mspace width="0.2em"/><mi>σ</mi></mrow></mfrac></mrow></math></div>
+    </div>
+    <div class="repeated" hidden>
+    <div class="eq"><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math></div>
+    <p>Main effects A and B, and interaction A × B:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow><mrow><mi>σ</mi><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></msqrt></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mspace width="0.2em"/><mi>σ</mi><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></msqrt></mrow></mfrac></mrow></math></div>
+    </div>
+    <div class="mixed" hidden>
+    <div class="eq"><math displaystyle="true"><mrow><mi>ν</mi><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></div>
+    <p>Main effect A, main effect B and interaction A × B:</p>
+    <div class="eq pair"><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow><mrow><mi>σ</mi><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>+</mo><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></msqrt></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow><mrow><mi>σ</mi><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></msqrt></mrow></mfrac></mrow></math></div>
+    <div class="eq"><math displaystyle="true"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mspace width="0.2em"/><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mspace width="0.2em"/><mi>σ</mi><mspace width="0.2em"/><msqrt><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mtext>pop</mtext></mrow></msub></mrow></msqrt></mrow></mfrac></mrow></math></div>
+    </div>
+    <p>For the same difference, <i>δ</i> of the interaction is half of <i>δ</i> of <span class="groups repeated">a main effect</span><span class="mixed" hidden>main effect B</span>. The interaction then needs about four times as many participants.</p>
+  </div>
   <div class="mean touch" hidden>
   <p>The confidence interval of a mean <i>M</i> follows from Student’s <i>t</i> distribution with <i>n</i> − 1 degrees of freedom (Student, 1908), where <i>α</i> is 1 minus the confidence level:</p>
   <div class="eq"><math displaystyle="true"><mrow><mi>M</mi><mo>±</mo><mi>w</mi><mo>,</mo><mspace width="1.2em"/><mi>w</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace width="0.2em"/><mfrac><mtext>SD</mtext><msqrt><mi>n</mi></msqrt></mfrac></mrow></math></div>
@@ -868,20 +1036,25 @@
   <div class="refs">
     <p class="mean pw cmp" hidden>Brydges, C. R. (2019). Effect size guidelines, sample size calculations, and statistical power in gerontology. <i>Innovation in Aging, 3</i>, igz036. <a href="https://doi.org/10.1093/geroni/igz036">https://doi.org/10.1093/geroni/igz036</a></p>
     <p class="one pw" hidden>Clark, L. A., &amp; Watson, D. (1995). Constructing validity: Basic issues in objective scale development. <i>Psychological Assessment, 7</i>, 309–319. <a href="https://doi.org/10.1037/1040-3590.7.3.309">https://doi.org/10.1037/1040-3590.7.3.309</a></p>
+    <p class="anova pw" hidden>Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2nd ed.). Lawrence Erlbaum Associates.</p>
     <p class="one pw" hidden>Dang, J., King, K. M., &amp; Inzlicht, M. (2020). Why are self-report and behavioral measures weakly correlated? <i>Trends in Cognitive Sciences, 24</i>, 267–269. <a href="https://doi.org/10.1016/j.tics.2020.01.007">https://doi.org/10.1016/j.tics.2020.01.007</a></p>
     <p class="corr ci">Fisher, R. A. (1921). On the “probable error” of a coefficient of correlation deduced from a small sample. <i>Metron, 1</i>, 3–32. <a href="http://hdl.handle.net/2440/15169">http://hdl.handle.net/2440/15169</a></p>
-    <p class="two between ci touch" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
+    <p class="two between groups repeated mixed ci touch" hidden>Fisher, R. A. (1925). <i>Statistical methods for research workers</i>. Oliver and Boyd.</p>
     <p class="one pw" hidden>Gignac, G. E., &amp; Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. <i>Personality and Individual Differences, 102</i>, 74–78. <a href="https://doi.org/10.1016/j.paid.2016.06.069">https://doi.org/10.1016/j.paid.2016.06.069</a></p>
     <p class="one pw" hidden>Henry, S., Thielmann, I., Booth, T., &amp; Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. <i>PLoS ONE, 17</i>, e0262465. <a href="https://doi.org/10.1371/journal.pone.0262465">https://doi.org/10.1371/journal.pone.0262465</a></p>
     <p class="corr">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
+    <p class="repeated mixed ci pw" hidden>Huynh, H., &amp; Feldt, L. S. (1970). Conditions under which mean square ratios in repeated measurements designs have exact <i>F</i>-distributions. <i>Journal of the American Statistical Association, 65</i>, 1582–1589. <a href="https://doi.org/10.1080/01621459.1970.10481187">https://doi.org/10.1080/01621459.1970.10481187</a></p>
     <p class="mean ci pw cmp tr" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
-    <p class="one between within both pw cmp" hidden>Lovakov, A., &amp; Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. <i>European Journal of Social Psychology, 51</i>, 485–504. <a href="https://doi.org/10.1002/ejsp.2752">https://doi.org/10.1002/ejsp.2752</a></p>
+    <p class="anova int" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
+    <p class="one between within both groups repeated mixed pw cmp" hidden>Lovakov, A., &amp; Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. <i>European Journal of Social Psychology, 51</i>, 485–504. <a href="https://doi.org/10.1002/ejsp.2752">https://doi.org/10.1002/ejsp.2752</a></p>
+    <p class="anova ci pw" hidden>Patnaik, P. B. (1949). The non-central <i>χ</i><sup>2</sup>- and <i>F</i>-distributions and their applications. <i>Biometrika, 36</i>, 202–232. <a href="https://doi.org/10.1093/biomet/36.1-2.202">https://doi.org/10.1093/biomet/36.1-2.202</a></p>
     <p class="within tr" hidden>Rouder, J. N., Kumar, A., &amp; Haaf, J. M. (2023). Why many studies of individual differences with inhibition tasks may not localize correlations. <i>Psychonomic Bulletin &amp; Review, 30</i>, 2049–2066. <a href="https://doi.org/10.3758/s13423-023-02293-3">https://doi.org/10.3758/s13423-023-02293-3</a></p>
     <p class="within both pw cmp" hidden>Spearman, C. (1904). The proof and measurement of association between two things. <i>American Journal of Psychology, 15</i>, 72–101. <a href="https://doi.org/10.2307/1412159">https://doi.org/10.2307/1412159</a></p>
     <p class="between pw" hidden>Schäfer, T., &amp; Schwarz, M. A. (2019). The meaningfulness of effect sizes in psychological research: Differences between sub-disciplines and the impact of potential biases. <i>Frontiers in Psychology, 10</i>, 813. <a href="https://doi.org/10.3389/fpsyg.2019.00813">https://doi.org/10.3389/fpsyg.2019.00813</a></p>
     <p class="within ci touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
     <p class="between touch" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
     <p class="between ci byraw" hidden>Student. (1908). The probable error of a mean. <i>Biometrika, 6</i>, 1–25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></p>
+    <p class="anova ci" hidden>Venables, W. (1975). Calculation of confidence intervals for noncentrality parameters. <i>Journal of the Royal Statistical Society. Series B (Methodological), 37</i>, 406–412. <a href="https://doi.org/10.1111/j.2517-6161.1975.tb01554.x">https://doi.org/10.1111/j.2517-6161.1975.tb01554.x</a></p>
   </div>
   </div>
   </section>
@@ -889,7 +1062,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Pearson r and t test</i> (Version 3.7) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Pearson r, t test and ANOVA</i> (Version 3.8) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -1187,14 +1360,14 @@
 
     // Smallest size with at least the target power, searched from an approximation
     const MAX_N = 1e9;
-    function smallestSize(powerAt, target, start, least = 3) {
-      let high = Math.min(MAX_N, Math.max(least, Math.round(start))), low = high, step = 1;
+    function smallestSize(powerAt, target, start, least = 3, most = MAX_N) {
+      let high = Math.min(most, Math.max(least, Math.round(start))), low = high, step = 1;
       if (powerAt(high) >= target) {
         while (low > least && powerAt(low = Math.max(least, high - step)) >= target) { high = low; step *= 2; }
         if (high === least || low === high) return high;
       } else do {
-        if (high === MAX_N) return Infinity;
-        low = high; high = Math.min(MAX_N, high + step); step *= 2;
+        if (high === most) return Infinity;
+        low = high; high = Math.min(most, high + step); step *= 2;
       } while (powerAt(high) < target);
       while (high - low > 1) { const mid = Math.floor((low + high) / 2); if (powerAt(mid) >= target) high = mid; else low = mid; }
       return high;
@@ -1281,6 +1454,70 @@
     // Population correlation at which both designs have the same power. With delta the noncentrality of the between-subjects design
     // and delta exp(z) that of the within-subjects design, 1 - r = exp(-2z).
     const equalPower = recent((d, n, alpha) => { const delta = d * Math.sqrt(n / 2), target = lnMiss(delta, 2 * n - 2, alpha); return -Math.expm1(-2 * solveIncreasing(z => target - lnMiss(delta * Math.exp(z), n - 1, alpha), 0.5 / n, 0.5 / n)); });
+
+    // ===== F distribution and noncentral F distribution =====
+    // With F = (v2 / v1) x / (1 - x), x has a beta distribution with parameters v1 / 2 and v2 / 2.
+    // Error of Stirling's formula for ln z!, and x ln(x / m) + m - x without loss of digits if x is close to m
+    const stirling = z => { let e = 0; for (; z < 16; z++) e += (z + 0.5) * Math.log1p(1 / z) - 1; const u = 1 / (z * z); return e + (1 / 12 - u * (1 / 360 - u * (1 / 1260 - u * (1 / 1680 - u / 1188)))) / z; };
+    function excess(x, m) {
+      const d = x - m;
+      if (Math.abs(d) > 0.1 * (x + m)) return x * Math.log(x / m) - d;
+      const v = d / (x + m);
+      let sum = d * v, term = 2 * x * v;
+      for (let j = 3; ; j += 2) { term *= v * v; const next = sum + term / j; if (next === sum) return sum; sum = next; }
+    }
+    // x^a (1 - x)^b / (a B(a, b)), with y = 1 - x
+    const betaTerm = (x, y, a, b) => { const n = a + b; return Math.exp(stirling(n) - stirling(a) - stirling(b) - excess(a, n * x) - excess(b, n * y)) * Math.sqrt(b / (2 * Math.PI * a * n)); };
+    // P(X < x) by the continued fraction, which converges fast for x below the mean
+    function betaFraction(x, y, a, b) {
+      let c = 1, d = 1 - (a + b) * x / (a + 1), h;
+      d = 1 / (Math.abs(d) < 1e-300 ? 1e-300 : d); h = d;
+      for (let m = 1; m < 1e6; m++) {
+        let t = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m));
+        d = 1 + t * d; c = 1 + t / c; d = 1 / (Math.abs(d) < 1e-300 ? 1e-300 : d); if (Math.abs(c) < 1e-300) c = 1e-300; h *= d * c;
+        t = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1));
+        d = 1 + t * d; c = 1 + t / c; d = 1 / (Math.abs(d) < 1e-300 ? 1e-300 : d); if (Math.abs(c) < 1e-300) c = 1e-300;
+        const g = d * c; h *= g;
+        if (Math.abs(g - 1) < 1e-16) break;
+      }
+      return betaTerm(x, y, a, b) * h;
+    }
+    const betaUpper = (x, y, a, b) => x <= 0 ? 1 : y <= 0 ? 0 : x < (a + 1) / (a + b + 2) ? 1 - betaFraction(x, y, a, b) : betaFraction(y, x, b, a); // P(X > x)
+    // P(F >= q) for noncentrality lambda: the mean over a Poisson distribution of j, with v1 + 2j degrees of freedom
+    function upperF(q, v1, v2, lambda = 0) {
+      const sum = v1 * q + v2, x = v1 * q / sum, y = v2 / sum, a = v1 / 2, b = v2 / 2, h = lambda / 2;
+      if (!(h > 0)) return betaUpper(x, y, a, b);
+      if (x <= 0) return 1;
+      const wide = 9 * Math.sqrt(h) + 12, first = Math.max(0, Math.floor(h - wide)), last = Math.ceil(h + wide + 20);
+      let w = first ? Math.exp(-stirling(first) - excess(first, h)) / Math.sqrt(2 * Math.PI * first) : Math.exp(-h), up = betaUpper(x, y, a + first, b), term = betaTerm(x, y, a + first, b), total = 0;
+      for (let j = first; j <= last; j++) { total += w * up; w *= h / (j + 1); up += term; term *= x * (a + b + j) / (a + j + 1); }
+      return Math.min(1, total);
+    }
+    // F with P(F >= critical value) = alpha
+    const criticalF = recent((alpha, v1, v2) => v1 === 1 ? tCritical(alpha, v2) ** 2 : Math.exp(solveIncreasing(x => Math.log(alpha) - Math.log(upperF(Math.exp(x), v1, v2)), Math.log(1 + 2.5 * Math.sqrt(2 / v1)), 0.2, 1e-14)), 3000);
+    const powerF = (lambda, v1, v2, alpha) => upperF(criticalF(alpha, v1, v2), v1, v2, lambda);
+    // Interval for lambda: P(F >= q | lower) = P(F <= q | upper) = alpha / 2. A limit is 0 if no value above 0 meets this.
+    const intervalF = recent((q, v1, v2, alpha) => {
+      const start = Math.max(1, v1 * q), step = Math.sqrt(2 * v1 + 4 * start), solve = (f, x) => solveIncreasing(u => u <= 0 ? f(0) + u : f(u), x, step, 1e-13); // continued below 0, where the function is not defined
+      const low = upperF(q, v1, v2) >= alpha / 2 ? 0 : solve(l => upperF(q, v1, v2, l) - alpha / 2, start), high = 1 - upperF(q, v1, v2) <= alpha / 2 ? 0 : solve(l => upperF(q, v1, v2, l) - (1 - alpha / 2), start);
+      return [low, high];
+    }, 20);
+    // Degrees of freedom of an effect, and the factor g in lambda = a b n f^2 g
+    function effectOf(design, which, a, b, n, r = 0) {
+      const v1 = which === "A" ? a - 1 : which === "B" ? b - 1 : (a - 1) * (b - 1);
+      const v2 = design === "groups" ? a * b * (n - 1) : design === "repeated" ? v1 * (n - 1) : which === "A" ? a * (n - 1) : a * (b - 1) * (n - 1);
+      return { v1, v2, g: design === "groups" ? 1 : design === "mixed" && which === "A" ? 1 / (1 + (b - 1) * r) : 1 / (1 - r) };
+    }
+    const anovaPower = (design, which, a, b, r, f, n, alpha) => { const { v1, v2, g } = effectOf(design, which, a, b, n, r); return powerF(a * b * n * f * f * g, v1, v2, alpha); };
+    const largeSample = recent((v1, alpha, target) => solveIncreasing(l => powerF(Math.max(0, l), v1, 1e5, alpha) - target + Math.min(0, l), (invNorm(1 - alpha / 2) + invNorm(target)) ** 2, 1, 1e-6), 30); // lambda for the chosen power in large samples, to start the search
+    const neededAnova = recent((design, which, a, b, r, f, alpha, target) => {
+      if (!(f > 0)) return NaN;
+      const { v1, g } = effectOf(design, which, a, b, 2, r);
+      return smallestSize(n => anovaPower(design, which, a, b, r, f, n, alpha), target, largeSample(v1, alpha, target) / (a * b * f * f * g) + 1, 2, 1e6);
+    }, 12);
+    const powerCurveAnova = recent((design, which, a, b, r, f, alpha) => rising(GRAPH_D, n => anovaPower(design, which, a, b, r, f, n, alpha)), 8);
+    // 2 x 2 design: difference and Cohen's f of the three effects
+    const contrasts = (m, s) => { const exact = x => Math.abs(x) < 1e-13 * Math.max(...m.map(Math.abs)) ? 0 : x, A = exact((m[2] + m[3] - m[0] - m[1]) / 2), B = exact((m[1] + m[3] - m[0] - m[2]) / 2), AB = exact(m[3] - m[2] - m[1] + m[0]); return [["A", A, Math.abs(A) / (2 * s)], ["B", B, Math.abs(B) / (2 * s)], ["AB", AB, Math.abs(AB) / (4 * s)]]; };
 
     // ===== Participants versus trials =====
     // Noncentrality that gives the chosen power, as a function of the degrees of freedom. It is calculated for a series of values and interpolated
@@ -1536,7 +1773,7 @@
     const SIZES = { n: sizesFrom(3), k: sizesFrom(2) };
     const sizeIndex = (type, n) => { const s = SIZES[type]; let i = 0; while (i < s.length - 1 && s[i + 1] <= n) i++; return i; };
 
-    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d, x assumed difference, y SD between participants, z SD between trials, u minutes, v seconds
+    // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d, x assumed difference, y SD between participants, z SD between trials, u minutes, v seconds, a or b number of levels, h observed F, i assumed Cohen’s f
     const FIELDS = {
       r:     { type: "r", value: "0.42", label: "Observed correlation <i>r</i>" },
       n:     { type: "n", value: "80",   label: "Sample size <i>N</i>" },
@@ -1577,21 +1814,39 @@
       tb:    { type: "y", value: "100",  label: "Assumed population SD of the participants’ mean scores&nbsp;<i>τ</i>" },
       ts:    { type: "z", value: "200",  label: "Assumed SD of the scores of one participant across trials&nbsp;<i>σ</i>" },
       tf:    { type: "u", value: "5",    label: "Time per participant for consent, instructions, etc. (minutes)" },
-      tt:    { type: "v", value: "3",    label: "Time per trial (seconds)" }
+      tt:    { type: "v", value: "3",    label: "Time per trial (seconds)" },
+      // ANOVA
+      af:    { type: "h", value: "5.00", label: "Observed <i>F</i>" },
+      pf:    { type: "i", value: "0.25", label: "Assumed population Cohen’s&nbsp;<i>f</i><sub>pop</sub>" },
+      aa:    { type: "a", value: "3",    label: `<span class="groups">Levels of factor A</span><span class="repeated" hidden>Levels of factor A</span><span class="mixed" hidden>Levels of factor A (between-subjects)</span>` },
+      ab:    { type: "b", value: "1",    label: "Levels of factor B (1 = no factor B)" },
+      am:    { type: "a", value: "2",    label: "Levels of factor B (repeated measures)" },
+      an:    { type: "k", value: "20",   label: `<span class="groups">Participants per condition <i>n</i></span><span class="repeated" hidden>Participants <i>n</i></span><span class="mixed" hidden>Participants per group <i>n</i></span>` },
+      u11:   { type: "m", value: "50",   label: "Assumed population mean of A<sub>1</sub> with B<sub>1</sub>" },
+      u12:   { type: "m", value: "55",   label: "Assumed population mean of A<sub>1</sub> with B<sub>2</sub>" },
+      u21:   { type: "m", value: "60",   label: "Assumed population mean of A<sub>2</sub> with B<sub>1</sub>" },
+      u22:   { type: "m", value: "75",   label: "Assumed population mean of A<sub>2</sub> with B<sub>2</sub>" },
+      us:    { type: "s", value: "20",   label: "Assumed population SD of the scores within a condition" },
+      rm:    { type: "r", value: "0.50", label: `<span class="groups"></span><span class="repeated" hidden>Assumed population correlation between two conditions&nbsp;<i>r</i><sub>pop</sub></span><span class="mixed" hidden>Assumed population correlation between two levels of factor B&nbsp;<i>r</i><sub>pop</sub></span>` },
+      gn:    { type: "k", value: "20",   label: `<span class="groups">Participants per condition <i>n</i></span><span class="repeated" hidden>Participants <i>n</i></span><span class="mixed" hidden>Participants per group <i>n</i></span>` }
     };
     const isSize = f => f.type === "n" || f.type === "k", isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
     const VISIBLE = {
       one: { ci: ["r", "n", "ref"], pw: ["pr"] }, two: { ci: ["r1", "n1", "r2", "n2"], pw: ["pr1", "pr2", "pn1", "pn2"] },
       between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"], tr: ["td", "tb", "ts", "tf", "tt"] },
       within: { ci: ["m1", "s1", "m2", "s2", "kn", "ro", "dref"], touch: ["kn", "rp"], pw: ["pd", "rp"], tr: ["td", "tw", "ts", "tf", "tt"] },
-      both: { cmp: ["pd", "kc", "rp"] } // both designs together
+      both: { cmp: ["pd", "kc", "rp"] }, // both designs together
+      groups: { ci: ["af", "aa", "ab", "an"], pw: ["pf", "aa", "ab"], int: ["u11", "u12", "u21", "u22", "us", "gn"] },
+      repeated: { ci: ["af", "aa", "ab", "an"], pw: ["pf", "aa", "ab", "rm"], int: ["u11", "u12", "u21", "u22", "us", "rm", "gn"] },
+      mixed: { ci: ["af", "aa", "am", "an"], pw: ["pf", "aa", "am", "rm"], int: ["u11", "u12", "u21", "u22", "us", "rm", "gn"] }
     };
     const DIRECT = { between: ["od", "k1", "k2", "dd"], within: ["oz", "kn", "dz"] }; // with Cohen's d as input
     let source = "d"; // input of the confidence interval of the t test: Cohen's d, or means and SDs
     const direct = () => topic === "mean" && view === "ci" && source === "d", fieldsNow = () => direct() ? DIRECT[mode] : VISIBLE[mode][view];
-    const TOPICS = { corr: ["one", "two"], mean: ["between", "within"] };
+    const TOPICS = { corr: ["one", "two"], mean: ["between", "within"], anova: ["groups", "repeated", "mixed"] };
     let topic = "corr", view = "ci", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
-    const designs = { corr: "one", mean: "between", trials: "within" };
+    const designs = { corr: "one", mean: "between", trials: "within", anova: "groups" };
+    let effect = "AB"; // the tested effect of an ANOVA with two factors
     let mode = "one"; // the design that is shown
 
     // Range of the sliders for means, SDs and differences: 0 to scale, or -scale to scale. It follows typed values only, so that the figures keep their axis while a slider moves.
@@ -1610,6 +1865,9 @@
     function sliderRange(f) {
       if (isSize(f)) return [0, SIZES[f.type].length - 1, 1];
       if (f.type === "u") return [0, 30, 0.5];
+      if (f.type === "a" || f.type === "b") return [f.type === "a" ? 2 : 1, 10, 1];
+      if (f.type === "h") return [0, 20, 0.05];
+      if (f.type === "i") return [0, 1, 0.01];
       if (f.type === "v") return [0.5, 60, 0.5];
       const part = k => +(span / k).toPrecision(12), fine = part(Math.round(span / 10 ** Math.floor(Math.log10(span) + 1e-9)) === 5 ? 250 : 200);
       if (isTrial(f)) return { x: [0, part(5), part(1000)], y: [0, part(2.5), part(500)], z: [fine, span, fine] }[f.type];
@@ -1617,10 +1875,21 @@
       return { r: [-0.99, 0.99, 0.01], o: [-1, 1, 0.01], e: [0, 2, 0.01], c: [-2, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
     }
     function rescale() {
-      const [m1, s1, m2, s2, d] = ["m1", "s1", "m2", "s2", "dref"].map(id => parseNumber(FIELDS[id].input.value));
-      const high = Math.max(Math.abs(m1), Math.abs(m2), 2 * s1, 2 * s2, Math.abs(d));
+      const [means, spreads] = scaleOf === "int" ? [["u11", "u12", "u21", "u22"], ["us"]] : [["m1", "m2"], ["s1", "s2"]], x = id => parseNumber(FIELDS[id].input.value);
+      const high = Math.max(...means.map(id => Math.abs(x(id))), ...spreads.map(id => 2 * x(id)), scaleOf === "int" ? 0 : Math.abs(x("dref")));
       if (!(high > 0) || !Number.isFinite(high)) return;
-      scale = niceUp(high); below = m1 < 0 || m2 < 0;
+      scale = niceUp(high); below = means.some(id => x(id) < 0);
+      setRanges();
+    }
+    let scaleOf = "t"; // the t test and the interaction each have their own range
+    const scales = {};
+    function changeScale() {
+      const now = view === "int" ? "int" : "t";
+      if (now === scaleOf) return;
+      scales[scaleOf] = [scale, below]; scaleOf = now;
+      if (scales[now]) { [scale, below] = scales[now]; setRanges(); } else rescale();
+    }
+    function setRanges() {
       for (const id in FIELDS) if (isScore(FIELDS[id])) { [FIELDS[id].slider.min, FIELDS[id].slider.max, FIELDS[id].slider.step] = sliderRange(FIELDS[id]); FIELDS[id].place = NaN; }
     }
 
@@ -1666,7 +1935,7 @@
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
       f.done = row.querySelector(".done"); f.knob = row.querySelector(".knob");
       const slide = v => { // new value from the slider
-        const text = isSize(f) ? String(SIZES[f.type][v]) : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : "xyzuv".includes(f.type) ? stepDecimals(Number(f.slider.step)) : 2);
+        const text = isSize(f) ? String(SIZES[f.type][v]) : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : "xyzuvab".includes(f.type) ? stepDecimals(Number(f.slider.step)) : 2);
         if (f.input.value === text) return;
         f.input.value = text; follow(id); queueUpdate();
       };
@@ -1679,7 +1948,7 @@
         const v = parseNumber(f.input.value);
         if (!Number.isFinite(v)) return;
         e.preventDefault();
-        const next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : "xyzuv".includes(f.type) ? Number(f.slider.step) : 0.01) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1)).toFixed(10);
+        const next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : "xyzuvab".includes(f.type) ? Number(f.slider.step) : 0.01) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1)).toFixed(10);
         if (RULES[f.type].ok(next)) { f.input.value = String(next); if (isScore(f)) rescale(); if (isTrial(f)) respan(); follow(id); queueUpdate(); }
       });
     }
@@ -1702,12 +1971,12 @@
     function decimals(d, values) { while (d < 16 && values.some(x => Math.abs(Number(x.toFixed(d))) === 1)) d++; return d; }
     const widthDecimals = w => Math.min(16, Math.max(6, Math.ceil(-Math.log10(w)) + 2));
 
-    const topSize = () => view === "touch" ? 1e6 : 1e9;
+    const topSize = () => view === "touch" || topic === "anova" ? 1e6 : 1e9;
     const RULES = {
       r: { ok: x => Math.abs(x) < 1, text: () => "Enter a correlation strictly between −1 and 1." },
       o: { ok: x => Math.abs(x) <= 1, text: () => "Enter a correlation from −1 to 1." },
       n: { ok: x => x >= 3 && x <= 1e9 && x % 1 === 0, text: () => "Enter the sample size as a whole number from 3 to 1,000,000,000." },
-      k: { ok: x => x >= 2 && x <= topSize() && x % 1 === 0, text: () => `Enter the number of participants as a whole number from 2 to ${view === "touch" ? "1,000,000" : "1,000,000,000"}.` },
+      k: { ok: x => x >= 2 && x <= topSize() && x % 1 === 0, text: () => `Enter the number of participants as a whole number from 2 to ${topSize() === 1e6 ? "1,000,000" : "1,000,000,000"}.` },
       m: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the mean as a number." },
       s: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter the SD as a number above 0." },
       d: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the reference difference as a number." },
@@ -1716,6 +1985,10 @@
       x: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter Δ as a number from 0." },
       y: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter τ as a number from 0." },
       z: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter σ as a number above 0." },
+      a: { ok: x => x >= 2 && x <= 100 && x % 1 === 0, text: () => "Enter the number of levels as a whole number from 2 to 100." },
+      b: { ok: x => x >= 1 && x <= 100 && x % 1 === 0, text: () => "Enter the number of levels as a whole number from 1 to 100." },
+      h: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter F as a number from 0." },
+      i: { ok: x => x >= 0 && x <= 10, text: () => "Enter Cohen’s f as a number from 0 to 10." },
       u: { ok: x => x >= 0 && x <= 1e6, text: () => "Enter the time per participant as a number from 0." },
       v: { ok: x => x >= 0.001 && x <= 1e6, text: () => "Enter the time per trial as a number above 0." }
     };
@@ -1747,12 +2020,17 @@
         if (v.kn === 2 && Math.abs(v.ro) !== 1) { bad.push("ro"); text = "With two participants, the observed correlation is always −1 or 1."; }
         else if (v.ro === 1 && v.s1 === v.s2) { bad.push("ro"); text = "The differences between the conditions are the same for all participants, so t cannot be calculated."; }
       }
-      const state = [bad, level, power, sig, ...Object.values(linked)].join();
+      if (!bad.length && "rm" in v) { // correlation matrices with equal correlations exist only above this value
+        const m = view === "int" ? mode === "mixed" ? 2 : 4 : mode === "mixed" ? v.am : v.aa * v.ab;
+        if (v.rm <= -1 / (m - 1)) { bad.push("rm"); text = `With ${m} equally correlated conditions, the correlation has to be above ${fixed(-1 / (m - 1), 4)}.`; }
+      }
+      const state = [bad, level, power, sig, effect, ...Object.values(linked)].join();
       if (state !== buttons) {
         buttons = state;
         for (const id in FIELDS) mark(FIELDS[id].input, "aria-invalid", bad.includes(id));
         for (const first in PAIRS) FIELDS[PAIRS[first]].link.checked = linked[first];
         for (const b of all("[data-level]")) mark(b, "aria-pressed", Number(b.dataset.level) === level);
+        for (const b of all("[data-effect]")) mark(b, "aria-pressed", b.dataset.effect === effect);
         for (const b of all("[data-power]")) mark(b, "aria-pressed", Number(b.dataset.power) === power);
         for (const b of all("[data-alpha]")) mark(b, "aria-pressed", Number(b.dataset.alpha) === sig);
       }
@@ -1765,18 +2043,20 @@
       for (const id in widths) delete widths[id];
       for (const id of waiting.keys()) delete drawn[id];
       waiting.clear();
-      if (topic === "corr" && !VISIBLE.one[view]) view = "ci";
+      if (view === "cmp" ? topic !== "mean" : !VISIBLE[designs[topic]][view]) view = "ci";
+      changeScale();
       mode = view === "cmp" ? "both" : view === "tr" ? designs.trials : designs[topic];
-      if (view === "tr") { respan(); FIELDS.td.slider.setAttribute("aria-label", $("row-td").querySelector("label ." + mode).textContent); }
+      if (view === "tr") respan();
       for (const id in FIELDS) $("row-" + id).hidden = !fieldsNow().includes(id);
-      const groups = [[["corr", "mean"], topic], [["ci", "touch", "pw", "cmp", "tr"], view], [["one", "two", "between", "within"], mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
-      for (const e of all(".corr, .mean, .byd, .byraw, .ci, .touch, .pw, .cmp, .tr, .one, .two, .between, .within"))
+      const groups = [[["corr", "mean", "anova"], topic], [["ci", "touch", "pw", "cmp", "tr", "int"], view], [["one", "two", "between", "within", "groups", "repeated", "mixed"], mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
+      for (const e of all(".corr, .mean, .anova, .byd, .byraw, .ci, .touch, .pw, .cmp, .tr, .int, .one, .two, .between, .within, .groups, .repeated, .mixed"))
         e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
-      for (const x of ["corr", "mean"]) $("topic-" + x).setAttribute("aria-selected", x === topic);
+      for (const id of fieldsNow()) FIELDS[id].slider.setAttribute("aria-label", [...$("row-" + id).querySelector("label").childNodes].filter(e => !e.hidden).map(e => e.textContent).join(""));
+      for (const x in TOPICS) $("topic-" + x).setAttribute("aria-selected", x === topic);
       for (const b of all("[data-source]")) mark(b, "aria-pressed", b.dataset.source === source);
       $("alpha-row").classList.toggle("last", view === "cmp");
-      for (const x of ["ci", "touch", "pw", "cmp", "tr"]) $("view-" + x).setAttribute("aria-selected", x === view);
-      for (const x of [...TOPICS.corr, ...TOPICS.mean]) $("tab-" + x).setAttribute("aria-selected", x === mode);
+      for (const x of ["ci", "touch", "pw", "cmp", "tr", "int"]) $("view-" + x).setAttribute("aria-selected", x === view);
+      for (const x of Object.values(TOPICS).flat()) $("tab-" + x).setAttribute("aria-selected", x === mode);
       moving = "open"; update(); moving = false;
     }
 
@@ -1792,11 +2072,13 @@
       if (stale !== !v) { stale = !v; for (const e of all(".result")) e.classList.toggle("stale", stale); }
       if (!v) return;
       if (view === "tr") return showTrials(v);
-      if (view === "pw") return topic === "mean" ? showNeededMeans(v) : showNeeded(v);
+      if (view === "int") return showInteraction(v);
+      if (view === "pw") return topic === "mean" ? showNeededMeans(v) : topic === "anova" ? showNeededAnova(v) : showNeeded(v);
       const alpha = (100 - v.level) / 100, lev = plain(v.level);
       if (shown.level !== lev) { shown.level = lev; for (const e of all(".level")) e.textContent = lev; }
       if (view === "touch") showTouching(v, alpha);
       else if (view === "cmp") showDesigns(v);
+      else if (topic === "anova") showAnova(v, alpha);
       else if (topic === "mean") direct() ? showDirect(v, alpha) : showMeans(v, alpha);
       else if (mode === "one") showOne(v.r, v.n, v.ref, alpha);
       else showTwo(v, alpha);
@@ -1826,7 +2108,7 @@
     }
 
     // Power analysis, with its own input
-    const sizeText = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> 1,000,000,000" : String(n);
+    const sizeText = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> " + (topic === "anova" ? "1,000,000" : "1,000,000,000") : String(n);
     const showTarget = () => { if (shown.target !== power) { shown.target = power; for (const e of all(".target")) e.textContent = power; } };
     // The sizes for one given sample size are shown only if the two sizes are set separately
     const free = first => { const now = !linked[first]; if (shown.free !== now) { shown.free = now; for (const e of all(".free")) e.hidden = !now; } return now; };
@@ -2349,16 +2631,17 @@
     const lineOf = (points, color) => `<path d="${points.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2)).join("")}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`;
     const upLine = (P, x, text) => `<path d="M${x} ${P.top - 4}V${P.y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(text), P.W - halfWidth(text)), P.top - 12, text);
     // points at most 5 pixels apart
-    const dense = pts => pts.flatMap(([x, y], i) => { if (!i) return [[x, y]]; const [a, b] = pts[i - 1], n = Math.ceil(Math.hypot(x - a, y - b) / 5); return Array.from({ length: n }, (_, k) => [a + (x - a) * (k + 1) / n, b + (y - b) * (k + 1) / n]); });
+    const thick = new WeakMap();
+    const dense = pts => { let d = thick.get(pts); if (!d) { d = pts.flatMap(([x, y], i) => { if (!i) return [[x, y]]; const [a, b] = pts[i - 1], n = Math.ceil(Math.hypot(x - a, y - b) / 5); return Array.from({ length: n }, (_, k) => [a + (x - a) * (k + 1) / n, b + (y - b) * (k + 1) / n]); }); thick.set(pts, d); thick.set(d, d); } return d; };
     // The name stands beside its own curve and nearer to it than to any other line. sides: above, below, left, right
     const measure = document.createElement("canvas").getContext("2d");
     const nameWidth = t => { measure.font = FS + "px Arial, Helvetica, sans-serif"; const [a, b] = t.split("ₚ"); let w = measure.measureText(a + (b || "")).width; if (b !== undefined) { measure.font = "12px Arial, Helvetica, sans-serif"; w += measure.measureText("pop").width; } return w; };
-    function placeName(P, text, own, others, taken, sides) {
+    function placeName(P, text, own, others, taken, sides, step = 3) {
       const half = nameWidth(text) / 2 + 1, tall = text.includes("ₚ") ? 10 : 7, mine = dense(own), rest = others.flatMap(dense);
       // squared distance from the name to the nearest point of the lines; it stops as soon as this is below least
       const away = (list, x, y, least) => { let d = 1e9; for (let i = 0; i < list.length && d >= least; i++) { const a = Math.max(0, Math.abs(list[i][0] - x) - half), b = Math.max(0, Math.abs(list[i][1] - y) - tall), e = a * a + b * b; if (e < d) d = e; } return d; };
       let best = null, value = -1e9;
-      for (let i = 0; i < mine.length; i += 3) for (const side of sides) for (const gap of [7, 10, 14, 19, 24]) {
+      for (let i = 0; i < mine.length; i += step) for (const side of sides) for (const gap of [7, 10, 14, 19, 24]) {
         const x = mine[i][0] + (side === "left" ? -half - gap : side === "right" ? half + gap : 0), y = mine[i][1] + (side === "above" ? -tall - gap : side === "below" ? tall + gap : 0);
         if (x - half < P.left + 6 || x + half > P.W - 2 || y - tall < P.top || y + tall > P.y0 - 6 || taken.some(t => Math.abs(t[0] - x) < half + t[2] + 8 && Math.abs(t[1] - y) < 24)) continue;
         const near = Math.sqrt(away(mine, x, y, 36)), least = Math.max(near + 2, value + near);
@@ -2473,15 +2756,123 @@
     const gridText = p => p > 0.9999995 ? "&gt; 99.9999%" : (100 * p).toFixed(4) + "%";
     const hoursText = h => h >= 1e9 ? h.toExponential(2) : h.toFixed(2);
 
+    // ===== ANOVA: results and figures =====
+    const factor = { two: null, now: null };
+    function chosenEffect(v) { // with one factor, only factor A can be tested
+      const b = mode === "mixed" ? v.am : v.ab, two = b > 1, which = two ? effect : "A";
+      if (factor.two !== two) { factor.two = two; for (const e of all(".only-two")) e.hidden = !two; }
+      if (factor.now !== which) { factor.now = which; for (const e of all(".when-main")) e.hidden = which === "AB"; for (const e of all(".when-int")) e.hidden = which !== "AB"; for (const e of all(".factor")) e.textContent = which; }
+      return [which, b];
+    }
+    function showAnova(v, alpha) {
+      const [which, b] = chosenEffect(v), { v1, v2 } = effectOf(mode, which, v.aa, b, v.an), N = v.aa * b * v.an, q = v.af, eta = v1 * q / (v1 * q + v2);
+      const limits = intervalF(q, v1, v2, alpha).map(l => l / (l + N)), d = widthDecimals(limits[1] - limits[0] || 1), p = upperF(q, v1, v2);
+      put("fe-lower", exactly(limits[0], d)); put("fe-upper", exactly(limits[1], d));
+      put("fp-df", v1 + ", " + v2); put("fp-eta", exactly(eta, 6)); put("fp-p", pText(p, alpha));
+      if (changed("plot-fe", q, v1, v2, N, alpha)) draw("plot-fe", () => {
+        const cut = drawEta("plot-fe", eta, limits.map(x => x * N / (1 - x)), v1, v2, limits);
+        put("caption-fe", `Distributions of the observed partial <i>η</i><sup>2</sup> if the population partial <i>η</i><sup>2</sup> equals a limit of the confidence interval. ` + (limits[0] > 0 ? "Each shaded area is" : limits[1] > 0 ? "The shaded area of the upper limit is" : "A shaded area with a limit above 0 would be") + ` ${plain(+(50 * alpha).toPrecision(7))}%.` + CUT(cut));
+      });
+      if (changed("plot-fp", q, v1, v2)) draw("plot-fp", () => {
+        const cut = drawEta("plot-fp", eta, [0], v1, v2);
+        put("caption-fp", "Distribution of the observed partial <i>η</i><sup>2</sup> without an effect in the population. The shaded area is the <i>p</i>-value." + CUT(cut));
+      });
+    }
+    // density of x = observed partial eta squared
+    const etaDensity = (v1, v2, lambda) => x => {
+      const y = 1 - x, a = v1 / 2, b = v2 / 2, h = lambda / 2;
+      if (!(x > 0 && y > 0)) return x === 0 && v1 === 2 ? b * Math.exp(-h) : x === 1 && v2 === 2 ? a + h : 0;
+      const wide = 7 * Math.sqrt(h) + 10, first = Math.max(0, Math.floor(h - wide)), last = h > 0 ? Math.ceil(h + wide + 10) : 0;
+      let term = betaTerm(x, y, a + first, b) * (a + first) / (x * y) * (first ? Math.exp(-stirling(first) - excess(first, h)) / Math.sqrt(2 * Math.PI * first) : Math.exp(-h)), sum = 0;
+      for (let j = first; j <= last; j++) { sum += term; term *= h / (j + 1) * x * (a + b + j) / (a + j); }
+      return sum;
+    };
+    const etaCurve = recent((v1, v2, lambda) => { // points with the density, equally spaced for the square root of x
+      const f = etaDensity(v1, v2, lambda), c = Math.sqrt((v1 + lambda) / (v1 + v2 + lambda)), w = 1 / Math.sqrt(v1 + v2), low = Math.max(0, c - 7 * w), high = Math.min(1, c + 7 * w), pts = [];
+      for (let i = 0; i <= 180; i++) { const u = low + (high - low) * i / 180, x = u * u; pts.push([x, f(x)]); }
+      // with one degree of freedom, the density has no maximum at 0, and with fewer than three for the error none at 1
+      const from = v1 === 1 ? (0.25 * Math.max(c, w)) ** 2 : 0, to = v2 === 1 ? 0.97 : 1;
+      let peak = 0, top = 0;
+      for (const [x, y] of pts) { if (y > top) top = y; if (x >= from && x <= to && y > peak) peak = y; }
+      if (v1 === 1 && low === 0) { pts[0][1] = Infinity; top = Infinity; }
+      if (v2 === 1 && high === 1) { pts[180][1] = Infinity; top = Infinity; }
+      return { f, pts, peak, top };
+    }, 12);
+    function drawEta(id, eta, lambdas, v1, v2, limits) {
+      const W = figureWidth(id), two = lambdas.length === 2, text = ["lower limit", "upper limit"], top = (two ? 2 : 1) * LH + 12 + (two && needsLine(W, text) ? LH : 0), plotH = two ? W < 420 ? 140 : 170 : W < 420 ? 84 : 100, y0 = top + plotH;
+      const pad = 26, X = x => pad + x * (W - 2 * pad), steps = W < 440 ? 2 : 10, { path, area, inside } = makePaths(id, X, y0, plotH);
+      let s = `<path d="M${pad} ${y0}H${W - pad}" stroke="#000" stroke-width="2"/>`;
+      for (let i = 0; i <= steps; i++) s += `<path d="M${X(i / steps)} ${y0}v7" stroke="#000" stroke-width="2"/><text x="${X(i / steps)}" y="${y0 + 8 + LH}" text-anchor="middle">${(i / steps).toFixed(1)}</text>`;
+      s += `<text x="${W / 2}" y="${y0 + 12 + 2 * LH}" text-anchor="middle">Observed partial η²</text>`;
+      const curves = lambdas.map(l => etaCurve(v1, v2, l)), heights = curves.map(c => c.peak), peak = Math.min(Math.max(...heights), 5 * Math.min(...heights));
+      let fill = "", lines = "";
+      curves.forEach((c, i) => {
+        const color = two ? colors[i] : green, y = c.f(eta), pts = [...c.pts, [eta, eta > 0 || v1 > 1 ? y : Infinity]].sort((a, b) => a[0] - b[0]).map(([x, h]) => [x, Math.min(9, h / peak)]);
+        const shade = area(pts.filter(([x]) => two && i ? x <= eta : x >= eta));
+        if (!two || (limits[i] > 0)) fill += `<path d="${shade}" fill="${color}" fill-opacity=".45"/>`;
+        lines += (two ? `<path d="M${X(limits[i]).toFixed(2)} ${y0}V${(y0 - Math.min(1, c.f(limits[i]) / peak || 0) * plotH).toFixed(2)}" stroke="${color}" stroke-width="2" stroke-dasharray="6 4"/>` : "") + `<path d="${path(pts.filter(offAxis))}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`;
+      });
+      const name = W < 340 ? "observed η²" : "observed partial η²", x = X(eta), y = top - 10;
+      show(id, W, y0 + 2 * LH + 20, inside(W, fill + lines) + s + `<path d="M${x} ${y + 8}V${y0}" stroke="#000" stroke-width="3"/>` + label(clamp(x, halfWidth(name), W - halfWidth(name)), y, name) + (two ? pairLabels(W, LH - 4, limits.map(X), text) : ""));
+      return curves.some(c => c.top > 1.001 * peak);
+    }
+    function showNeededAnova(v) {
+      const [which, b] = chosenEffect(v), target = power / 100, r = v.rm ?? 0, n = neededAnova(mode, which, v.aa, b, r, v.pf, sig, target);
+      showTarget();
+      put("need-f", sizeText(n)); put("need-ft", Number.isFinite(n) ? n * v.aa * (mode === "groups" ? b : 1) : sizeText(n));
+      drawPower(powerCurveAnova, [mode, which, v.aa, b, r, v.pf, sig], n, target, mode === "groups" ? "Participants per condition n" : mode === "repeated" ? "Participants n" : "Participants per group n", 2, "required n");
+    }
+    const effectNames = { A: "A", B: "B", AB: "A × B" }, effectColors = { A: colors[0], B: colors[1], AB: green }, levelColors = ["#7a1fd0", "#e07000"];
+    function showInteraction(v) {
+      const m = [v.u11, v.u12, v.u21, v.u22], s = v.us, n = v.gn, r = v.rm ?? 0, E = contrasts(m, s), target = power / 100;
+      showTarget(); put("int-n", n);
+      for (const [which, d, f] of E) {
+        put("int-d" + which, plain(+d.toPrecision(12))); put("int-p" + which, percent(anovaPower(mode, which, 2, 2, r, f, n, sig))); put("int-n" + which, sizeText(neededAnova(mode, which, 2, 2, r, f, sig, target)));
+      }
+      if (changed("plot-im", ...m, scale, below)) draw("plot-im", () => {
+        const P = plotSize("plot-im", 12, [150, 170]), low = below ? -scale : 0, Y = y => P.y0 - (y - low) / (scale - low) * P.H, xs = [0.22, 0.78].map(t => P.left + t * (P.right - P.left)), values = Array.from({ length: below ? 5 : 6 }, (_, i) => +(low + (scale - low) * i / (below ? 4 : 5)).toPrecision(12));
+        const lines = [0, 1].map(k => [[xs[0], Y(m[k])], [xs[1], Y(m[2 + k])]]), ends = lines.map(l => clamp(l[1][1], P.top + 6, P.y0 - 8)), gap = 20 - Math.abs(ends[0] - ends[1]);
+        if (gap > 0) { const up = ends[0] <= ends[1] ? 0 : 1; ends[up] -= gap / 2; ends[1 - up] += gap / 2; const over = Math.max(0, P.top + 6 - ends[up]) - Math.max(0, ends[1 - up] - P.y0 + 8); ends[0] += over; ends[1] += over; }
+        show("plot-im", P.W, P.y0 + 2 * LH + 20, plotFrame(P, Y, values, "", "Factor A", "Population mean") + tick(xs[0], P.y0, subscripts("A₁")) + tick(xs[1], P.y0, subscripts("A₂")) + lines.map((l, k) => lineOf(l, levelColors[k])).join("") + ["B₁", "B₂"].map((t, k) => label(xs[1] + 22, ends[k] + 6, t, levelColors[k])).join(""));
+      });
+      if (changed("plot-ip", mode, ...E.map(e => e[2]), n, r, sig)) draw("plot-ip", () => {
+        const P = plotSize("plot-ip"), X = sizeX(P), Y = p => P.y0 - p * P.H, x = X(Math.min(n, 10000)), wall = n > 10000 ? [] : [[[x, P.top], [x, P.y0]]];
+        const C = E.map(([which, , f]) => ({ which, pts: powerCurveAnova(mode, which, 2, 2, r, f, sig).map(([k, p]) => [X(k), Y(p)]) }));
+        show("plot-ip", P.W, P.y0 + 2 * LH + 20, plotFrame(P, p => Y(p / 100), [0, 20, 40, 60, 80, 100], "%", mode === "groups" ? "Participants per condition n" : mode === "repeated" ? "Participants n" : "Participants per group n", "Power") + sizeTicks(P, X) + C.map(c => lineOf(c.pts, effectColors[c.which])).join("") +
+          (n > 10000 ? label(P.W - halfWidth("chosen n > 10,000"), P.top - 12, "chosen n &gt; 10,000") : upLine(P, x, "chosen n")) + nameEffects(P, C, wall));
+      });
+    }
+    // Each curve has its name beside it. Curves that cannot be told apart share a name.
+    function nameEffects(P, C, wall) {
+      const middle = c => c.pts.find(q => q[1] < P.y0 - P.H / 2)?.[0] ?? P.W, alike = (a, b) => { if (Math.abs(middle(a) - middle(b)) > 40) return false; const D = dense(b.pts); return dense(a.pts).every(([x, y]) => D.some(q => Math.abs(q[0] - x) < 5 && Math.abs(q[1] - y) < 5)); }, sets = [];
+      for (const c of C) { const set = sets.find(t => alike(c, t[0])); if (set) set.push(c); else sets.push([c]); }
+      const items = sets.map(t => ({ pts: t[0].pts, color: t.length > 1 ? "#000" : effectColors[t[0].which], name: t.map(c => effectNames[c.which]).join(", ") }));
+      const sides = ["right", "left", "above", "below"], order = items.length === 3 ? [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] : items.length === 2 ? [[0, 1], [1, 0]] : [[0]];
+      for (const o of order) {
+        const taken = [], found = [];
+        for (const i of o) { const p = placeName(P, items[i].name, items[i].pts, [...items.filter((_, k) => k !== i).map(t => t.pts), ...wall], taken, sides, 5); if (!p) break; taken.push(p); found.push([i, p]); }
+        if (found.length === items.length) return found.map(([i, p]) => nameAt(p, items[i].name, items[i].color)).join("");
+      }
+      // no room beside a curve: the names in a free part of the graph, in the order of the curves
+      const half = Math.max(...items.map(t => halfWidth(t.name))), all3 = [...items.map(t => t.pts), ...wall].flatMap(dense), high = items.length * LH, list = items.slice().sort((a, b) => a.pts[Math.floor(a.pts.length / 3)][1] - b.pts[Math.floor(b.pts.length / 3)][1]);
+      for (const gap of [8, 4]) for (const f of [0.5, 0.35, 0.62, 0.25, 0.75, 0.2]) for (let cx = P.right - half; cx > P.left + half + 6; cx -= 12) {
+        const cy = P.y0 - f * P.H;
+        if (cy - high / 2 < P.top || cy + high / 2 > P.y0 - 4 || all3.some(([x, y]) => Math.abs(x - cx) < half + gap - 4 && Math.abs(y - cy) < high / 2 + gap - 2)) continue;
+        return list.map((t, i) => label(cx, cy - high / 2 + (i + 0.75) * LH, t.name, t.color)).join("");
+      }
+      return "";
+    }
+
     // ===== Events =====
     for (const b of all("[data-set]")) b.addEventListener("click", () => { // a typical value
       for (const part of b.dataset.set.split(";")) { const [id, x] = part.split("="); FIELDS[id].input.value = x; }
       if (view === "tr") respan();
       queueUpdate();
     });
+    for (const b of all("[data-effect]")) b.addEventListener("click", () => { effect = b.dataset.effect; queueUpdate(); });
     for (const b of all("[data-source]")) b.addEventListener("click", () => { source = b.dataset.source; layout(); });
-    for (const x of ["corr", "mean"]) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
-    for (const x of ["ci", "touch", "pw", "cmp", "tr"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
+    for (const x in TOPICS) $("topic-" + x).addEventListener("click", () => { topic = x; layout(); });
+    for (const x of ["ci", "touch", "pw", "cmp", "tr", "int"]) $("view-" + x).addEventListener("click", () => { view = x; layout(); });
     for (const x in TOPICS) for (const d of TOPICS[x]) $("tab-" + d).addEventListener("click", () => { designs[view === "tr" && x === "mean" ? "trials" : x] = d; layout(); });
     addEventListener("resize", () => { stick(); for (const id in widths) delete widths[id]; if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
     if (window.IntersectionObserver) {
@@ -2496,7 +2887,7 @@
     addEventListener("pageshow", e => { if (e.persisted) layout(); });
     layout();
     // calculated in spare time after the start, so that the power analysis opens at once
-    const spare = [() => powerCurveOne(0.3, sig), () => powerCurveTwo(0.5, 0.3, sig), () => powerCurveBetween(0.5, sig), () => powerCurveWithin(0.5, 0.5, sig), () => differences(0.5, sig), () => trialPlan(20, 40, 200, 300, 3, false, sig, power / 100).best()];
+    const spare = [() => powerCurveOne(0.3, sig), () => powerCurveTwo(0.5, 0.3, sig), () => powerCurveBetween(0.5, sig), () => powerCurveWithin(0.5, 0.5, sig), () => differences(0.5, sig), () => trialPlan(20, 40, 200, 300, 3, false, sig, power / 100).best(), () => powerCurveAnova("groups", "A", 3, 1, 0, 0.25, sig), () => powerCurveAnova("groups", "AB", 2, 2, 0, 0.125, sig)];
     (function next() { if (spare.length) setTimeout(() => { spare.shift()(); next(); }, 120); })();
 </script>
 </body>
