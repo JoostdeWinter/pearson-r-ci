@@ -24,7 +24,7 @@
     .tabs { display: flex; margin-top: 20px; }
     .tabs button { flex: 1; min-height: 44px; margin: 0 0 0 -1px; padding: 4px 8px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
     .tabs button:first-child { margin-left: 0; }
-    .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+    .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
     .views { margin-bottom: -8px; }
     @media (min-width: 641px) { .topics button { flex: 1 1 auto; } }
     @media (max-width: 640px) {
@@ -53,16 +53,16 @@
       .work { grid-template-areas: "input figure" "result figure"; grid-template-rows: auto 1fr; }
     }
 
-    /* two separate columns on a wide screen, one column in the given order on a narrow screen */
+    /* two separate columns on a wide screen. One column on a narrow screen: the first graph, the input, the other graphs and the typical values */
     .work.cols { display: flex; flex-direction: column; }
     .cols .col { display: contents; }
-    .cols .a-figure { order: 1; } .cols .a-input, .cols .a-typical { order: 2; } .cols .a-result { order: 3; }
-    @media (min-width: 700px) {
+    .cols .a-figure { order: 3; } .cols .a-figure.lead { order: 1; } .cols .a-input { order: 2; } .cols .a-typical { order: 4; }
+    @media (min-width: 820px) {
       .work.cols { display: grid; grid-template-areas: none; grid-template-rows: none; align-items: start; }
       .cols .col { display: flex; flex-direction: column; gap: 20px; }
     }
     /* the sliders stay beside the graphs while scrolling */
-    @media (min-width: 700px) and (min-height: 700px) {
+    @media (min-width: 820px) and (min-height: 700px) {
       .cols .col:first-child { align-self: stretch; }
       .cols .a-input { position: sticky; top: var(--stick, 12px); }
     }
@@ -147,9 +147,19 @@
     .typical .group:not(:first-child) > th { padding-top: 10px; }
     @media (max-width: 640px) { .study thead td:first-child { display: none; } .study tr { display: grid; grid-template-columns: repeat(4, 1fr) 82px; align-items: center; } .study tbody th { grid-column: 1 / -1; padding-bottom: 0; } .study tbody td { border-top: 0; } .typical.study .num { width: auto !important; padding: 6px 0; } .study thead th:first-of-type { grid-column: 1; } }
     .typical.study .num { width: 46px; } .typical.study .num:nth-child(2) { width: 54px; } .typical.study .num:nth-child(5) { width: 62px; } .typical.study td { white-space: nowrap; } .typical.study .num:nth-child(3) { width: 62px; } .typical.study .num:last-child { width: 68px; }
+    .typical.needs .num { width: 100px; padding-left: 8px; } .typical.needs .num:last-child { width: 108px; } .heads th { font-weight: 400; vertical-align: bottom !important; }
+    @media (max-width: 640px) { .typical.needs .num { width: 84px; padding-left: 4px; } .typical.needs .num:last-child { width: 98px; } }
+    @media (max-width: 380px) {
+      .needs .one-k { display: none; } .named { flex-wrap: wrap; } .effects .nb { white-space: normal; }
+      .combos .num { padding-left: 4px !important; } .combos th:first-child { padding-right: 4px; } .dfs :is(th, td) { padding-right: 8px !important; white-space: normal !important; }
+    }
+    @media (max-width: 430px) { /* three numbers under each name */
+      .effects:has(td:nth-child(4)) tr { display: grid; grid-template-columns: repeat(3, 1fr); } .effects:has(td:nth-child(4)) .num { width: auto !important; } .effects:has(td:nth-child(4)) thead td { display: none; }
+      .effects:has(td:nth-child(4)) tbody th { grid-column: 1 / -1; padding-bottom: 0 !important; } .effects:has(td:nth-child(4)) tbody td { border-top: 0; }
+    }
     .define > p:not(:last-child) { margin-bottom: 6px; }
     .pick { min-width: 52px; height: 28px; padding: 0 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .effects .num { width: 23%; padding-left: 8px; } .effects tbody th, .effects td, .dfs td { white-space: nowrap; }
+    .effects .num { width: 23%; padding-left: 8px; } .effects tbody th, .effects td, .dfs td { white-space: nowrap; } .effects.errors tbody th { white-space: normal; }
     .dfs { width: auto; margin: 0 0 14px; } .dfs :is(th, td) { padding: 5px 28px 5px 0; text-align: left; }
     .combos .num { width: 24%; } .fives .num { width: 19%; } .fives td { white-space: nowrap; } .fives thead th { vertical-align: bottom; }
     .grid .num { width: 15%; }
@@ -170,43 +180,43 @@
 <body>
 <main>
   <h1>Exact statistics: correlation, <i>t</i> test, ANOVA, regression and reliability</h1>
-  <div class="tabs views many topics" role="tablist" aria-label="Topic">
-    <button id="topic-corr" type="button" role="tab" aria-selected="true"><span>Pearson correlation</span></button>
-    <button id="topic-mean" type="button" role="tab" aria-selected="false"><span><i>t</i> test</span></button>
-    <button id="topic-anova" type="button" role="tab" aria-selected="false"><span>ANOVA</span></button>
-    <button id="topic-reg" type="button" role="tab" aria-selected="false"><span>Multiple regression</span></button>
-    <button id="topic-rel" type="button" role="tab" aria-selected="false"><span>Reliability</span></button>
-    <button id="topic-pos" type="button" role="tab" aria-selected="false"><span>True and false positives</span></button>
+  <div class="tabs views many topics" role="group" aria-label="Topic">
+    <button id="topic-corr" type="button" aria-pressed="true"><span>Pearson correlation</span></button>
+    <button id="topic-mean" type="button" aria-pressed="false"><span><i>t</i> test</span></button>
+    <button id="topic-anova" type="button" aria-pressed="false"><span>ANOVA</span></button>
+    <button id="topic-reg" type="button" aria-pressed="false"><span>Multiple regression</span></button>
+    <button id="topic-rel" type="button" aria-pressed="false"><span>Reliability</span></button>
+    <button id="topic-pos" type="button" aria-pressed="false"><span>True and false positives</span></button>
   </div>
-  <div class="tabs views many corr mean anova reg rel" role="tablist" aria-label="Analysis">
-    <button id="view-ci" class="corr mean anova rel" type="button" role="tab" aria-selected="true"><span>Confidence interval and <span class="nb"><i>p</i>-value</span></span></button>
-    <button id="view-touch" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Touching confidence intervals</span></button>
-    <button id="view-pw" class="corr mean anova" type="button" role="tab" aria-selected="false"><span>Power analysis</span></button>
-    <button id="view-cmp" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Between versus within</span></button>
-    <button id="view-tr" class="mean" type="button" role="tab" aria-selected="false" hidden><span>Participants versus trials</span></button>
-    <button id="view-int" class="anova" type="button" role="tab" aria-selected="false" hidden><span>2 × 2 interaction</span></button>
-    <button id="view-co" class="reg" type="button" role="tab" aria-selected="false" hidden><span>Multicollinearity</span></button>
-    <button id="view-mer" class="reg" type="button" role="tab" aria-selected="false" hidden><span>Measurement error in a predictor</span></button>
-    <button id="view-sb" class="rel" type="button" role="tab" aria-selected="false" hidden><span>Number of items or trials</span></button>
-    <button id="view-att" class="rel" type="button" role="tab" aria-selected="false" hidden><span>Effect on correlations</span></button>
+  <div class="tabs views many corr mean anova reg rel" role="group" aria-label="Analysis">
+    <button id="view-ci" class="corr mean anova rel" type="button" aria-pressed="true"><span>Confidence interval and <span class="nb"><i>p</i>-value</span></span></button>
+    <button id="view-touch" class="mean" type="button" aria-pressed="false" hidden><span>Touching confidence intervals</span></button>
+    <button id="view-pw" class="corr mean anova" type="button" aria-pressed="false"><span>Power analysis</span></button>
+    <button id="view-cmp" class="mean" type="button" aria-pressed="false" hidden><span>Between versus within</span></button>
+    <button id="view-tr" class="mean" type="button" aria-pressed="false" hidden><span>Participants versus trials</span></button>
+    <button id="view-int" class="anova" type="button" aria-pressed="false" hidden><span>2 × 2 interaction</span></button>
+    <button id="view-co" class="reg" type="button" aria-pressed="false" hidden><span>Multicollinearity</span></button>
+    <button id="view-mer" class="reg" type="button" aria-pressed="false" hidden><span>Measurement error in a predictor</span></button>
+    <button id="view-sb" class="rel" type="button" aria-pressed="false" hidden><span>Number of items or trials</span></button>
+    <button id="view-att" class="rel" type="button" aria-pressed="false" hidden><span>Effect on correlations</span></button>
   </div>
-  <div class="tabs corr" role="tablist" aria-label="Number of correlations">
-    <button id="tab-one" type="button" role="tab" aria-selected="true"><span>One correlation</span></button>
-    <button id="tab-two" type="button" role="tab" aria-selected="false"><span>Two correlations</span></button>
+  <div class="tabs corr" role="group" aria-label="Number of correlations">
+    <button id="tab-one" type="button" aria-pressed="true"><span>One correlation</span></button>
+    <button id="tab-two" type="button" aria-pressed="false"><span>Two correlations</span></button>
   </div>
-  <div class="tabs mean ci touch pw tr" role="tablist" aria-label="Design" hidden>
-    <button id="tab-between" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
-    <button id="tab-within" type="button" role="tab" aria-selected="false"><span>Within-subjects</span></button>
+  <div class="tabs mean ci touch pw tr" role="group" aria-label="Design" hidden>
+    <button id="tab-between" type="button" aria-pressed="true"><span>Between-subjects</span></button>
+    <button id="tab-within" type="button" aria-pressed="false"><span>Within-subjects</span></button>
   </div>
-  <div class="tabs anova" role="tablist" aria-label="Design" hidden>
-    <button id="tab-groups" type="button" role="tab" aria-selected="true"><span>Between-subjects</span></button>
-    <button id="tab-repeated" type="button" role="tab" aria-selected="false"><span>Repeated measures</span></button>
-    <button id="tab-mixed" type="button" role="tab" aria-selected="false"><span>Mixed</span></button>
+  <div class="tabs anova" role="group" aria-label="Design" hidden>
+    <button id="tab-groups" type="button" aria-pressed="true"><span>Between-subjects</span></button>
+    <button id="tab-repeated" type="button" aria-pressed="false"><span>Repeated measures</span></button>
+    <button id="tab-mixed" type="button" aria-pressed="false"><span>Mixed</span></button>
   </div>
-  <div class="tabs rel ci" role="tablist" aria-label="Type of reliability" hidden>
-    <button id="tab-al" type="button" role="tab" aria-selected="true"><span>Cronbach’s alpha</span></button>
-    <button id="tab-icc3" type="button" role="tab" aria-selected="false"><span>ICC(3,1): same raters</span></button>
-    <button id="tab-icc1" type="button" role="tab" aria-selected="false"><span>ICC(1,1): different raters</span></button>
+  <div class="tabs rel ci" role="group" aria-label="Type of reliability" hidden>
+    <button id="tab-al" type="button" aria-pressed="true"><span>Cronbach’s alpha</span></button>
+    <button id="tab-icc3" type="button" aria-pressed="false"><span>ICC(3,1): same raters</span></button>
+    <button id="tab-icc1" type="button" aria-pressed="false"><span>ICC(1,1): different raters</span></button>
   </div>
 
   <p class="assume one"><b>Assumptions:</b> <span>bivariate normal distribution</span><span>, independent observations</span>.</p>
@@ -244,7 +254,7 @@
   <p class="define anova int" hidden><b>Interaction:</b> the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>2</sub>, minus the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>1</sub>.</p>
   <div class="define slopes" hidden><p><b>Multicollinearity:</b> a strong correlation between the predictors.</p><p><b>Coefficient <i>b</i><sub>pop</sub>:</b> the change in the mean of the outcome, in SDs of the error, if this predictor increases by one SD and the other predictor stays the same.</p><p><b>Error:</b> the part of the outcome that does not follow from the two predictors.</p></div>
   <div class="define covariate" hidden><p><b>Predictor 1</b> has no effect of its own. If predictor 2 is measured without error, the population coefficient of predictor 1 is 0.</p><p><b>Reliability:</b> the squared population correlation between the observed scores and the scores without measurement error.</p></div>
-  <p class="define al ci" hidden><b>Cronbach’s alpha:</b> an estimate of the reliability of the mean score on the items. Reliability is the population correlation between this mean score and the mean score on <i>k</i> other items of the same kind. This meaning applies to an alpha from 0 to 1. Alpha is negative if the items correlate negatively on average.</p>
+  <p class="define al ci" hidden><b>Cronbach’s alpha:</b> an estimate of the reliability of the mean score on the items. Reliability is the population correlation between this mean score and the mean score on <i>k</i> other items of the same kind. This meaning applies to an alpha from 0 to 1. The input is raw alpha, which is calculated from the variances and covariances of the items. It is negative if the average covariance between two items is negative.</p>
   <p class="define icc3 ci" hidden><b>ICC(3,1):</b> intraclass correlation, an estimate of the population correlation between the scores of two raters. The same raters judge all participants. A difference between the mean scores of the raters does not count as error.</p>
   <p class="define icc1 ci" hidden><b>ICC(1,1):</b> intraclass correlation, an estimate of the population correlation between two scores of the same participant. Each participant is judged by different raters. Differences between raters count as error.</p>
   <p class="define items" hidden><b>Reliability:</b> the population correlation between the mean score on <i>k</i> items (or trials) and the mean score on <i>k</i> other items of the same kind.</p>
@@ -412,7 +422,7 @@
     <tr class="main" aria-live="polite"><th scope="row">Median <i>p</i>-value</th><td class="num range" id="median"></td></tr>
     <tr><th scope="row">2.5th to 97.5th percentile</th><td class="num range" id="range"></td></tr>
   </tbody></table>
-  <p id="caption-t" class="result">Exact distribution of the <i>p</i>-value among experiments in which the two intervals touch. The height shows how often each <i>p</i>-value occurs.</p>
+  <p id="caption-t" class="result">Exact distribution of the <i>p</i>-value among experiments in which the two intervals touch. The height shows how often <i>p</i>-values of that size occur.</p>
   <p class="between">The <i>p</i>-value differs between experiments because the two sample SDs differ by chance.</p>
   <p class="within">The <i>p</i>-value differs between experiments because the sample correlation and the sample SDs differ by chance. It depends strongly on the correlation between the two measurements, which the intervals do not show. If the correlation is unknown, only <span class="nb"><i>p</i> ≤ <span id="touch-alpha"></span></span> is certain.</p>
   </div>
@@ -497,6 +507,7 @@
       <tr><th scope="row">Interaction <span class="nb">A × B</span></th><td class="num" id="int-dAB"></td><td class="num" id="int-pAB"></td><td class="num need-num" id="int-nAB"></td></tr>
     </tbody>
   </table>
+  <p class="groups mixed">Total number of participants: <span class="groups">4</span><span class="mixed" hidden>2</span><i>n</i> = <span id="int-t"></span> for <i>n</i> = <span id="int-n2"></span>.</p>
   </div>
   </section>
 
@@ -636,7 +647,7 @@
   <h2>Power with and without measurement error</h2>
   <div class="in">
   <svg id="plot-at" class="result" role="img" aria-label="Power for each sample size, with and without measurement error"></svg>
-  <table class="result effects">
+  <table class="result effects errors">
     <thead><tr><td></td><th scope="col" class="num"><i>r</i><sub>pop</sub></th><th scope="col" class="num">Power for <span class="nb"><i>N</i> = <span id="at-n"></span></span></th><th scope="col" class="num"><i>N</i> for <span class="nb"><span class="target"></span>% power</span></th></tr></thead>
     <tbody>
       <tr><th scope="row">Without measurement error</th><td class="num" id="at-r0"></td><td class="num" id="at-p0"></td><td class="num need-num" id="at-n0"></td></tr>
@@ -674,6 +685,7 @@
     <tbody>
       <tr><th scope="row">Power for <i>N</i><sub>1</sub> = <span id="power-n-1"></span> and <i>N</i><sub>2</sub> = <span id="power-n-2"></span></th><td class="num wide need-num" id="power-n"></td></tr>
       <tr><th scope="row">Required <i>N</i><sub>1</sub> = <i>N</i><sub>2</sub> for <span class="target"></span>% power</th><td class="num wide need-num" id="equal"></td></tr>
+      <tr><th scope="row">Total sample size, if <span class="nb"><i>N</i><sub>1</sub> = <i>N</i><sub>2</sub></span></th><td class="num wide" id="equal-t"></td></tr>
       <tr class="free" hidden><th scope="row">Required <i>N</i><sub>2</sub> for <span class="target"></span>% power, if <i>N</i><sub>1</sub> = <span id="need-2-1"></span></th><td class="num wide need-num" id="need-2"></td></tr>
       <tr class="free" hidden><th scope="row">Required <i>N</i><sub>1</sub> for <span class="target"></span>% power, if <i>N</i><sub>2</sub> = <span id="need-1-2"></span></th><td class="num wide need-num" id="need-1"></td></tr>
     </tbody>
@@ -682,6 +694,7 @@
     <tbody>
       <tr><th scope="row">Power for <i>n</i><sub>1</sub> = <span id="power-k-1"></span> and <i>n</i><sub>2</sub> = <span id="power-k-2"></span></th><td class="num wide need-num" id="power-k"></td></tr>
       <tr><th scope="row">Required <i>n</i><sub>1</sub> = <i>n</i><sub>2</sub> for <span class="target"></span>% power</th><td class="num wide need-num" id="need-k"></td></tr>
+      <tr><th scope="row">Total number of participants, if <span class="nb"><i>n</i><sub>1</sub> = <i>n</i><sub>2</sub></span></th><td class="num wide" id="need-kt"></td></tr>
       <tr class="free" hidden><th scope="row">Required <i>n</i><sub>2</sub> for <span class="target"></span>% power, if <i>n</i><sub>1</sub> = <span id="need-k2-1"></span></th><td class="num wide need-num" id="need-k2"></td></tr>
       <tr class="free" hidden><th scope="row">Required <i>n</i><sub>1</sub> for <span class="target"></span>% power, if <i>n</i><sub>2</sub> = <span id="need-k1-2"></span></th><td class="num wide need-num" id="need-k1"></td></tr>
     </tbody>
@@ -846,18 +859,20 @@
   </div>
   </section>
   <section class="a-typical items" hidden>
-  <h2>Typical values of <i>r</i><sub>pop</sub></h2>
+  <h2>Typical values of <i>r</i><sub>pop</sub>, and required <i>k</i> for a reliability of <span id="typical-goal"></span></h2>
   <div class="in">
-  <table class="typical">
+  <table class="typical needs">
     <tbody>
-      <tr class="group"><th colspan="2" scope="rowgroup">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th></tr>
-      <tr><th scope="row">Low</th><td class="num"><button type="button" class="pick" data-set="ir=0.15">0.15</button></td></tr>
-      <tr><th scope="row">Middle</th><td class="num"><button type="button" class="pick" data-set="ir=0.30">0.30</button></td></tr>
-      <tr><th scope="row">High</th><td class="num"><button type="button" class="pick" data-set="ir=0.50">0.50</button></td></tr>
-      <tr class="group"><th colspan="2" scope="rowgroup">Difference in reaction time between two conditions, with one trial per condition (Rouder et al., 2023)</th></tr>
-      <tr><th scope="row">Flanker</th><td class="num"><button type="button" class="pick" data-set="ir=0.0048457">0.0048457</button></td></tr>
-      <tr><th scope="row">Simon</th><td class="num"><button type="button" class="pick" data-set="ir=0.0070147">0.0070147</button></td></tr>
-      <tr><th scope="row">Stroop</th><td class="num"><button type="button" class="pick" data-set="ir=0.0162602">0.0162602</button></td></tr>
+      <tr class="group"><th colspan="4" scope="rowgroup">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th></tr>
+      <tr class="heads"><td></td><td class="one-k"></td><th scope="col" class="num">Items <i>k</i></th><th scope="col" class="num"><i>r</i><sub>pop</sub></th></tr>
+      <tr><th scope="row">Low</th><td class="num one-k"></td><td class="num"><span data-need="0.15"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.15">0.15</button></td></tr>
+      <tr><th scope="row">Middle</th><td class="num one-k"></td><td class="num"><span data-need="0.30"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.30">0.30</button></td></tr>
+      <tr><th scope="row">High</th><td class="num one-k"></td><td class="num"><span data-need="0.50"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.50">0.50</button></td></tr>
+      <tr class="group"><th colspan="4" scope="rowgroup">Difference in reaction time between two conditions, with one trial per condition (Rouder et al., 2023)</th></tr>
+      <tr class="heads"><td></td><th scope="col" class="num one-k">Trials per condition <i>k</i></th><th scope="col" class="num">Trials per participant</th><th scope="col" class="num"><i>r</i><sub>pop</sub></th></tr>
+      <tr><th scope="row">Flanker</th><td class="num one-k"><span data-need="0.0048457"></span></td><td class="num"><span data-need="0.0048457" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0048457">0.0048457</button></td></tr>
+      <tr><th scope="row">Simon</th><td class="num one-k"><span data-need="0.0070147"></span></td><td class="num"><span data-need="0.0070147" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0070147">0.0070147</button></td></tr>
+      <tr><th scope="row">Stroop</th><td class="num one-k"><span data-need="0.0162602"></span></td><td class="num"><span data-need="0.0162602" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0162602">0.0162602</button></td></tr>
     </tbody>
   </table>
   </div>
@@ -1035,7 +1050,7 @@
     <p>The required number of items for a reliability <i>R</i> is the smallest whole number that is at least:</p>
     <div class="eq"><math displaystyle="true"><mrow><mi>k</mi><mo>=</mo><mfrac><mrow><mi>R</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
     <p>The correlation with the mean score on an unlimited number of items is √<i>R<sub>k</sub></i>.</p>
-    <p>The typical values for reaction time follow from the median SD of the effect between participants (<i>τ</i>) and the median SD across trials (<i>σ</i>) in Rouder et al. (2023), as <i>r</i><sub>pop</sub> = <i>τ</i><sup>2</sup> / (<i>τ</i><sup>2</sup> + 2<i>σ</i><sup>2</sup>). There, <i>k</i> is the number of trials per condition.</p>
+    <p>The typical values for reaction time follow from the median SD of the effect between participants (<i>τ</i>) and the median SD across trials (<i>σ</i>) in Rouder et al. (2023), as <i>r</i><sub>pop</sub> = <i>τ</i><sup>2</sup> / (<i>τ</i><sup>2</sup> + 2<i>σ</i><sup>2</sup>). There, <i>k</i> is the number of trials per condition, so that a participant completes 2<i>k</i> trials.</p>
   </div>
   <div class="measures" hidden>
     <p>Measurement error brings the population correlation <i>r</i><sub>pop</sub> between two measures with the reliabilities <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub> closer to 0 (Spearman, 1904), where <i>r</i><sub>∞</sub> is the population correlation without measurement error:</p>
@@ -1439,7 +1454,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Exact statistics: correlation, t test, ANOVA, regression and reliability</i> (Version 4.4) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Exact statistics: correlation, t test, ANOVA, regression and reliability</i> (Version 4.5) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -2429,7 +2444,7 @@
       po:    { type: "p", value: "0.80", label: "Statistical power" },
       bu:    { type: "p", value: "0.00", label: "Bias <i>u</i>" }
     };
-    const isSize = f => "nkwljR".includes(f.type), listed = f => f.type in SIZES, isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
+    const isSize = f => "nkwljR".includes(f.type), isCount = f => isSize(f) || f.type === "a" || f.type === "b", listed = f => f.type in SIZES, isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
     const VISIBLE = {
       one: { ci: ["r", "n", "ref"], pw: ["pr"] }, two: { ci: ["r1", "n1", "r2", "n2"], pw: ["pr1", "pr2", "pn1", "pn2"] },
       between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"], tr: ["td", "tb", "ts", "tf", "tt"] },
@@ -2447,6 +2462,8 @@
     const TOPICS = { corr: ["one", "two"], mean: ["between", "within"], anova: ["groups", "repeated", "mixed"], reg: [], rel: ["al", "icc3", "icc1"], pos: [] };
     const VIEWS = ["ci", "touch", "pw", "cmp", "tr", "int", "co", "mer", "sb", "att", "ppv"], ALONE = { cmp: ["mean", "both"], co: ["reg", "slopes"], mer: ["reg", "covariate"], sb: ["rel", "items"], att: ["rel", "measures"], ppv: ["pos", "tests"] }; // analyses without a choice of design: their topic, and the name in place of the design
     let topic = "corr", view = "ci", level = 95, power = 80, sig = 0.05; // sig: significance level of the power analysis
+    const levelOf = { pos: 0.05, other: 0.05 }; // the significance level of the page with true and false positives, and of all other pages
+    let sigOf = "other";
     const designs = { corr: "one", mean: "between", trials: "within", anova: "groups", reg: "slopes", rel: "al", pos: "tests" };
     const GOALS = [0.7, 0.8, 0.9, 0.95];
     let goal = 0.8; // the target reliability
@@ -2461,7 +2478,7 @@
     let span = 500;
     const isTrial = f => "xyz".includes(f.type);
     function respan() {
-      const [d, t, s] = ["td", mode === "between" ? "tb" : "tw", "ts"].map(id => parseNumber(FIELDS[id].input.value)), high = Math.max(5 * d, 2.5 * t, s);
+      const [d, t, s] = ["td", mode === "between" ? "tb" : "tw", "ts"].map(id => numberOf(FIELDS[id])), high = Math.max(5 * d, 2.5 * t, s);
       if (!(high > 0) || !Number.isFinite(high)) return;
       span = niceUp(1.25 * high);
       for (const id in FIELDS) if (isTrial(FIELDS[id])) { [FIELDS[id].slider.min, FIELDS[id].slider.max, FIELDS[id].slider.step] = sliderRange(FIELDS[id]); FIELDS[id].place = NaN; }
@@ -2483,7 +2500,7 @@
       return { r: [-0.99, 0.99, 0.01], o: [-1, 1, 0.01], e: [0, 2, 0.01], c: [-2, 2, 0.01], m: [below ? -scale : 0, scale, step], s: [step, scale / 2, step], d: [-scale, scale, step] }[f.type];
     }
     function rescale() {
-      const [means, spreads] = scaleOf === "int" ? [["u11", "u12", "u21", "u22"], ["us"]] : [["m1", "m2"], ["s1", "s2"]], x = id => parseNumber(FIELDS[id].input.value);
+      const [means, spreads] = scaleOf === "int" ? [["u11", "u12", "u21", "u22"], ["us"]] : [["m1", "m2"], ["s1", "s2"]], x = id => numberOf(FIELDS[id]);
       const high = Math.max(...means.map(id => Math.abs(x(id))), ...spreads.map(id => 2 * x(id)), scaleOf === "int" ? 0 : Math.abs(x("dref")));
       if (!(high > 0) || !Number.isFinite(high)) return;
       scale = niceUp(high); below = means.some(id => x(id) < 0);
@@ -2534,7 +2551,7 @@
       row.className = "row"; row.id = "row-" + id;
       const zero = ["ref", "dd", "dz", "dref", "ra", "ri"].includes(id), first = Object.keys(PAIRS).find(a => PAIRS[a] === id), letter = f.type === "n" ? "N" : "n";
       const button = zero ? `<button type="button" class="small">Set to ${Number(f.value) ? f.value : 0}</button>` : first ? `<label class="tick"><input type="checkbox" /><span><i>${letter}</i><sub>1</sub> = <i>${letter}</i><sub>2</sub></span></label>` : "";
-      row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "g" || f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" || f.type === "B" ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
+      row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "g" || f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" || f.type === "B" ? "text" : isCount(f) ? "numeric" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
         `<div class="slide"><div class="bar"></div><div class="done"></div><div class="knob"></div><input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" /></div>`;
       $("rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
@@ -2551,7 +2568,7 @@
       f.slider.addEventListener("keydown", e => { // An arrow key moves to the next position of the slider, seen from the value that is shown. This value can lie between two positions or outside the slider.
         if (frame) update(true);
         clearTimeout(rest); settle();
-        const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], v = parseNumber(f.input.value);
+        const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], v = numberOf(f);
         if (!way || !Number.isFinite(v)) return;
         e.preventDefault();
         const [min, max, step] = [f.slider.min, f.slider.max, f.slider.step].map(Number), last = Math.round((max - min) / step), list = SIZES[f.type], i = list ? sizeIndex(f.type, v) : 0;
@@ -2562,7 +2579,7 @@
       f.input.addEventListener("input", () => { if (isScore(f)) rescale(); if (isTrial(f)) respan(); follow(id); queueUpdate(); });
       f.input.addEventListener("keydown", e => { // arrow keys step the value
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-        const v = parseNumber(f.input.value);
+        const v = numberOf(f);
         if (!Number.isFinite(v)) return;
         e.preventDefault();
         const up = e.key === "ArrowUp", next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : "xyzuvab".includes(f.type) ? Number(f.slider.step) : f.type === "t" && (up ? v < 0.03 - 1e-9 : v < 0.03 + 1e-9) ? 0.001 : 0.01) * (e.shiftKey ? 10 : 1) * (up ? 1 : -1)).toFixed(10);
@@ -2579,16 +2596,30 @@
     $("goals").innerHTML = GOALS.map(v => `<button type="button" data-goal="${v}">${v.toFixed(2)}</button>`).join("");
     for (const b of all("[data-goal]")) b.addEventListener("click", () => { goal = Number(b.dataset.goal); queueUpdate(); });
 
+    // The entered number as plain digits with a decimal point. Accepts 0.42, 0,42, .42, a typographic minus sign, and 5000, 5,000 and 5 000.
+    // The result is empty if the text is not a number, or if it can be read in two ways. "unclear" then holds the two numbers.
+    let unclear = null;
+    function entered(f) {
+      let t = f.input.value.trim().replace(/[−–]/g, "-").replace(/^([+-])\s+/, "$1");
+      unclear = null;
+      const without = c => t.replaceAll(c, ""), two = (a, b) => (unclear = [a, b], "");
+      if (/^[+-]?[1-9]\d{0,2}(?:\s\d{3})+(?:[.,]\d+)?$/.test(t)) t = t.replace(/\s/g, ""); // 5 000
+      if (/^[+-]?[1-9]\d{0,2}(?:,\d{3})+\.\d+$|^[+-]?[1-9]\d{0,2}(?:,\d{3}){2,}$/.test(t)) t = without(","); // 1,200.5 and 1,200,000
+      else if (/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+,\d+$|^[+-]?[1-9]\d{0,2}(?:\.\d{3}){2,}$/.test(t)) t = without("."); // 1.200,5 and 1.200.000
+      else if (/^[+-]?[1-9]\d{0,2},\d{3}$/.test(t)) { // 5,000: thousands for a number of participants. For a mean or an SD, it can also be 5.
+        const ok = x => RULES[f.type].ok(Number(x)), thousands = without(","), decimal = t.replace(",", ".");
+        if (isCount(f)) t = thousands; else if (ok(thousands)) return two(thousands, String(Number(decimal)));
+      } else if (isCount(f) && /^[+-]?[1-9]\d{0,2}\.000$/.test(t)) return two(without("."), t.slice(0, -4)); // 5.000
+      if (isCount(f) && !/^\+?\d+(?:[.,]0{0,2})?$/.test(t)) return "";
+      t = t.replace(",", ".").replace("+", "");
+      return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? t : "";
+    }
+    const numberOf = f => Number(entered(f) || NaN);
     // Sum of the entered values times whole numbers. It is calculated with whole numbers of the last decimal, so that a difference between large values is not rounded.
     function exactSum(ids, weights) {
-      const parts = ids.map(id => (FIELDS[id].input.value.replace(/[\s+]/g, "").replace(/[−–]/g, "-").replace(",", ".") + ".").split(".")), k = Math.max(...parts.map(p => p[1].length));
+      const parts = ids.map(id => (entered(FIELDS[id]) + ".").split(".")), k = Math.max(...parts.map(p => p[1].length));
       const sum = parts.reduce((t, [a, b], i) => t + BigInt((a === "" || a === "-" ? a + "0" : a) + b.padEnd(k, "0")) * BigInt(weights[i]), 0n);
       return Number(sum + "e-" + k);
-    }
-    // Accepts 0.42, 0,42, .42 and a typographic minus sign
-    function parseNumber(s) {
-      s = s.trim().replace(/[−–]/g, "-").replace(",", ".");
-      return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
     }
     const minus = s => s.replace("-", "−");
     const fixed = (x, d) => minus((Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d));
@@ -2633,19 +2664,19 @@
     function moveSlider(f, place) {
       const s = f.slider, part = +((place - s.min) / (s.max - s.min)).toFixed(5), inside = Math.min(1, Math.max(0, part));
       if (f.part !== inside) { f.part = inside; f.knob.style.transform = `translateX(${100 * inside}%)`; f.done.style.transform = `scaleX(${inside})`; }
-      if (f.place === place) return;
+      if (f.place === place && (!listed(f) || f.told === f.input.value)) return;
       f.place = place; later.set(f, place); clearTimeout(rest);
       if (moving === true) rest = setTimeout(settle, 120); else settle();
     }
-    function settle() { for (const [f, place] of later) { f.slider.value = place; if (isSize(f) || f.type === "t") f.slider.setAttribute("aria-valuetext", f.input.value); } later.clear(); }
+    function settle() { for (const [f, place] of later) { f.slider.value = place; if (listed(f)) f.slider.setAttribute("aria-valuetext", f.told = f.input.value); } later.clear(); }
     let buttons = ""; // state of the buttons and of the marked errors
     function read() {
       const v = { level }, bad = [];
       let text = "";
       for (const id of fieldsNow()) {
-        const f = FIELDS[id], x = v[id] = parseNumber(f.input.value.replace(/\s/g, ""));
+        const f = FIELDS[id], x = v[id] = numberOf(f);
         if (f.zero && (f.zero.disabled !== (x === Number(f.value)))) f.zero.disabled = x === Number(f.value);
-        if (!RULES[f.type].ok(x)) { bad.push(id); text = text || RULES[f.type].text(); continue; }
+        if (!RULES[f.type].ok(x)) { bad.push(id); text = text || (unclear ? `Enter “${f.input.value.trim()}” as ${unclear[0]} or as ${unclear[1]}.` : RULES[f.type].text()); continue; }
         const place = listed(f) ? sizeIndex(f.type, x) : x;
         moveSlider(f, place);
       }
@@ -2664,7 +2695,7 @@
       const state = [bad, level, power, sig, effect, goal, ...Object.values(linked)].join();
       if (state !== buttons) {
         buttons = state;
-        for (const id in FIELDS) mark(FIELDS[id].input, "aria-invalid", bad.includes(id));
+        for (const id in FIELDS) { const e = FIELDS[id].input; mark(e, "aria-invalid", bad.includes(id)); if (bad.includes(id)) mark(e, "aria-describedby", "error"); else e.removeAttribute("aria-describedby"); }
         for (const first in PAIRS) FIELDS[PAIRS[first]].link.checked = linked[first];
         for (const b of all("[data-level]")) mark(b, "aria-pressed", Number(b.dataset.level) === level);
         for (const b of all("[data-effect]")) mark(b, "aria-pressed", b.dataset.effect === effect);
@@ -2679,6 +2710,7 @@
     const DESIGNS = [...Object.values(TOPICS).flat(), ...Object.values(ALONE).map(a => a[1])], PARTS = [...Object.keys(TOPICS), ...VIEWS, ...DESIGNS, "byd", "byraw"].map(c => "." + c).join(", ");
     // Each part of the page names in its class the topic, the analysis and the design to which it belongs
     function layout() {
+      levelOf[sigOf] = sig; sigOf = topic === "pos" ? "pos" : "other"; sig = levelOf[sigOf];
       for (const id in widths) delete widths[id];
       for (const id of waiting.keys()) delete drawn[id];
       waiting.clear();
@@ -2690,12 +2722,14 @@
       const groups = [[Object.keys(TOPICS), topic], [VIEWS, view], [DESIGNS, mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
       for (const e of all(PARTS))
         e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
+      const figures = [...all(".a-figure")], lead = figures.find(e => !e.hidden);
+      for (const e of figures) e.classList.toggle("lead", e === lead);
       for (const id of fieldsNow()) FIELDS[id].slider.setAttribute("aria-label", [...$("row-" + id).querySelector("label").childNodes].filter(e => !e.hidden).map(e => e.textContent).join(""));
-      for (const x in TOPICS) $("topic-" + x).setAttribute("aria-selected", x === topic);
+      for (const x in TOPICS) $("topic-" + x).setAttribute("aria-pressed", x === topic);
       for (const b of all("[data-source]")) mark(b, "aria-pressed", b.dataset.source === source);
       $("alpha-row").classList.toggle("last", view === "cmp" || view === "mer" || view === "ppv");
-      for (const x of VIEWS) if (x !== "ppv") $("view-" + x).setAttribute("aria-selected", x === view);
-      for (const x of Object.values(TOPICS).flat()) $("tab-" + x).setAttribute("aria-selected", x === mode);
+      for (const x of VIEWS) if (x !== "ppv") $("view-" + x).setAttribute("aria-pressed", x === view);
+      for (const x of Object.values(TOPICS).flat()) $("tab-" + x).setAttribute("aria-pressed", x === mode);
       moving = "open"; update(); moving = false;
     }
 
@@ -2753,7 +2787,8 @@
     }
 
     // Power analysis, with its own input
-    const sizeText = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> " + (topic === "anova" ? "1,000,000" : "1,000,000,000") : String(n);
+    const sizeText = n => Number.isNaN(n) ? "not attainable" : n === Infinity ? "> " + (topic === "anova" ? "1,000,000" : "1,000,000,000") : grouped(n);
+    const totalText = n => n === Infinity ? "> 2,000,000,000" : sizeText(2 * n); // of two equal groups
     const showTarget = () => { if (shown.target !== power) { shown.target = power; for (const e of all(".target")) e.textContent = power; } };
     // The sizes for one given sample size are shown only if the two sizes are set separately
     const free = first => { const now = !linked[first]; if (shown.free !== now) { shown.free = now; for (const e of all(".free")) e.hidden = !now; } return now; };
@@ -2767,12 +2802,12 @@
         return;
       }
       const same = v.pr1 === v.pr2, equal = same ? NaN : neededEqual(v.pr1, v.pr2, sig, target);
-      put("power-n", percent(powerTwo(v.pr1, v.pn1, v.pr2, v.pn2, sig))); put("power-n-1", v.pn1); put("power-n-2", v.pn2);
+      put("power-n", percent(powerTwo(v.pr1, v.pn1, v.pr2, v.pn2, sig))); put("power-n-1", grouped(v.pn1)); put("power-n-2", grouped(v.pn2));
       if (free("pn1")) {
-        put("need-2", text(same ? NaN : neededSecond(v.pr1, v.pn1, v.pr2, sig, target))); put("need-2-1", v.pn1);
-        put("need-1", text(same ? NaN : neededSecond(v.pr2, v.pn2, v.pr1, sig, target))); put("need-1-2", v.pn2);
+        put("need-2", text(same ? NaN : neededSecond(v.pr1, v.pn1, v.pr2, sig, target))); put("need-2-1", grouped(v.pn1));
+        put("need-1", text(same ? NaN : neededSecond(v.pr2, v.pn2, v.pr1, sig, target))); put("need-1-2", grouped(v.pn2));
       }
-      put("equal", text(equal));
+      put("equal", text(equal)); put("equal-t", totalText(equal));
       drawPower(powerCurveTwo, [v.pr1, v.pr2, sig], equal, target, "Sample size N₁ = N₂");
     }
 
@@ -3170,12 +3205,12 @@
         return drawPower(powerCurveWithin, [d, v.rp, sig], n, target, "Participants n", 2, "required n");
       }
       const equal = d === 0 ? NaN : neededBetween(d, sig, target);
-      put("power-k", percent(powerT(d * Math.sqrt(v.pk1 / (v.pk1 + v.pk2) * v.pk2), v.pk1 + v.pk2 - 2, sig))); put("power-k-1", v.pk1); put("power-k-2", v.pk2);
+      put("power-k", percent(powerT(d * Math.sqrt(v.pk1 / (v.pk1 + v.pk2) * v.pk2), v.pk1 + v.pk2 - 2, sig))); put("power-k-1", grouped(v.pk1)); put("power-k-2", grouped(v.pk2));
       if (free("pk1")) {
-        put("need-k2", sizeText(d === 0 ? NaN : neededOther(d, v.pk1, sig, target))); put("need-k2-1", v.pk1);
-        put("need-k1", sizeText(d === 0 ? NaN : neededOther(d, v.pk2, sig, target))); put("need-k1-2", v.pk2);
+        put("need-k2", sizeText(d === 0 ? NaN : neededOther(d, v.pk1, sig, target))); put("need-k2-1", grouped(v.pk1));
+        put("need-k1", sizeText(d === 0 ? NaN : neededOther(d, v.pk2, sig, target))); put("need-k1-2", grouped(v.pk2));
       }
-      put("need-k", sizeText(equal));
+      put("need-k", sizeText(equal)); put("need-kt", totalText(equal));
       drawPower(powerCurveBetween, [d, sig], equal, target, "Participants per group n₁ = n₂", 2, "required n");
     }
 
@@ -3243,7 +3278,7 @@
       if (!changed(table, level, digits)) return;
       if (between) draw(table, () => put(table, [5, 10, 20, 50, 100, 1000].map(n => {
         const E = touchingDistribution(n, n, alpha), s = Q.map(x => pText(E.p(E.psi(x)), 0));
-        return `<tr><th scope="row">${n}</th><td class="num"><strong>${s[1]}</strong></td><td class="num">${s[0]} to ${s[2]}</td></tr>`;
+        return `<tr><th scope="row">${grouped(n)}</th><td class="num"><strong>${s[1]}</strong></td><td class="num">${s[0]} to ${s[2]}</td></tr>`;
       }).join("")));
       else draw(table, () => put(table, [10, 20, 50, 100].map(n => `<tr><th scope="row">${n}</th>${[0, 0.3, 0.5, 0.7].map(r => { const E = touchingWithin(n, r, alpha); return `<td class="num">${shortP(E.p(E.psi(0.5)), digits)}</td>`; }).join("")}</tr>`).join("")));
     }
@@ -3360,7 +3395,7 @@
 
     const SHOWN_R = [0, 0.3, 0.5, 0.7], SHADES = ["#f59a9a", "#ee4b4b", "#b80000", "#5a0000"], shortR = r => r ? r.toFixed(2).slice(1) : "0";
     const withinDelta = (d, n, r) => d * Math.sqrt(n / (2 - 2 * r));
-    const percent = p => { if (p > 1 - 1e-10) return "> 99.99999999%"; let k = 4; while (k < 8 && Number((100 * p).toFixed(k)) === 100) k++; return (100 * p).toFixed(k) + "%"; };
+    const percent = p => p >= 0.9999995 ? "> 99.9999%" : (100 * p).toFixed(4) + "%";
     const GRAPH_R = [...Array.from({ length: 29 }, (_, i) => (i - 19) / 20), ...Array.from({ length: 40 }, (_, i) => 0.5 + i / 100), ...Array.from({ length: 26 }, (_, i) => 1 - 0.1 * 0.84 ** i)]; // closer together near 1
     const withinOverR = recent((d, n, alpha) => [[-1, powerT(d * Math.sqrt(n) / 2, n - 1, alpha)], ...GRAPH_R.map(r => [r, powerT(withinDelta(d, n, r), n - 1, alpha)]), [1, d ? 1 : alpha]]);
     const GRAPH_D = [...new Set([...Array.from({ length: 39 }, (_, i) => i + 2), ...Array.from({ length: 45 }, (_, i) => Math.round(40 * 250 ** ((i + 1) / 45)))])];
@@ -3418,7 +3453,7 @@
       showTarget();
       const found = plan.best(), b = found?.many ? null : found;
       const none = v.td > 0 ? "—" : "not attainable";
-      put("tr-m", b ? b.m : none); put("tr-n", b ? b.n : v.td > 0 && !found ? sizeText(Infinity) : none); put("tr-h", b ? hoursText(plan.hours(b.n, b.m)) : found ? "more than 10,000,000,000 trials" : none);
+      put("tr-m", b ? grouped(b.m) : none); put("tr-n", b ? grouped(b.n) : v.td > 0 && !found ? sizeText(Infinity) : none); put("tr-h", b ? hoursText(plan.hours(b.n, b.m)) : found ? "more than 10,000,000,000 trials" : none);
       const titleX = between ? "Trials per participant m" : "Trials per condition m", mark = (P, X) => !b ? "" : b.m > 1000 ? label(P.W - halfWidth("least total time > 1,000"), P.top - 12, "least total time &gt; 1,000") : upLine(P, X(b.m), "least total time");
       if (changed("plot-tn", ...key, v.tf, v.tt)) draw("plot-tn", () => {
         const P = plotSize("plot-tn"), X = sizeX3(P), Y = n => P.y0 - Math.log10(n) / 4 * P.H, { inside } = makePaths("plot-tn", X, P.y0, P.H);
@@ -3441,11 +3476,11 @@
       });
       if (changed("combos", ...key, v.tf, v.tt)) draw("combos", () => put("combos", [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, Infinity].map(m => {
         const n = v.td > 0 ? plan.need(m) : NaN, fits = Number.isFinite(n) && Number.isFinite(m);
-        return `<tr><th scope="row">${m === Infinity ? "unlimited" : m}</th><td class="num">${sizeText(n).replace(">", "&gt;")}</td><td class="num">${fits ? 2 * n * m : ""}</td><td class="num">${fits ? hoursText(plan.hours(n, m)) : ""}</td></tr>`;
+        return `<tr><th scope="row">${m === Infinity ? "unlimited" : grouped(m)}</th><td class="num">${sizeText(n).replace(">", "&gt;")}</td><td class="num">${fits ? grouped(2 * n * m) : ""}</td><td class="num">${fits ? hoursText(plan.hours(n, m)) : ""}</td></tr>`;
       }).join("")));
       if (changed("grid", ...key)) draw("grid", () => put("grid", [10, 20, 50, 100, 200, 500].map(n => `<tr><th scope="row">${n}</th>${[5, 10, 20, 50, 100, 200].map(m => `<td class="num">${gridText(plan.power(n, m))}</td>`).join("")}</tr>`).join("")));
     }
-    const gridText = p => p > 0.9999995 ? "&gt; 99.9999%" : (100 * p).toFixed(4) + "%";
+    const gridText = p => percent(p).replace(">", "&gt;");
     const hoursText = h => h >= 1e9 ? h.toExponential(2) : h.toFixed(2);
 
     // ===== ANOVA: results and figures =====
@@ -3511,13 +3546,13 @@
     function showNeededAnova(v) {
       const [which, b] = chosenEffect(v), target = power / 100, r = v.rm ?? 0, n = neededAnova(mode, which, v.aa, b, r, v.pf, sig, target);
       showTarget();
-      put("need-f", sizeText(n)); put("need-ft", Number.isFinite(n) ? n * v.aa * (mode === "groups" ? b : 1) : sizeText(n));
+      put("need-f", sizeText(n)); put("need-ft", Number.isFinite(n) ? grouped(n * v.aa * (mode === "groups" ? b : 1)) : sizeText(n));
       drawPower(powerCurveAnova, [mode, which, v.aa, b, r, v.pf, sig], n, target, mode === "groups" ? "Participants per condition n" : mode === "repeated" ? "Participants n" : "Participants per group n", 2, "required n");
     }
-    const effectNames = { A: "A", B: "B", AB: "A × B", b1: "t test of predictor 1", b2: "t test of predictor 2", all: "F test of the model", pair: "both t tests", all3: "all three tests" }, effectColors = { A: colors[0], B: colors[1], AB: green, b1: colors[0], b2: colors[1], all: green }, levelColors = ["#7a1fd0", "#e07000"];
+    const effectNames = { A: "A", B: "B", AB: "A × B", b1: "t test of predictor 1", b2: "t test of predictor 2", all: "F test of the model", pair: "each t test", all3: "each of the three tests" }, effectColors = { A: colors[0], B: colors[1], AB: green, b1: colors[0], b2: colors[1], all: green }, levelColors = ["#7a1fd0", "#e07000"];
     function showInteraction(v) {
       const m = [v.u11, v.u12, v.u21, v.u22], s = v.us, n = v.gn, r = v.rm ?? 0, E = contrasts(s), target = power / 100;
-      showTarget(); put("int-n", n);
+      showTarget(); put("int-n", grouped(n)); put("int-n2", grouped(n)); put("int-t", grouped((mode === "groups" ? 4 : 2) * n));
       for (const [which, d, f] of E) {
         put("int-d" + which, plain(+d.toPrecision(12))); put("int-p" + which, percent(anovaPower(mode, which, 2, 2, r, f, n, sig))); put("int-n" + which, sizeText(neededAnova(mode, which, 2, 2, r, f, sig, target)));
       }
@@ -3614,13 +3649,14 @@
     // Reliability of the mean score on k items (Brown, 1910; Spearman, 1910)
     const stepUp = (r, k) => k * r / (1 + (k - 1) * r);
     // The smallest whole k with k r / (1 + (k - 1) r) >= R. It is calculated with whole numbers of the last decimal of r and of hundredths of R, so that no rounding can change it.
-    function neededItems(id, R) {
-      const [a, b] = (FIELDS[id].input.value.replace(/[\s+]/g, "").replace(",", ".") + ".").split("."), r = BigInt(a + b), one = 10n ** BigInt(b.length), q = BigInt(Math.round(100 * R)), top = q * (one - r), under = (100n - q) * r;
+    function neededItems(text, R) { // text: the correlation in plain digits, so that the number is exact
+      const [a, b] = (text + ".").split("."), r = BigInt(a + b), one = 10n ** BigInt(b.length), q = BigInt(Math.round(100 * R)), top = q * (one - r), under = (100n - q) * r;
       const k = (top + under - 1n) / under; return k > 9007199254740991n ? String(k) : Number(k) || 1;
     }
     function showItems(v) {
       const r = v.ir, k = v.jk;
-      put("sb-k", grouped(k)); put("sb-r", exactly(stepUp(r, k), decimals(6, [stepUp(r, k)]))); put("sb-goal", goal.toFixed(2)); put("sb-need", grouped(neededItems("ir", goal)));
+      put("sb-k", grouped(k)); put("sb-r", exactly(stepUp(r, k), decimals(6, [stepUp(r, k)]))); put("sb-goal", goal.toFixed(2)); put("sb-need", grouped(neededItems(entered(FIELDS.ir), goal)));
+      if (shown.goals !== goal) { shown.goals = goal; put("typical-goal", goal.toFixed(2)); for (const e of all("[data-need]")) e.textContent = grouped(neededItems(e.dataset.need, goal) * (e.dataset.times || 1)); }
       if (changed("plot-sb", r, k, goal)) draw("plot-sb", () => {
         const P = plotSize("plot-sb"), X = sizeX3(P), Y = p => P.y0 - p * P.H, C = TRIALS.map(m => [X(m), Y(stepUp(r, m))]), x = X(Math.min(k, 1000)), line = [[P.left, Y(goal)], [P.right, Y(goal)]], wall = k > 1000 ? [] : [[[x, P.top], [x, P.y0]]];
         let name = "target reliability", p = placeName(P, name, line, [C, ...wall], [], ["below", "above"]);
@@ -3680,7 +3716,7 @@
     }
     // the curves of both predictors have one color if they coincide
     const linesOf = C => { const same = C.length > 1 && C[0].which === "b1" && C[1].which === "b2" && C[0].pts.length === C[1].pts.length && C[0].pts.every(([x, y], i) => Math.abs(C[1].pts[i][1] - y) < 0.5); return C.map((c, i) => lineOf(c.pts, same && i < 2 ? "#000" : effectColors[c.which])).join(""); };
-    const SHORT_NAMES = { b1: "t test 1", b2: "t test 2", all: "F test", pair: "both t tests", all3: "all three tests", next: { b1: "t₁", b2: "t₂", all: "F" } }; // shorter names for a small graph
+    const SHORT_NAMES = { b1: "t test 1", b2: "t test 2", all: "F test", pair: "each t test", all3: "each test", next: { b1: "t₁", b2: "t₂", all: "F" } }; // shorter names for a small graph
     const PREDICTOR_R = Array.from({ length: 199 }, (_, i) => Math.sin(Math.PI / 2 * (i - 99) / 99.6)); // closer together near -1 and 1
     const shareText = p => p < 5e-7 ? "< 0.0001%" : percent(p); // of estimates
     // This probability takes longer than the other numbers. It is calculated in steps, so that the page keeps responding, and a new input ends the calculation in progress.
@@ -3833,6 +3869,7 @@
     }
 
     // ===== Events =====
+    for (const b of all("[data-set]")) b.setAttribute("aria-label", b.closest("tr").querySelector("th").textContent + ": " + b.textContent);
     for (const b of all("[data-set]")) b.addEventListener("click", () => { // a typical value
       for (const part of b.dataset.set.split(";")) { const [id, x] = part.split("="); if (id === "sig") sig = Number(x); else FIELDS[id].input.value = x; }
       if (view === "tr") respan();

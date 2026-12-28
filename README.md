@@ -150,6 +150,7 @@ The tool shows the expected outcomes of 1,000 tested hypotheses, and the share o
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **4.5 (2026):** a sample size with a comma or a space, such as 5,000 or 5 000, is read as 5000. Earlier versions read 5,000 as 5. A number that can be read in two ways gives a message. The page with true and false positives has its own significance level, so that its examples no longer change the level of the other pages. The text on Cronbach's alpha states that the input is raw alpha, which is negative if the average covariance between two items is negative. Power analyses with two groups and the 2 × 2 interaction give the total number of participants, and the typical values for reaction time give the required number of trials per condition and per participant. On a phone, the input comes directly after the first graph. Tables that were cut off on small screens now fit. A power above 99.99995% is shown as > 99.9999%.
 - **4.4 (2026):** the probability of a significant *F* test of the model without a significant *t* test of a predictor is calculated faster. For an even *n* up to 64, the integral over one of its four variables now has a closed form. The calculation runs in steps, so that the page keeps responding. The graph of the estimated coefficients now shows the whole ellipse for every input. The slider for the correlation between two items or trials has steps of 0.001 up to 0.03, and the arrow keys of every slider start from the value that is shown. A correlation close to 1 or −1 is shown with more than six decimals where six decimals would give 1.000000. Also in this version: more precise texts on Cronbach's alpha, on measurement error, and on the estimated coefficients for *n* = 4.
 - **4.3 (2026):** corrected probability of a significant *F* test of the model without a significant *t* test of a predictor. In version 4.2, this probability was incorrect for very strong effects with nearly perfectly correlated predictors and for *n* = 4, and its last decimals could be incorrect in other cases. Version 4.2 also gave incorrect values for the significant estimates (wrong sign and mean size) with large samples. These values are no longer included. New is a graph of both estimated coefficients together.
 - **4.2 (2026):** multiple regression with two predictors: the effect of the correlation between the predictors on the power, on the required number of participants, and on the estimated coefficients, and the effect of measurement error in a predictor.
@@ -173,7 +174,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.4) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.5) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
