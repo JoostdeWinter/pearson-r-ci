@@ -140,7 +140,7 @@ The reliability of the mean score on *k* items is *k r* / (1 + (*k* − 1) *r*),
 Example: correlation 0.30 between two items → reliability **0.681818** with 5 items, and **10** items for a reliability of 0.80. For the Stroop effect, with a correlation of 0.0162602 for one trial per condition, **242** trials per condition are required.
 
 ## Reliability: effect on correlations
-Measurement error lowers the population correlation between two measures by the factor √(*R*1 *R*2), where *R*1 and *R*2 are their reliabilities (**Spearman, 1904**). The power and the required sample size then follow from the exact distribution of *r* (**Hotelling, 1953**).
+Measurement error multiplies the population correlation between two measures by √(*R*1 *R*2), where *R*1 and *R*2 are their reliabilities (**Spearman, 1904**). This brings the correlation closer to 0. The power and the required sample size then follow from the exact distribution of *r* (**Hotelling, 1953**).
 
 Example: correlation 0.40 without measurement error, reliabilities 0.80 and 0.50 → population correlation **0.252982**. For 80% power at α = 0.05, N = **120** is required, and N = **46** without measurement error.
 
@@ -150,6 +150,7 @@ The tool shows the expected outcomes of 1,000 tested hypotheses, and the share o
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **4.4 (2026):** the probability of a significant *F* test of the model without a significant *t* test of a predictor is calculated faster. For an even *n* up to 64, the integral over one of its four variables now has a closed form. The calculation runs in steps, so that the page keeps responding. The graph of the estimated coefficients now shows the whole ellipse for every input. The slider for the correlation between two items or trials has steps of 0.001 up to 0.03, and the arrow keys of every slider start from the value that is shown. A correlation close to 1 or −1 is shown with more than six decimals where six decimals would give 1.000000. Also in this version: more precise texts on Cronbach's alpha, on measurement error, and on the estimated coefficients for *n* = 4.
 - **4.3 (2026):** corrected probability of a significant *F* test of the model without a significant *t* test of a predictor. In version 4.2, this probability was incorrect for very strong effects with nearly perfectly correlated predictors and for *n* = 4, and its last decimals could be incorrect in other cases. Version 4.2 also gave incorrect values for the significant estimates (wrong sign and mean size) with large samples. These values are no longer included. New is a graph of both estimated coefficients together.
 - **4.2 (2026):** multiple regression with two predictors: the effect of the correlation between the predictors on the power, on the required number of participants, and on the estimated coefficients, and the effect of measurement error in a predictor.
 - **4.1 (2026):** the typical correlations between reaction-time trials now have seven decimals. With four decimals, the required number of trials differed by up to 1%, for example 830 in place of 822 trials for the flanker effect and a reliability of 0.80. Also in this version: Cronbach's alpha below −1, multivariate normality listed as an assumption for reliability, and correct results for extreme input on the page with participants and trials, which could stop responding in version 4.0.
@@ -172,7 +173,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.3) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.4) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl

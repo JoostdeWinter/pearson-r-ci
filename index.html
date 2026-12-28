@@ -227,7 +227,7 @@
   <p class="assume al ci" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, equal population SDs of all items</span><span>, equal population correlations between all items</span>.</p>
   <p class="assume icc3 ci" hidden><b>Assumptions:</b> <span>multivariate normal distribution</span><span>, independent participants</span><span>, same raters for all participants</span><span>, equal population SDs of all raters</span><span>, equal population correlations between all raters</span>.</p>
   <p class="assume icc1 ci" hidden><b>Assumptions:</b> <span>normally distributed mean scores of the participants</span><span>, normally distributed and independent errors</span><span>, same population SD of the errors for all participants</span><span>, independent participants</span><span>, different, randomly chosen raters for each participant</span>.</p>
-  <p class="assume items" hidden><b>Assumptions:</b> <span>equal population SDs of all items</span><span>, equal population correlations between all items</span>.</p>
+  <p class="assume items" hidden><b>Assumptions:</b> <span>equal population SDs of all items</span><span>, equal population correlations between all items, within a set of <i>k</i> items and between both sets</span>.</p>
   <p class="assume measures" hidden><b>Assumptions:</b> <span>bivariate normal distribution of the observed scores</span><span>, independent participants</span><span>, measurement errors uncorrelated with each other and with the scores without measurement error</span>.</p>
   <p class="assume tests" hidden><b>Assumptions:</b> <span>each hypothesis is tested once</span><span>, same statistical power for all effects that exist</span><span>, same significance level and same bias for all tests</span>.</p>
   <div class="work cols">
@@ -244,7 +244,7 @@
   <p class="define anova int" hidden><b>Interaction:</b> the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>2</sub>, minus the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>1</sub>.</p>
   <div class="define slopes" hidden><p><b>Multicollinearity:</b> a strong correlation between the predictors.</p><p><b>Coefficient <i>b</i><sub>pop</sub>:</b> the change in the mean of the outcome, in SDs of the error, if this predictor increases by one SD and the other predictor stays the same.</p><p><b>Error:</b> the part of the outcome that does not follow from the two predictors.</p></div>
   <div class="define covariate" hidden><p><b>Predictor 1</b> has no effect of its own. If predictor 2 is measured without error, the population coefficient of predictor 1 is 0.</p><p><b>Reliability:</b> the squared population correlation between the observed scores and the scores without measurement error.</p></div>
-  <p class="define al ci" hidden><b>Cronbach’s alpha:</b> an estimate of the reliability of the mean score on the items. Reliability is the population correlation between this mean score and the mean score on <i>k</i> other items of the same kind.</p>
+  <p class="define al ci" hidden><b>Cronbach’s alpha:</b> an estimate of the reliability of the mean score on the items. Reliability is the population correlation between this mean score and the mean score on <i>k</i> other items of the same kind. This meaning applies to an alpha from 0 to 1. Alpha is negative if the items correlate negatively on average.</p>
   <p class="define icc3 ci" hidden><b>ICC(3,1):</b> intraclass correlation, an estimate of the population correlation between the scores of two raters. The same raters judge all participants. A difference between the mean scores of the raters does not count as error.</p>
   <p class="define icc1 ci" hidden><b>ICC(1,1):</b> intraclass correlation, an estimate of the population correlation between two scores of the same participant. Each participant is judged by different raters. Differences between raters count as error.</p>
   <p class="define items" hidden><b>Reliability:</b> the population correlation between the mean score on <i>k</i> items (or trials) and the mean score on <i>k</i> other items of the same kind.</p>
@@ -1017,9 +1017,9 @@
     <div class="eq"><math displaystyle="true"><mrow><msubsup><mi>R</mi><mrow><mi mathvariant="normal">pop</mi></mrow><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><msubsup><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>1</mn></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>2</mn></mrow><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><msub><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>1</mn></mrow></msub><msub><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>2</mn></mrow></msub><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>+</mo><msubsup><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>1</mn></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>2</mn></mrow><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><msub><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>1</mn></mrow></msub><msub><mi>b</mi><mrow><mi mathvariant="normal">pop</mi><mtext>,</mtext><mn>2</mn></mrow></msub><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub></mrow></mfrac></mrow></math></div>
     <p>The power follows from the exact distribution of <i>R</i><sup>2</sup> for normally distributed predictors (Fisher, 1928), where <span class="nb"><i>N</i> = (<i>n</i> − 1)/2</span> and <i>B<sub>j</sub></i> has a beta distribution with the parameters 1 + <i>j</i> and <span class="nb">(<i>n</i> − 3)/2</span>:</p>
     <div class="eq pair"><math displaystyle="true"><mrow><mtext>Power</mtext><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mo>∞</mo></munderover><msub><mi>w</mi><mrow><mi>j</mi></mrow></msub><mspace width="0.2em"/><mi>P</mi><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mi>j</mi></mrow></msub><mo>&gt;</mo><msub><mi>x</mi><mrow><mi>α</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math><math displaystyle="true"><mrow><msub><mi>w</mi><mrow><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>Γ</mi><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><mrow><mi>j</mi><mo>!</mo><mspace width="0.2em"/><mi>Γ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac><mspace width="0.2em"/><msubsup><mi>R</mi><mrow><mi mathvariant="normal">pop</mi></mrow><mrow><mn>2</mn><mi>j</mi></mrow></msubsup><mspace width="0.2em"/><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>R</mi><mrow><mi mathvariant="normal">pop</mi></mrow><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow><mrow><mi>N</mi></mrow></msup></mrow></math><math displaystyle="true"><mrow><msub><mi>x</mi><mrow><mi>α</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>α</mi><mrow><mn>2</mn><mo>/</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></msup></mrow></math></div>
-    <p>The variance inflation factor is the variance of an estimated coefficient, divided by its variance if the predictors were uncorrelated (Marquardt, 1970). The SD of an estimated coefficient is √VIF times as large as with uncorrelated predictors:</p>
+    <p>The variance inflation factor is the variance of an estimated coefficient, divided by its variance if the predictors were uncorrelated (Marquardt, 1970). For <i>n</i> above 4, the SD of an estimated coefficient is finite and √VIF times as large as with uncorrelated predictors:</p>
     <div class="eq pair"><math displaystyle="true"><mrow><mtext>VIF</mtext><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow><mn>2</mn></msubsup></mrow></mfrac></mrow></math><math displaystyle="true"><mrow><mtext>SD</mtext><mo>=</mo><msqrt><mrow><mfrac><mrow><mtext>VIF</mtext></mrow><mrow><mi>n</mi><mo>−</mo><mn>4</mn></mrow></mfrac></mrow></msqrt></mrow></math></div>
-    <p>The differences between both estimated coefficients and their population values have a bivariate <i>t</i> distribution with <i>n</i> − 2 degrees of freedom and the correlation −<i>r</i><sub>pop</sub>. The ellipse with 95% of the estimates follows from this distribution.</p>
+    <p>The differences between both estimated coefficients and their population values have a bivariate <i>t</i> distribution with <i>n</i> − 2 degrees of freedom. For <i>n</i> above 4, the correlation between both estimated coefficients is −<i>r</i><sub>pop</sub>. The ellipse with 95% of the estimates follows from this distribution.</p>
     <p>The probability of a significant <i>F</i> test of the model without a significant <i>t</i> test of a predictor is an integral over the exact joint distribution of the variances and correlations in the sample.</p>
   </div>
   <div class="covariate" hidden>
@@ -1038,7 +1038,7 @@
     <p>The typical values for reaction time follow from the median SD of the effect between participants (<i>τ</i>) and the median SD across trials (<i>σ</i>) in Rouder et al. (2023), as <i>r</i><sub>pop</sub> = <i>τ</i><sup>2</sup> / (<i>τ</i><sup>2</sup> + 2<i>σ</i><sup>2</sup>). There, <i>k</i> is the number of trials per condition.</p>
   </div>
   <div class="measures" hidden>
-    <p>Measurement error lowers the population correlation <i>r</i><sub>pop</sub> between two measures with the reliabilities <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub> (Spearman, 1904), where <i>r</i><sub>∞</sub> is the population correlation without measurement error:</p>
+    <p>Measurement error brings the population correlation <i>r</i><sub>pop</sub> between two measures with the reliabilities <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub> closer to 0 (Spearman, 1904), where <i>r</i><sub>∞</sub> is the population correlation without measurement error:</p>
     <div class="eq"><math displaystyle="true"><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">pop</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mo>∞</mo></mrow></msub><mspace width="0.2em"/><msqrt><mrow><msub><mi>R</mi><mrow><mn>1</mn></mrow></msub><msub><mi>R</mi><mrow><mn>2</mn></mrow></msub></mrow></msqrt></mrow></math></div>
     <p>The power is the probability of a significant <i>r</i>, calculated from the exact distribution of <i>r</i> for <i>r</i><sub>pop</sub> (Hotelling, 1953). The test is the two-sided <i>t</i> test of <i>r</i> with <i>N</i> − 2 degrees of freedom. The required <i>N</i> is the smallest sample size with at least the chosen power.</p>
     <p>The typical reliabilities of the questionnaire are correlations between two occasions. Those of the reaction-time tasks are values of ICC(2,1), for which a difference between the mean scores on the two occasions also counts as error.</p>
@@ -1439,7 +1439,7 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Exact statistics: correlation, t test, ANOVA, regression and reliability</i> (Version 4.3) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Exact statistics: correlation, t test, ANOVA, regression and reliability</i> (Version 4.4) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
   </div>
   </section>
@@ -1967,30 +1967,67 @@
     }, 20);
     // how quickly the integrand changes with the angle of the point
     const peakedness = (M, all, free) => { const x = M / Math.sqrt(all), rest = free / all / (1 + x), s = Math.sqrt(x * x + 8), e = (s - x) / 2, e1 = 2 * rest / (s + x + 2); return Math.sqrt(1.5 * x / (e1 * e1 / e / 2 + rest)); };
-    // dense: number of points, relative to a standard number
-    function integrateTogether(b1, b2, rho, n, alpha, dense) {
-      const N = n - 1, v = n - 3, root = Math.sqrt(N), c = tCritical(alpha, v) / Math.sqrt(v), circle = Math.sqrt(Math.expm1(-2 / v * Math.log(alpha))), k2 = (1 - rho) * (1 + rho), ratio = laplaceRatio(N), z0 = Math.atanh(rho);
-      const ln0 = -N * Math.log(2 * Math.PI) - N / 2 * Math.log(k2) + 2 * Math.LN2 + (N - 0.5) * Math.log(Math.PI) - lnGamma(N / 2) - lnGamma((N - 1) / 2) - Math.log(2 * Math.PI) - (v / 2 - 1) * Math.LN2 - lnGamma(v / 2) + (1.5 * N - 1) * Math.LN2 + lnGamma(1.5 * N) + Math.log(2 * Math.PI / N) / 2;
+    // For an odd N, K(x) + K(-x) is a polynomial in x^2 divided by a power of 1 - x^2, so that the integral over the angle of the point has a closed form: a sum of the
+    // integrals of cos^(2j). These are the coefficients of that sum. They are used for an even n up to ANGLE_N.
+    const ANGLE_N = 64;
+    const angleCoefficients = recent(N => {
+      const m = 3 * (N - 1) / 2, L = new Float64Array(m + 1);
+      let p = 1;
+      for (let i = 0; i <= (N - 1) / 2; i++) {
+        let term = p;
+        for (let j = i; j <= m; j++) { L[j] += term; term *= (m - j) / (j - i + 1); }
+        p *= (i + 0.5 - N) * (i + (1 - N) / 2) / ((i + 1) * (i + 0.5));
+      }
+      return L;
+    }, 40);
+    // dense: number of points, relative to a standard number. The calculation is divided into steps, one for each sample correlation, so that it can be interrupted.
+    function* togetherSteps(b1, b2, rho, n, alpha, dense) {
+      const N = n - 1, v = n - 3, root = Math.sqrt(N), c = tCritical(alpha, v) / Math.sqrt(v), circle = Math.sqrt(Math.expm1(-2 / v * Math.log(alpha))), k2 = (1 - rho) * (1 + rho), z0 = Math.atanh(rho);
+      const closed = n % 2 === 0 && n <= ANGLE_N, ratio = closed ? null : laplaceRatio(N), L = closed ? angleCoefficients(N) : null;
+      // constant of the density, and with K(x) + K(-x) at x = 0 for the closed form
+      const ln0 = -N * Math.log(2 * Math.PI) - N / 2 * Math.log(k2) + 2 * Math.LN2 + (N - 0.5) * Math.log(Math.PI) - lnGamma(N / 2) - lnGamma((N - 1) / 2) - Math.log(2 * Math.PI) - (v / 2 - 1) * Math.LN2 - lnGamma(v / 2) + (1.5 * N - 1) * Math.LN2 + lnGamma(1.5 * N)
+        + (closed ? lnGamma(N) + lnGamma(N / 2) - lnGamma(1.5 * N) : Math.log(2 * Math.PI / N) / 2);
       const signal = signalOf(b1, b2, rho), strong = Math.sqrt(signal), size = Math.sqrt(b1 * b1 + b2 * b2), far = 6.5 / root * (1 + 2 / Math.sqrt(v)), centre = Math.asinh(strong), from = Math.max(Math.asinh(circle), centre - far), more = Math.round(4 * dense);
-      const stepW = 0.9 / dense / root / Math.sqrt(1 + 0.25 * size * size), endW = Math.acosh(Math.exp(21 / N)), lines = Math.ceil(endW / stepW), count = 2 * lines + 1, [Lg, Lx, Ly, Lm, Lw, Ll] = Array.from({ length: 6 }, () => new Float64Array(count));
+      // lines: ratios of the lengths of both predictors. If both coefficients are equally large, both halves of this range give the same sum.
+      const stepW = 0.9 / dense / root / Math.sqrt(1 + 0.25 * size * size), endW = Math.acosh(Math.exp(21 / N)), lines = Math.ceil(endW / stepW), same = Math.abs(b1) === Math.abs(b2), first = same ? lines : 0, count = 2 * lines + 1;
+      const [Lg, Lx, Ly, Lm, Lw, Ll] = Array.from({ length: 6 }, () => new Float64Array(count));
       function atCorrelation(z, kind) { // kind 0: the corners in the direction of the half angle between both predictors, 1: the corners at right angles to it
         const angle = 2 * Math.atan(Math.exp(-z)), beta = kind ? (Math.PI - angle) / 2 : angle / 2, to = Math.min(Math.asinh(c / Math.sin(beta)), centre + far); // the angle has cosine tanh(z)
         if (!(to > from)) return 0;
         const cosA = Math.tanh(z), sinA = 1 / Math.cosh(z), apart = Math.exp(lnCosh(z - z0) - lnCosh(z) - lnCosh(z0)), narrow = Math.sqrt(apart), lnZ = ln0 - (N - 1) * lnCosh(z); // apart is 1 - r rho
-        for (let i = 0; i < count; i++) { // ratios of the lengths, with 2 cosh(w) - 2 r rho = 2 (1 - r rho) cosh(u)
-          const u = (i - lines) * stepW, half = Math.asinh(narrow * Math.sinh(u / 2)), e = Math.exp(half), y = b2 / e;
-          Lg[i] = 2 * apart * Math.cosh(u) / k2; Lx[i] = b1 * e * cosA + y; Ly[i] = b1 * e * sinA; Lm[i] = Lx[i] * Lx[i] + Ly[i] * Ly[i]; Lw[i] = narrow * Math.cosh(u / 2) / Math.cosh(half) * stepW; Ll[i] = lnZ - N * Math.log(Lg[i] + Lm[i]);
+        const middle = angle / 2 + kind * Math.PI / 2, cosM = Math.cos(middle), sinM = Math.sin(middle);
+        for (let i = first; i < count; i++) { // ratios of the lengths, with 2 cosh(w) - 2 r rho = 2 (1 - r rho) cosh(u)
+          const u = (i - lines) * stepW, half = Math.asinh(narrow * Math.sinh(u / 2)), e = Math.exp(half), y = b2 / e, x0 = b1 * e * cosA + y, y0 = b1 * e * sinA;
+          Lg[i] = 2 * apart * Math.cosh(u) / k2; Lm[i] = x0 * x0 + y0 * y0; Lw[i] = (same && i > lines ? 2 : 1) * narrow * Math.cosh(u / 2) / Math.cosh(half) * stepW; Ll[i] = lnZ - N * Math.log(Lg[i] + Lm[i]);
+          if (closed) { Lx[i] = x0 * cosM + y0 * sinM; Ly[i] = y0 * cosM - x0 * sinM; Lw[i] *= Math.exp(Ll[i]); } else { Lx[i] = x0; Ly[i] = y0; } // closed form: the effect in the directions along and across the corner
         }
         const G = legendre(dense * 1.35 * (to - from) * root + more), g0 = Lg[lines], m0 = Lm[lines];
         let total = 0;
         for (let i = 0; i < G.x.length; i++) {
           const t = Math.sinh((from + to + (to - from) * G.x[i]) / 2), wide = Math.asin(Math.min(1, c / t)) - beta;
           if (!(wide > 0)) continue;
-          const R = 1 + t * t, lnR = N * Math.log(R) / 2, A = legendre(dense * 1.3 * (1 + 2 / N) * wide * root * peakedness(t * Math.sqrt(m0), R * (g0 + m0), g0 * R + m0) + more), f = wide * (to - from) / 2 * G.w[i] * t * Math.sqrt(R);
-          for (let k = 0; k < A.x.length; k++) {
-            const phi = angle / 2 + kind * Math.PI / 2 + wide * A.x[k], cx = Math.cos(phi), cy = Math.sin(phi);
+          const R = 1 + t * t;
+          if (closed) {
+            const sinW = Math.sin(wide), cosW = Math.cos(wide);
             let sum = 0;
-            for (let i = 0; i < count; i++) {
+            for (let i = first; i < count; i++) {
+              const m2 = Lm[i];
+              if (!(m2 > 0)) { sum += 2 * wide * Lw[i]; continue; }
+              // q = x^2 / (1 - x^2) at the angle of the effect. A new angle psi, with tan(angle) = tan(psi) sqrt(1 - x^2), turns the integrand into a polynomial in cos^2(psi).
+              const q = t * t * m2 / (R * Lg[i] + m2), s = 1 / Math.sqrt(1 + q), x = Lx[i], y = Ly[i];
+              const a1 = s * (cosW * x - sinW * y), b1 = -sinW * x - cosW * y, a2 = s * (cosW * x + sinW * y), b2 = sinW * x - cosW * y, d1 = 1 / (a1 * a1 + b1 * b1), d2 = 1 / (a2 * a2 + b2 * b2), u1 = a1 * a1 * d1, u2 = a2 * a2 * d2;
+              let l = a1 * b1 * d1, r = a2 * b2 * d2, I = Math.atan2(2 * sinW * cosW * s * m2, a1 * a2 + b1 * b2), term = Lw[i] / s, line = term * I;
+              for (let j = 1; j < L.length; j++) { I += (r - l - I) / (2 * j); l *= u1; r *= u2; term *= q; line += term * L[j] * I; }
+              sum += line;
+            }
+            total += (to - from) / 2 * G.w[i] * t * Math.pow(R, (1 - N) / 2) * sum;
+            continue;
+          }
+          const lnR = N * Math.log(R) / 2, A = legendre(dense * 1.3 * (1 + 2 / N) * wide * root * peakedness(t * Math.sqrt(m0), R * (g0 + m0), g0 * R + m0) + more), f = wide * (to - from) / 2 * G.w[i] * t * Math.sqrt(R);
+          for (let k = 0; k < A.x.length; k++) {
+            const phi = middle + wide * A.x[k], cx = Math.cos(phi), cy = Math.sin(phi);
+            let sum = 0;
+            for (let i = first; i < count; i++) {
               const all = R * (Lg[i] + Lm[i]), M = Math.abs(t * (Lx[i] * cx + Ly[i] * cy)), X = M / Math.sqrt(all), cross = t * (Lx[i] * cy - Ly[i] * cx), near = (Lg[i] * R + Lm[i] + cross * cross) / all / (1 + X), s = Math.sqrt(X * X + 8), top = Ll[i] - lnR; // near is 1 - X
               let both = 0;
               for (let side = 0; side < 2; side++) { // the corner and the opposite corner
@@ -2011,21 +2048,24 @@
       for (const [kind, from, to] of [[0, Math.max(low, edge), high], [1, low, Math.min(high, -edge)]]) {
         if (!(to > from)) continue;
         const angle = Math.acos(rho), beta = kind ? (Math.PI - angle) / 2 : angle / 2, G = legendre(dense * 1.1 * (to - from) * root * Math.sqrt(1 + signal * beta * beta) + more + 2); // the corners change more quickly with the correlation if the effect is strong
-        for (let i = 0; i < G.x.length; i++) sum += (to - from) / 2 * G.w[i] * atCorrelation((from + to + (to - from) * G.x[i]) / 2, kind);
+        for (let i = 0; i < G.x.length; i++) { sum += (to - from) / 2 * G.w[i] * atCorrelation((from + to + (to - from) * G.x[i]) / 2, kind); yield; }
       }
       return sum;
     }
     // Calculated with more and more points, until two results are equal and possible. NaN if that is not reached.
-    const onlyTogether = recent((b1, b2, r, n, alpha) => {
+    function* onlyTogetherSteps(b1, b2, r, n, alpha) {
       const all = powerModel(signalOf(b1, b2, r), n, alpha), p1 = powerSlope(b1, r, n, alpha), p2 = powerSlope(b2, r, n, alpha), low = Math.max(0, all - p1 - p2), high = Math.min(all, 1 - p1, 1 - p2);
-      let before = integrateTogether(b1, b2, r, n, alpha, 1);
+      let before = yield* togetherSteps(b1, b2, r, n, alpha, 1);
       for (const dense of [1.35, 1.8, 2.4]) {
-        const p = integrateTogether(b1, b2, r, n, alpha, dense);
+        const p = yield* togetherSteps(b1, b2, r, n, alpha, dense);
         if (Math.abs(p - before) < 2e-7 && p > low - 2e-7 && p < high + 2e-7) return clamp(p, low, high);
         before = p;
       }
       return NaN;
-    }, 12);
+    }
+    const finish = steps => { let s; do s = steps.next(); while (!s.done); return s.value; };
+    const integrateTogether = (...a) => finish(togetherSteps(...a));
+    const onlyTogether = recent((...a) => finish(onlyTogetherSteps(...a)), 12);
 
     // ===== Participants versus trials =====
     // Noncentrality that gives the chosen power, as a function of the degrees of freedom. It is calculated for a series of values and interpolated
@@ -2300,6 +2340,8 @@
     // slider positions for sample sizes: steps of 1 to 100, of 10 to 1,000, of 100 to 10,000. A correlation needs at least 3 observations, a mean 2.
     const sizesFrom = first => { const s = []; for (let n = first; n <= 10000; n += n < 100 ? 1 : n < 1000 ? 10 : 100) s.push(n); return s; };
     const SIZES = { n: sizesFrom(3), k: sizesFrom(2), w: sizesFrom(3), R: sizesFrom(4), j: sizesFrom(1).filter(k => k <= 1000), l: sizesFrom(2).filter(k => k <= 100) };
+    // slider positions for the correlation between two items or trials: steps of 0.001 up to 0.03, and of 0.01 from there
+    SIZES.t = [...Array.from({ length: 29 }, (_, i) => (i + 1) / 1000), ...Array.from({ length: 97 }, (_, i) => (i + 3) / 100)];
     const sizeIndex = (type, n) => { const s = SIZES[type]; let i = 0; while (i < s.length - 1 && s[i + 1] <= n) i++; return i; };
 
     // types: r correlation, o observed correlation within participants (can be -1 or 1), n observations, k participants, m mean, s SD, d difference between means, e assumed Cohen’s d, c observed or reference Cohen’s d, x assumed difference, y SD between participants, z SD between trials, u minutes, v seconds, a or b number of levels, h observed F, i assumed Cohen’s f, g observed or reference reliability, q assumed reliability, t assumed correlation between items, p probability, w or R participants, B coefficient, l items or raters, j items or trials
@@ -2387,7 +2429,7 @@
       po:    { type: "p", value: "0.80", label: "Statistical power" },
       bu:    { type: "p", value: "0.00", label: "Bias <i>u</i>" }
     };
-    const isSize = f => "nkwljR".includes(f.type), isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
+    const isSize = f => "nkwljR".includes(f.type), listed = f => f.type in SIZES, isScore = f => f.type === "m" || f.type === "s" || f.type === "d";
     const VISIBLE = {
       one: { ci: ["r", "n", "ref"], pw: ["pr"] }, two: { ci: ["r1", "n1", "r2", "n2"], pw: ["pr1", "pr2", "pn1", "pn2"] },
       between: { ci: ["m1", "s1", "k1", "m2", "s2", "k2", "dref"], touch: ["k1", "k2"], pw: ["pd", "pk1", "pk2"], tr: ["td", "tb", "ts", "tf", "tt"] },
@@ -2425,11 +2467,10 @@
       for (const id in FIELDS) if (isTrial(FIELDS[id])) { [FIELDS[id].slider.min, FIELDS[id].slider.max, FIELDS[id].slider.step] = sliderRange(FIELDS[id]); FIELDS[id].place = NaN; }
     }
     function sliderRange(f) {
-      if (isSize(f)) return [0, SIZES[f.type].length - 1, 1];
+      if (listed(f)) return [0, SIZES[f.type].length - 1, 1];
       if (f.type === "g") return [0, 0.99, 0.01];
-      if (f.type === "B") return [-1, 1, 0.01];
+      if (f.type === "B") return [-2, 2, 0.01];
       if (f.type === "q") return [0.01, 1, 0.01];
-      if (f.type === "t") return [0.01, 0.99, 0.01];
       if (f.type === "p") return [0, 1, 0.01];
       if (f.type === "u") return [0, 30, 0.5];
       if (f.type === "a" || f.type === "b") return [f.type === "a" ? 2 : 1, 10, 1];
@@ -2502,12 +2543,21 @@
       f.slider.setAttribute("aria-label", row.querySelector("label").textContent || id);
       f.done = row.querySelector(".done"); f.knob = row.querySelector(".knob");
       const slide = v => { // new value from the slider
-        const text = isSize(f) ? String(SIZES[f.type][v]) : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : "xyzuvab".includes(f.type) ? stepDecimals(Number(f.slider.step)) : 2);
+        const text = isSize(f) ? String(SIZES[f.type][v]) : f.type === "t" ? SIZES.t[v].toFixed(v < 29 ? 3 : 2) : v.toFixed(isScore(f) ? stepDecimals(scale / 200) : "xyzuvab".includes(f.type) ? stepDecimals(Number(f.slider.step)) : 2);
         if (f.input.value === text) return;
         f.input.value = text; follow(id); queueUpdate();
       };
       f.slider.addEventListener("input", () => slide(Number(f.slider.value)));
-      f.slider.addEventListener("keydown", () => { if (frame) update(true); clearTimeout(rest); settle(); }); // the keys start from the value that is shown
+      f.slider.addEventListener("keydown", e => { // An arrow key moves to the next position of the slider, seen from the value that is shown. This value can lie between two positions or outside the slider.
+        if (frame) update(true);
+        clearTimeout(rest); settle();
+        const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], v = parseNumber(f.input.value);
+        if (!way || !Number.isFinite(v)) return;
+        e.preventDefault();
+        const [min, max, step] = [f.slider.min, f.slider.max, f.slider.step].map(Number), last = Math.round((max - min) / step), list = SIZES[f.type], i = list ? sizeIndex(f.type, v) : 0;
+        const at = list ? i + (v > list[i] ? 0.5 : v < list[i] ? -0.5 : 0) : (v - min) / step, k = way > 0 ? Math.floor(at + 1e-7) + 1 : Math.ceil(at - 1e-7) - 1;
+        if (way > 0 ? k <= last : k >= 0) slide(+(min + step * Math.min(last, Math.max(0, k))).toFixed(10));
+      });
       drag(row.querySelector(".slide"), f, slide);
       f.input.addEventListener("input", () => { if (isScore(f)) rescale(); if (isTrial(f)) respan(); follow(id); queueUpdate(); });
       f.input.addEventListener("keydown", e => { // arrow keys step the value
@@ -2515,7 +2565,7 @@
         const v = parseNumber(f.input.value);
         if (!Number.isFinite(v)) return;
         e.preventDefault();
-        const next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : "xyzuvab".includes(f.type) ? Number(f.slider.step) : 0.01) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1)).toFixed(10);
+        const up = e.key === "ArrowUp", next = +(v + (isSize(f) ? 1 : isScore(f) ? scale / 200 : "xyzuvab".includes(f.type) ? Number(f.slider.step) : f.type === "t" && (up ? v < 0.03 - 1e-9 : v < 0.03 + 1e-9) ? 0.001 : 0.01) * (e.shiftKey ? 10 : 1) * (up ? 1 : -1)).toFixed(10);
         if (RULES[f.type].ok(next)) { f.input.value = String(next); if (isScore(f)) rescale(); if (isTrial(f)) respan(); follow(id); queueUpdate(); }
       });
     }
@@ -2596,7 +2646,7 @@
         const f = FIELDS[id], x = v[id] = parseNumber(f.input.value.replace(/\s/g, ""));
         if (f.zero && (f.zero.disabled !== (x === Number(f.value)))) f.zero.disabled = x === Number(f.value);
         if (!RULES[f.type].ok(x)) { bad.push(id); text = text || RULES[f.type].text(); continue; }
-        const place = isSize(f) ? sizeIndex(f.type, x) : x;
+        const place = listed(f) ? sizeIndex(f.type, x) : x;
         moveSlider(f, place);
       }
       if (!bad.length && "ro" in v) {
@@ -3075,6 +3125,7 @@
     }
     // d decimals, and more if rounding would hide on which side of 0 the value lies
     const exactly = (x, d) => Math.abs(x) > 1e-12 && Number(x.toFixed(d)) === 0 ? fixed(x, 1 - Math.floor(Math.log10(Math.abs(x)))) : fixed(x, d);
+    const share6 = x => exactly(x, Math.abs(x) === 1 ? 6 : decimals(6, [x])); // six decimals, and more if the number would otherwise be shown as 1 or -1
     // The axis has room for the whole range of the slider for d, from -2 to 2. It changes only with the numbers of participants and the confidence level.
     const effectAxis = recent((most, root, df, alpha) => {
       const top = noncentralInterval(most * root, df, alpha)[1] / root;
@@ -3409,7 +3460,7 @@
       const [which, b] = chosenEffect(v), { v1, v2 } = effectOf(mode, which, v.aa, b, v.an), K = v2 / (v.an - 1) * v.an, q = v.af, eta = v1 * q / (v1 * q + v2);
       const lambdas = intervalF(q, v1, v2, alpha), limits = lambdas.map(l => l / (l + K)), d = widthDecimals(limits[1] - limits[0] || 1), p = upperF(q, v1, v2);
       put("fe-lower", exactly(limits[0], d)); put("fe-upper", exactly(limits[1], d));
-      put("fp-df", v1 + ", " + v2); put("fp-eta", exactly(eta, 6)); put("fp-p", pText(p, alpha));
+      put("fp-df", v1 + ", " + v2); put("fp-eta", share6(eta)); put("fp-p", pText(p, alpha));
       if (changed("plot-fe", q, v1, v2, K, alpha)) draw("plot-fe", () => {
         const cut = drawEta("plot-fe", eta, lambdas, v1, v2, limits);
         put("caption-fe", `Distributions of the observed partial <i>η</i><sup>2</sup> if the population partial <i>η</i><sup>2</sup> equals a limit of the confidence interval. ` + (limits[0] > 0 ? "Each shaded area is" : limits[1] > 0 ? "The shaded area of the upper limit is" : "A shaded area with a limit above 0 would be") + ` ${plain(+(50 * alpha).toPrecision(7))}%.` + CUT(cut));
@@ -3580,18 +3631,18 @@
       if (changed("items-table", r)) draw("items-table", () => put("items-table", [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].map(m => { const R = stepUp(r, m), q = Math.sqrt(R); return `<tr><th scope="row">${grouped(m)}</th><td class="num">${exactly(R, decimals(6, [R]))}</td><td class="num">${exactly(q, decimals(6, [q]))}</td></tr>`; }).join("")));
     }
 
-    // Measurement error lowers the correlation (Spearman, 1904)
+    // Measurement error brings the correlation closer to 0 (Spearman, 1904)
     const NAMES_ERROR = ["without measurement error", "with measurement error", "with and without measurement error", "without error", "with error", "with and without error", "no error", "error", "both"];
     function showMeasures(v) {
       const target = power / 100, r0 = v.rc, r1 = v.rc * Math.sqrt(v.a1 * v.a2), n = v.an1, need = r => r === 0 ? NaN : neededOne(r, sig, target);
       showTarget(); put("at-n", grouped(n));
-      [r0, r1].forEach((r, i) => { put("at-r" + i, exactly(r, 6)); put("at-p" + i, percent(powerOne(r, n, sig))); put("at-n" + i, sizeText(need(r))); });
+      [r0, r1].forEach((r, i) => { put("at-r" + i, share6(r)); put("at-p" + i, percent(powerOne(r, n, sig))); put("at-n" + i, sizeText(need(r))); });
       if (changed("plot-at", r0, r1, n, sig)) draw("plot-at", () => {
         const P = plotSize("plot-at"), X = sizeX(P), Y = p => P.y0 - p * P.H, [A, B] = [r0, r1].map(r => powerCurveOne(r, sig).map(([m, p]) => [X(m), Y(p)])), x = X(Math.min(n, 10000)), wall = n > 10000 ? [] : [[[x, P.top], [x, P.y0]]];
         show("plot-at", P.W, P.y0 + 2 * LH + 20, plotFrame(P, p => Y(p / 100), [0, 20, 40, 60, 80, 100], "%", "Sample size N", "Power") + sizeTicks(P, X) + lineOf(A, colors[0]) + lineOf(B, colors[1]) +
           (n > 10000 ? label(P.W - halfWidth("chosen N > 10,000"), P.top - 12, "chosen N &gt; 10,000") : upLine(P, x, "chosen N")) + nameBoth(P, A, B, wall, NAMES_ERROR));
       });
-      if (changed("measures-table", r0, sig, power)) draw("measures-table", () => put("measures-table", [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3].map(R => `<tr><th scope="row">${R.toFixed(2)}</th><td class="num">${exactly(r0 * R, 6)}</td><td class="num">${sizeText(need(r0 * R)).replace(">", "&gt;")}</td></tr>`).join("")));
+      if (changed("measures-table", r0, sig, power)) draw("measures-table", () => put("measures-table", [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3].map(R => `<tr><th scope="row">${R.toFixed(2)}</th><td class="num">${share6(r0 * R)}</td><td class="num">${sizeText(need(r0 * R)).replace(">", "&gt;")}</td></tr>`).join("")));
     }
 
     // ===== Multiple regression: figures and tables =====
@@ -3620,28 +3671,53 @@
       while (high - low > 1) { const mid = (low + high) >> 1; if (list[mid][1] >= x) low = mid; else high = mid; }
       return list[low][0] + (list[low][1] - x) / (list[low][1] - list[high][1]) * (list[high][0] - list[low][0]);
     }
+    // a number at an axis, with commas from 1,000 and as a power of 10 from a million, and its width
+    function largeText(v) {
+      const a = Math.abs(v), sign = v < 0 ? "−" : "", width = t => [...t].reduce((w, c) => w + (",. ".includes(c) ? 4.45 : c === "−" || c === "×" ? 9.35 : 8.9), 0);
+      if (a < 1e6) { const t = sign + (a >= 1000 ? grouped(a) : String(a)); return [t, width(t)]; }
+      const e = Math.floor(Math.log10(a) + 1e-9), m = +(a / 10 ** e).toPrecision(3), t = sign + (m === 1 ? "" : m + " × ") + "10";
+      return [t + `<tspan dy="-6" font-size="12">${e}</tspan>`, width(t) + 6.7 * String(e).length];
+    }
     // the curves of both predictors have one color if they coincide
     const linesOf = C => { const same = C.length > 1 && C[0].which === "b1" && C[1].which === "b2" && C[0].pts.length === C[1].pts.length && C[0].pts.every(([x, y], i) => Math.abs(C[1].pts[i][1] - y) < 0.5); return C.map((c, i) => lineOf(c.pts, same && i < 2 ? "#000" : effectColors[c.which])).join(""); };
     const SHORT_NAMES = { b1: "t test 1", b2: "t test 2", all: "F test", pair: "both t tests", all3: "all three tests", next: { b1: "t₁", b2: "t₂", all: "F" } }; // shorter names for a small graph
     const PREDICTOR_R = Array.from({ length: 199 }, (_, i) => Math.sin(Math.PI / 2 * (i - 99) / 99.6)); // closer together near -1 and 1
     const shareText = p => p < 5e-7 ? "< 0.0001%" : percent(p); // of estimates
-    let together = "", exactTimer = 0, duration = 0; // duration: of the last calculation of this probability
+    // This probability takes longer than the other numbers. It is calculated in steps, so that the page keeps responding, and a new input ends the calculation in progress.
+    const togetherDone = new Map(), duration = [0, 0]; // results of the last inputs, and the time of the last calculation with the closed form and without it
+    let together = "", exactTimer = 0, job = null;
     function showTogether(b, r, n) {
-      const key = [...b, r, n, sig].join(), work = () => { const start = performance.now(); const p = onlyTogether(...b, r, n, sig); put("co-only", p >= 0 ? shareText(p) : "not calculated"); duration = performance.now() - start; };
-      if (key === together && moving === true) return;
+      const args = [...b, r, n, sig], key = args.join(), kind = n % 2 === 0 && n <= ANGLE_N ? 0 : 1;
+      if (key === together) return;
       together = key; clearTimeout(exactTimer);
-      if (moving !== true || duration < 8 && n > 11) return work();
-      put("co-only", "…"); exactTimer = setTimeout(work, 120); // it takes longer than the other numbers, and is shown when the slider rests
+      if (togetherDone.has(key)) { job = null; return put("co-only", togetherDone.get(key)); }
+      const steps = job = onlyTogetherSteps(...args);
+      let spent = 0;
+      const work = budget => {
+        if (job !== steps) return;
+        const start = performance.now();
+        let s, now;
+        do { s = steps.next(); now = performance.now(); } while (!s.done && now - start < budget);
+        spent += now - start;
+        if (!s.done) { duration[kind] = Math.max(duration[kind], 16); exactTimer = setTimeout(work, moving === true ? 120 : 0, 12); return; } // it goes on as soon as the slider rests
+        const text = s.value >= 0 ? shareText(s.value) : "not calculated";
+        job = null; duration[kind] = spent;
+        if (togetherDone.size >= 12) togetherDone.delete(togetherDone.keys().next().value);
+        togetherDone.set(key, text); put("co-only", text);
+      };
+      if (moving !== true) work(30); else if (duration[kind] < 8) work(8); // at once if it fits in the time of one frame
+      else { duration[kind] *= 0.9; exactTimer = setTimeout(work, 120, 12); } // otherwise as soon as the slider rests. After a number of steps, it is tried at once again.
+      if (job) put("co-only", "…");
     }
     function showSlopes(v) {
       const r = v.xr, b = [v.b1, v.b2], n = v.rn, target = power / 100, signal = signalOf(...b, r), total = Math.sqrt(1 + signal), vif = 1 / ((1 - r) * (1 + r));
       showTarget(); put("co-n", grouped(n)); put("ce-n", grouped(n));
       [0, 1].forEach(i => {
-        put("co-r" + i, exactly((b[i] + b[1 - i] * r) / total, 6)); put("co-p" + i, percent(powerSlope(b[i], r, n, sig))); put("co-n" + i, sizeText(neededSlope(b[i], r, sig, target)));
+        put("co-r" + i, share6((b[i] + b[1 - i] * r) / total)); put("co-p" + i, percent(powerSlope(b[i], r, n, sig))); put("co-n" + i, sizeText(neededSlope(b[i], r, sig, target)));
         put("ce-s" + i, b[i] ? shareText(wrongSign(b[i], r, n)) : "undefined");
       });
-      put("co-r2", exactly(Math.sqrt(signal) / total, 6)); put("co-p2", percent(powerModel(signal, n, sig))); put("co-n2", sizeText(neededModel(signal, sig, target)));
-      put("ce-vif", exactly(vif, 6)); put("ce-sd", n > 4 ? exactly(Math.sqrt(vif / (n - 4)), 6) : "infinite"); put("ce-r", n > 4 ? exactly(-r, 6) : "undefined");
+      put("co-r2", share6(Math.sqrt(signal) / total)); put("co-p2", percent(powerModel(signal, n, sig))); put("co-n2", sizeText(neededModel(signal, sig, target)));
+      put("ce-vif", exactly(vif, 6)); put("ce-sd", n > 4 ? exactly(Math.sqrt(vif / (n - 4)), 6) : "infinite"); put("ce-r", n > 4 ? share6(-r) : "undefined");
       showTogether(b, r, n);
       if (changed("plot-cp", ...b, r, n, sig)) draw("plot-cp", () => {
         const P = plotSize("plot-cp"), X = sizeX(P), Y = p => P.y0 - p * P.H, x = X(Math.min(n, 10000)), wall = n > 10000 ? [] : [[[x, P.top], [x, P.y0]]];
@@ -3670,18 +3746,26 @@
       });
       // Both estimates have a bivariate t distribution with n - 2 degrees of freedom. Their distance from the population values, in units that take their correlation into account, is below size for 95% of the estimates.
       if (changed("plot-ce", ...b, r, n)) draw("plot-ce", () => {
-        const W = figureWidth("plot-ce"), H = Math.min(280, W - 110), left = Math.max(72, (W - H) / 2 + 14), top = 12, P = { W, left, right: left + H, top, H, y0: top + H }, most = Math.max(...b.map(Math.abs)), span = most > 1 ? niceUp(2 * most) : 2;
-        const X = x => P.left + (x + span) / (2 * span) * H, Y = y => P.y0 - (y + span) / (2 * span) * H, size = Math.sqrt(Math.expm1(-2 / (n - 2) * Math.log(0.05)));
-        const ring = r => { const k = Math.sqrt((1 - r) * (1 + r)); return Array.from({ length: 145 }, (_, i) => { const a = 2 * Math.PI * i / 144, e = size * Math.cos(a) / k; return [X(b[0] + e), Y(b[1] - r * e + size * Math.sin(a))]; }); };
-        const own = ring(r), other = Math.abs(r) < 0.005 ? null : ring(0), marks = [-1, -0.5, 0, 0.5, 1].map(t => +(t * span).toPrecision(12)), zero = [[[X(0), P.top], [X(0), P.y0]], [[P.left, Y(0)], [P.right, Y(0)]]], x = X(b[0]), y = Y(b[1]);
-        const seen = q => q.filter(p => p[0] > P.left && p[0] < P.right && p[1] > P.top && p[1] < P.y0), shape = q => "M" + q.map(p => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L") + "Z";
-        const cross = [[x - 9, y], [x + 9, y], [x, y - 9], [x, y + 9]], points = [...seen(own), ...(other ? seen(other) : []), ...cross], names = [["chosen rₚ", colors[0]], ...(other ? [["rₚ = 0", "#5f6368"]] : [])];
-        // both names in a free corner: for a positive correlation, the ellipse points to the other two corners
-        const corners = [[1, 0], [0, 1], [0, 0], [1, 1]].map(([h, w]) => ({ way: h === w ? -1 : 1, at: [h ? P.right - 44 : P.left + 50, w ? P.y0 - 34 : P.top + 26] })).sort((u, v) => (r < 0 ? 1 : -1) * (u.way - v.way)).map(c => c.at);
-        const spot = corners.find(([cx, cy]) => !points.some(([px, py]) => Math.abs(px - cx) < 46 && Math.abs(py - cy) < 28)) || corners[0];
-        show("plot-ce", W, P.y0 + 2 * LH + 20, plotFrame(P, Y, marks, "", H < 270 ? "Estimated coefficient 1" : "Estimated coefficient of predictor 1", "") + marks.map(t => tick(X(t), P.y0, minus(String(t)))).join("") + `<text transform="translate(${P.left - 50} ${P.y0 - H / 2}) rotate(-90)" text-anchor="middle">${H < 270 ? "Estimated coefficient 2" : "Estimated coefficient of predictor 2"}</text>` +
-          `<clipPath id="inside-plot-ce"><rect x="${P.left}" y="${P.top}" width="${H}" height="${H}"/></clipPath><g clip-path="url(#inside-plot-ce)"><path d="M${X(0)} ${P.top}V${P.y0}M${P.left} ${Y(0)}H${P.right}" stroke="#999" stroke-width="1"/>` +
-          (other ? `<path d="${shape(other)}" fill="none" stroke="#5f6368" stroke-width="2" stroke-dasharray="6 4"/>` : "") + `<path d="${shape(own)}" fill="none" stroke="${colors[0]}" stroke-width="4" stroke-linejoin="round"/><path d="M${x - 7} ${y}h14M${x} ${y - 7}v14" stroke="#000" stroke-width="3"/></g>` +
+        const W = figureWidth("plot-ce"), size = Math.sqrt(Math.expm1(-2 / (n - 2) * Math.log(0.05)));
+        const names = [["chosen rₚ", colors[0]], ...(Math.abs(r) < 0.005 ? [] : [["rₚ = 0", "#5f6368"]])], shape = q => "M" + q.map(p => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L") + "Z";
+        // span: the axes run from -span to span. Long numbers at the axis take room from the graph.
+        const fit = span => {
+          const five = [-1, -0.5, 0, 0.5, 1].map(t => +(t * span).toPrecision(12)), wide = Math.max(...five.map(t => largeText(t)[1])), room = Math.max(72, wide + 45);
+          const H = Math.min(280, W - Math.max(110, room + 38)), left = Math.max(room, (W - H) / 2 + 14), top = Math.max(12, 88 - H / 2), P = { W, left, right: left + H, top, H, y0: top + H }, marks = wide + 10 <= H / 4 ? five : [-span, 0, span];
+          const X = x => P.left + (x + span) / (2 * span) * H, Y = y => P.y0 - (y + span) / (2 * span) * H, x = X(b[0]), y = Y(b[1]);
+          const ring = r => { const k = Math.sqrt((1 - r) * (1 + r)); return Array.from({ length: 145 }, (_, i) => { const a = 2 * Math.PI * i / 144, e = size * Math.cos(a) / k; return [X(b[0] + e), Y(b[1] - r * e + size * Math.sin(a))]; }); };
+          const own = ring(r), other = names.length > 1 ? ring(0) : null, points = [...own, ...(other || []), [x - 9, y], [x + 9, y], [x, y - 9], [x, y + 9]];
+          // both names in a free corner: for a positive correlation, the ellipse points to the other two corners
+          const corners = [[1, 0], [0, 1], [0, 0], [1, 1]].map(([h, w]) => ({ way: h === w ? -1 : 1, at: [h ? P.right - 44 : P.left + 50, w ? P.y0 - 34 : P.top + 26] })).sort((u, v) => (r < 0 ? 1 : -1) * (u.way - v.way)).map(c => c.at);
+          return { P, H, marks, wide, X, Y, x, y, own, other, corners, span, spot: corners.find(([cx, cy]) => !points.some(([px, py]) => Math.abs(px - cx) < 46 && Math.abs(py - cy) < 28)) };
+        };
+        // The axes have room for the whole ellipse, and run to 2 or to the next of 5, 10, 20, 50 and so on. If the ellipse leaves no corner free for the names, they run one step further.
+        let g = fit(Math.max(2, niceUp(1.04 * (Math.max(...b.map(Math.abs)) + size / Math.sqrt((1 - r) * (1 + r))))));
+        if (!g.spot) g = fit(niceUp(1.01 * g.span));
+        const { P, H, marks, X, Y, x, y, own, other } = g, spot = g.spot || g.corners[0];
+        show("plot-ce", W, P.y0 + 2 * LH + 20, plotFrame(P, Y, [], "", H < 270 ? "Estimated coefficient 1" : "Estimated coefficient of predictor 1", "") + marks.map(t => tick(X(t), P.y0, largeText(t)[0]) + `<path d="M${P.left} ${Y(t)}h-7" stroke="#000" stroke-width="2"/><text x="${P.left - 11}" y="${Y(t) + 6}" text-anchor="end">${largeText(t)[0]}</text>`).join("") + `<text transform="translate(${P.left - Math.max(50, g.wide + 23)} ${P.y0 - H / 2}) rotate(-90)" text-anchor="middle">${H < 270 ? "Estimated coefficient 2" : "Estimated coefficient of predictor 2"}</text>` +
+          `<path d="M${X(0)} ${P.top}V${P.y0}M${P.left} ${Y(0)}H${P.right}" stroke="#999" stroke-width="1"/>` +
+          (other ? `<path d="${shape(other)}" fill="none" stroke="#5f6368" stroke-width="2" stroke-dasharray="6 4"/>` : "") + `<path d="${shape(own)}" fill="none" stroke="${colors[0]}" stroke-width="4" stroke-linejoin="round"/><path d="M${x - 7} ${y}h14M${x} ${y - 7}v14" stroke="#000" stroke-width="3"/>` +
           names.map(([t, color], i) => nameAt([spot[0], spot[1] + (names.length > 1 ? 22 * i - 11 : 0)], t, color)).join(""));
         put("caption-ce", `Each sample gives a pair of estimated coefficients, which is a point in this graph. The ellipse contains 95% of these points.${other ? " The dashed circle contains 95% of the points for uncorrelated predictors." : ""} The cross marks the population coefficients.${other ? ` If one coefficient is estimated too high, the other is more often estimated too ${r > 0 ? "low" : "high"}.` : ""}`);
       });
@@ -3692,7 +3776,7 @@
     const leftOver = (x, y, R) => x * y * (1 - R) / Math.sqrt((1 - R * x * x) * (1 - R * y * y));
     function showCovariate(v) {
       const { cx: x, cy: y, cr: R, cn: n } = v, par = leftOver(x, y, R), chance = (q, m) => powerOne(Math.abs(q), m - 1, sig);
-      put("cm-r", exactly(x * y, 6)); put("cm-par", exactly(par, 6)); put("cm-n", grouped(n)); put("cm-p", percent(chance(par, n)));
+      put("cm-r", share6(x * y)); put("cm-par", share6(par)); put("cm-n", grouped(n)); put("cm-p", percent(chance(par, n)));
       if (changed("plot-cm", par, n, sig)) draw("plot-cm", () => {
         const P = plotSize("plot-cm"), X = sizeX(P), Y = p => P.y0 - p * P.H, at = X(Math.min(n, 10000)), wall = n > 10000 ? [] : [[[at, P.top], [at, P.y0]]];
         const A = [[X(4), Y(sig)], [P.right, Y(sig)]], B = powerCurveSlope(Math.abs(par), sig).map(([m, p]) => [X(m), Y(p)]);
@@ -3714,7 +3798,7 @@
     const countText = x => x > 0 && x < 0.05 ? "&lt; 0.1" : grouped(+x.toFixed(1));
     function showOutcomes(v) {
       const A = reported(v.po, v.bu), B = reported(sig, v.bu), pi = v.pi, share = shareTrue(pi, A, B);
-      put("po-share", Number.isFinite(share) ? exactly(share, 6) : "undefined: no significant findings");
+      put("po-share", Number.isFinite(share) ? share6(share) : "undefined: no significant findings");
       if (changed("plot-pie", pi, v.po, sig, v.bu)) draw("plot-pie", () => drawOutcomes({ tp: 1000 * pi * A, fp: 1000 * (1 - pi) * B, fn: 1000 * pi * (1 - A), tn: 1000 * (1 - pi) * (1 - B) }));
       if (changed("plot-po", pi, v.po, sig, v.bu)) draw("plot-po", () => {
         const P = plotSize("plot-po"), X = t => P.left + t * (P.right - P.left), Y = p => P.y0 - p * P.H, points = u => Array.from({ length: 101 }, (_, i) => { const t = (i / 100) ** 2; return [X(t), Y(shareTrue(t, reported(v.po, u), reported(sig, u)) || 0)]; }), C = points(v.bu), x = X(pi), wall = [[[x, P.top], [x, P.y0]]];
