@@ -7,11 +7,11 @@ Interactive tool for exact confidence intervals, p-values, and required sample s
 - **Pearson correlation:** one correlation, or the difference between two correlations.
 - ***t* test:** the difference between two means, for a between-subjects or a within-subjects design.
 - **ANOVA:** one or two factors, with between-subjects, repeated measures, and mixed designs, including interactions.
-- **Multiple regression:** two correlated predictors, and measurement error in a predictor.
+- **Multiple regression:** two correlated predictors (multicollinearity), with a 3D graph of the fitted regression plane.
 - **Reliability:** Cronbach's alpha and the intraclass correlation, the number of items or trials, and the effect of measurement error on a correlation.
 - **True and false positives:** the share of significant findings that are true.
 
-The first three topics have a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages list typical effect sizes from published overviews.
+The first four topics have a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. Most power pages list typical effect sizes from published overviews.
 
 ## Pearson correlation: one correlation
 - **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
@@ -108,20 +108,20 @@ The input is the assumed population mean of the four conditions, the population 
 
 Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
 
-## Multiple regression: multicollinearity
-The input is the assumed population correlation *r* between two predictors, their assumed population coefficients *b*1 and *b*2, the number of participants *n*, the significance level α, and the power. Both predictors have SD 1, the error has SD 1, and all variables are normally distributed.
+## Multiple regression: confidence interval and p-value
+The input is the observed correlation of each of two predictors with the outcome (r1 and r2), the observed correlation between the two predictors (r12), the number of participants *n*, and the confidence level. The predictors and the outcome are standardized and follow a multivariate normal distribution.
 
-- ***t* test of a predictor:** tests whether the population coefficient of this predictor differs from 0. It is the test of the partial correlation between this predictor and the outcome. The partial correlation in the sample has the exact distribution of *r* for one observation less (**Fisher, 1924; Hotelling, 1953**). The tool gives the power and the required *n* of the *t* test of each predictor.
-- ***F* test of the model:** tests whether at least one of the two population coefficients differs from 0. The power and the required *n* follow from the exact distribution of *R*² for normally distributed predictors (**Fisher, 1928**).
-- **Significant *F* test of the model without a significant *t* test of a predictor:** the exact probability of this result.
-- **Estimated coefficients:** the ellipse that contains 95% of the pairs of estimated coefficients, the SD of an estimated coefficient, the correlation between the two estimated coefficients (−*r*), and the probability that an estimated coefficient has the wrong sign. The variance inflation factor is 1 / (1 − *r*²) (**Marquardt, 1970**).
+- **Observed regression coefficients:** b1 = (r1 − r12 r2) / (1 − r12²) and b2 = (r2 − r12 r1) / (1 − r12²). Their difference is b1 − b2 = (r1 − r2) / (1 − r12). With a strong correlation between the two predictors (multicollinearity), a small difference between r1 and r2 therefore gives a large difference between b1 and b2, and the two coefficients can have opposite signs.
+- **3D graph:** the fitted regression plane, with an example of at most 200 participants whose scores have exactly the observed correlations. A drag turns the graph.
+- **Exact p-value:** the two-sided *t* test of each observed regression coefficient against 0, with *n* − 3 degrees of freedom. It is the same test as that of the partial correlation between this predictor and the outcome, with the other predictor held constant.
+- **Exact interval:** the observed partial correlation has the exact distribution of a correlation *r* in a sample of *n* − 1 participants (**Fisher, 1924**). The interval for the population partial correlation is therefore the exact interval for a correlation (**Hotelling, 1953**).
 
-Example: both coefficients 0.40, correlation 0.80 between the predictors, *n* = 50, α = 0.05 → power **36.8976%** for the *t* test of each predictor and **99.3991%** for the *F* test of the model. In **29.4558%** of the samples, the *F* test of the model is significant and the *t* test of each predictor is not significant. For 80% power, *n* = **142** is required for the *t* test of a predictor, and *n* = **23** for the *F* test of the model. With uncorrelated predictors, these numbers are **55** and **36**.
+Example: `r1 = 0.50`, `r2 = 0.30`, `r12 = 0.80`, `n = 100`, `95%` → b1 = **0.722222** (p = **2.326239 × 10⁻⁶**) and b2 = **−0.277778** (p = **0.056338**). The partial correlations are 0.454257 and −0.192450, with CI = **[0.280717, 0.596022]** and **[−0.373988, 0.005271]**.
 
-## Multiple regression: measurement error in a predictor
-Predictor 1 has no effect of its own, but it is correlated with predictor 2, which does have an effect. If predictor 2 is measured with error, a part of its effect is attributed to predictor 1 (**Kahneman, 1965**). The tool gives the probability that the coefficient of predictor 1 is significant. This probability increases with the number of participants.
+## Multiple regression: number of participants for a given power
+The input is the assumed population correlation of each predictor with the outcome, the assumed population correlation between the two predictors, the significance level α, and the power. The tool gives the population regression coefficients, the population partial correlations, and for each predictor the smallest *n* with at least the chosen power for the *t* test of its regression coefficient. The power follows from the exact distribution of the observed partial correlation (**Fisher, 1924; Hotelling, 1953**).
 
-Example: correlation 0.50 between predictor 2 and the outcome, correlation 0.70 between the predictors, reliability 0.80 of predictor 2, α = 0.05 → **16.7349%** for *n* = 100, and **88.8758%** for *n* = 1,000.
+Example: population correlations of 0.50 and 0.30 with the outcome and 0.80 between the two predictors, α = 0.05, 80% power → required *n* = **36** for predictor 1 and **210** for predictor 2. If both predictors correlate 0.30 with the outcome, the required *n* is **78** for a correlation of 0.00 between the two predictors and **712** for a correlation of 0.80.
 
 ## Reliability: confidence interval and p-value
 The input is the observed Cronbach's alpha or intraclass correlation, the number of items or raters *k*, and the number of participants *n*. *F* is the mean square between participants divided by the mean square of the error. The ratio of *F* to its population value has exactly an *F* distribution (**Kristof, 1963; Shrout & Fleiss, 1979**), which gives the exact confidence interval and the exact p-value compared with a reference value. For alpha and ICC(3,1), it assumes a multivariate normal distribution with equal population SDs and equal population correlations between the items or raters. For ICC(1,1), it assumes normally distributed mean scores of the participants and independent, normally distributed errors.
@@ -150,6 +150,7 @@ The tool shows the expected outcomes of 1,000 tested hypotheses, and the share o
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **4.6 (2026):** multiple regression rebuilt in two analyses, as for the other topics: confidence interval and p-value for observed correlations, with a 3D graph of the fitted regression plane, and a power analysis for assumed population correlations. The *F* test of the model, the distribution of the estimated coefficients, and measurement error in a predictor were removed. Correct confidence interval of a mean if the mean is entered with a thousands separator and decimals, such as 1,200.5.
 - **4.5 (2026):** a sample size with a comma or a space, such as 5,000 or 5 000, is read as 5000. Earlier versions read 5,000 as 5. A number that can be read in two ways gives a message. The page with true and false positives has its own significance level, so that its examples no longer change the level of the other pages. The text on Cronbach's alpha states that the input is raw alpha, which is negative if the average covariance between two items is negative. Power analyses with two groups and the 2 × 2 interaction give the total number of participants, and the typical values for reaction time give the required number of trials per condition and per participant. On a phone, the input comes directly after the first graph. Tables that were cut off on small screens now fit. A power above 99.99995% is shown as > 99.9999%.
 - **4.4 (2026):** the probability of a significant *F* test of the model without a significant *t* test of a predictor is calculated faster. For an even *n* up to 64, the integral over one of its four variables now has a closed form. The calculation runs in steps, so that the page keeps responding. The graph of the estimated coefficients now shows the whole ellipse for every input. The slider for the correlation between two items or trials has steps of 0.001 up to 0.03, and the arrow keys of every slider start from the value that is shown. A correlation close to 1 or −1 is shown with more than six decimals where six decimals would give 1.000000. Also in this version: more precise texts on Cronbach's alpha, on measurement error, and on the estimated coefficients for *n* = 4.
 - **4.3 (2026):** corrected probability of a significant *F* test of the model without a significant *t* test of a predictor. In version 4.2, this probability was incorrect for very strong effects with nearly perfectly correlated predictors and for *n* = 4, and its last decimals could be incorrect in other cases. Version 4.2 also gave incorrect values for the significant estimates (wrong sign and mean size) with large samples. These values are no longer included. New is a graph of both estimated coefficients together.
@@ -174,7 +175,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.5) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.6) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
@@ -198,8 +199,6 @@ Fisher, R. A. (1924). The distribution of the partial correlation coefficient. _
 
 Fisher, R. A. (1925). _Statistical methods for research workers_. Oliver and Boyd.
 
-Fisher, R. A. (1928). The general sampling distribution of the multiple correlation coefficient. _Proceedings of the Royal Society of London. Series A, 121_, 654–673. https://doi.org/10.1098/rspa.1928.0224
-
 Gignac, G. E., & Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. _Personality and Individual Differences, 102_, 74–78. https://doi.org/10.1016/j.paid.2016.06.069
 
 Hedge, C., Powell, G., & Sumner, P. (2018). The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences. _Behavior Research Methods, 50_, 1166–1186. https://doi.org/10.3758/s13428-017-0935-1
@@ -214,13 +213,9 @@ Ioannidis, J. P. A. (2005). Why most published research findings are false. _PLo
 
 Johnson, N. L., & Welch, B. L. (1940). Applications of the non-central t-distribution. _Biometrika, 31_, 362–389. https://doi.org/10.1093/biomet/31.3-4.362
 
-Kahneman, D. (1965). Control of spurious association and the reliability of the controlled variable. _Psychological Bulletin, 64_, 326–329. https://doi.org/10.1037/h0022529
-
 Kristof, W. (1963). The statistical theory of stepped-up reliability coefficients when a test has been divided into several equivalent parts. _Psychometrika, 28_, 221–238. https://doi.org/10.1007/BF02289571
 
 Lovakov, A., & Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. _European Journal of Social Psychology, 51_, 485–504. https://doi.org/10.1002/ejsp.2752
-
-Marquardt, D. W. (1970). Generalized inverses, ridge regression, biased linear estimation, and nonlinear estimation. _Technometrics, 12_, 591–612. https://doi.org/10.1080/00401706.1970.10488699
 
 Patnaik, P. B. (1949). The non-central χ²- and F-distributions and their applications. _Biometrika, 36_, 202–232. https://doi.org/10.1093/biomet/36.1-2.202
 
