@@ -2,16 +2,17 @@
 
 [**Live tool**](https://joostdewinter.github.io/pearson-r-ci/)  
 
-Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers six topics:
+Interactive tool for exact confidence intervals, p-values, and required sample sizes. It covers these topics:
 
 - **Pearson correlation:** one correlation, or the difference between two correlations.
 - ***t* test:** the difference between two means, for a between-subjects or a within-subjects design.
 - **ANOVA:** one or two factors, with between-subjects, repeated measures, and mixed designs, including interactions.
 - **Multiple regression:** two correlated predictors (multicollinearity), with a 3D graph of the fitted regression plane.
 - **Reliability:** Cronbach's alpha and the intraclass correlation, the number of items or trials, and the effect of measurement error on a correlation.
+- **Weights:** how many people have to rank ten weights for a given correlation with the order by weight (Spearman–Brown).
 - **True and false positives:** the share of significant findings that are true.
 
-The first four topics have a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. Most power pages list typical effect sizes from published overviews.
+The first four topics have a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages give the required sample size, the power for a chosen sample size, and the smallest effect that reaches the chosen power. The analyses of correlations, means and regression show example data with exactly the entered statistics, which can be saved as a CSV file. Worked examples are available under “Tutorial”. Most power pages list typical effect sizes from published overviews.
 
 ## Pearson correlation: one correlation
 - **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
@@ -78,7 +79,7 @@ Example: *d* = 0.50, α = 0.05, 80% power → n = **64** per group for a between
 ## t test: between versus within
 The tool gives the exact power of a between-subjects and a within-subjects design with the same number of participants per condition *n*. The between-subjects design then has 2*n* participants, and the within-subjects design *n*. The graphs show the power as a function of *n*, the power as a function of the population correlation between the conditions, and the difference in power for both together. The tool also gives the correlation at which both designs have equal power. The comparison assumes normal distributions, equal population SDs, and no carry-over between the conditions.
 
-Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.05 → power **33.7939%** (between-subjects, 40 participants) and **56.4504%** (within-subjects, 20 participants). Both designs have equal power at a population correlation of **0.050915**.
+Example: *d* = 0.50, n = 20 per condition, population correlation 0.50, α = 0.05 → power **33.793903%** (between-subjects, 40 participants) and **56.450442%** (within-subjects, 20 participants). Both designs have equal power at a population correlation of **0.050915**.
 
 ## t test: participants versus trials
 The power of an experiment depends on the number of participants *n* and on the number of trials *m*. For a within-subjects design with *m* trials per condition, the observed effect of a participant has the variance τ² + 2σ² / *m*. The effect of a participant is the mean score in condition 2 minus the mean score in condition 1, over an unlimited number of trials. The effect has mean Δ and SD τ in the population. σ is the SD of the scores of one participant across trials. For a between-subjects design, the observed mean score of a participant has the variance τ² + σ² / *m*, where τ is the population SD of the participants' mean scores over an unlimited number of trials. The exact power then follows from the noncentral *t* distribution (**Johnson & Welch, 1940**).
@@ -106,7 +107,7 @@ Example: *f* = 0.25, one factor with 3 levels, α = 0.05, 80% power → n = **53
 ## ANOVA: 2 × 2 interaction
 The input is the assumed population mean of the four conditions, the population SD, and the number of participants. The tool gives the exact power and the required number of participants for both main effects and the interaction. The interaction is the difference between B2 and B1 in A2, minus the difference between B2 and B1 in A1. With two levels per factor, each *F* test equals a two-sided *t* test, and sphericity is always met.
 
-Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.1726%** (main effect A, difference 15), **59.7866%** (main effect B, difference 10), and **19.7085%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
+Example (between-subjects): means of 50 (A1 with B1), 55 (A1 with B2), 60 (A2 with B1), and 75 (A2 with B2), SD 20, 20 participants per condition, α = 0.05 → power **91.172609%** (main effect A, difference 15), **59.786551%** (main effect B, difference 10), and **19.708473%** (interaction, difference 10). For 80% power, **15**, **32**, and **127** participants per condition are required.
 
 ## Multiple regression: confidence interval and p-value
 The input is the observed correlation of each of two predictors with the outcome (r1 and r2), the observed correlation between the two predictors (r12), the number of participants *n*, and the confidence level. The predictors and the outcome are standardized and follow a multivariate normal distribution.
@@ -144,12 +145,18 @@ Measurement error multiplies the population correlation between two measures by 
 
 Example: correlation 0.40 without measurement error, reliabilities 0.80 and 0.50 → population correlation **0.252982**. For 80% power at α = 0.05, N = **120** is required, and N = **46** without measurement error.
 
+## Weights: Spearman–Brown for a group of judges
+Each person ranks ten weights. If the ranks of one person correlate *c* with the rank by weight, the correlation between two independent people is *c*². The reliability of the mean rank of *k* people is R = k c² / (1 + (k − 1) c²), and the correlation of the mean rank with the rank by weight is √R (**Brown, 1910; Spearman, 1910**).
+
+Example: `c = 0.41`, `k = 5` → correlation with the rank by weight = **0.708923**. A correlation of 0.90 requires **22** people. A correlation of 0.90 between two groups requires **45** people per group.
+
 ## True and false positives
 The tool shows the expected outcomes of 1,000 tested hypotheses, and the share of significant findings that are true (**Ioannidis, 2005**). The input is the pre-study probability π that the effect exists, the statistical power, the significance level α, and the bias *u*, which is the share of the non-significant analyses that are reported as significant. The share is π*A* / (π*A* + (1 − π)*B*), with *A* = power + *u*(1 − power) and *B* = α + *u*(1 − α).
 
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **5.0 (2026):** power for a chosen sample size and smallest detectable effect, example data with CSV export, worked examples, and a new part: Weights (Spearman–Brown for a group of judges). Percentages have six decimals. Typical values without a published source were removed.
 - **4.6 (2026):** multiple regression rebuilt in two analyses, as for the other topics: confidence interval and p-value for observed correlations, with a 3D graph of the fitted regression plane, and a power analysis for assumed population correlations. The *F* test of the model, the distribution of the estimated coefficients, and measurement error in a predictor were removed. Correct confidence interval of a mean if the mean is entered with a thousands separator and decimals, such as 1,200.5.
 - **4.5 (2026):** a sample size with a comma or a space, such as 5,000 or 5 000, is read as 5000. Earlier versions read 5,000 as 5. A number that can be read in two ways gives a message. The page with true and false positives has its own significance level, so that its examples no longer change the level of the other pages. The text on Cronbach's alpha states that the input is raw alpha, which is negative if the average covariance between two items is negative. Power analyses with two groups and the 2 × 2 interaction give the total number of participants, and the typical values for reaction time give the required number of trials per condition and per participant. On a phone, the input comes directly after the first graph. Tables that were cut off on small screens now fit. A power above 99.99995% is shown as > 99.9999%.
 - **4.4 (2026):** the probability of a significant *F* test of the model without a significant *t* test of a predictor is calculated faster. For an even *n* up to 64, the integral over one of its four variables now has a closed form. The calculation runs in steps, so that the page keeps responding. The graph of the estimated coefficients now shows the whole ellipse for every input. The slider for the correlation between two items or trials has steps of 0.001 up to 0.03, and the arrow keys of every slider start from the value that is shown. A correlation close to 1 or −1 is shown with more than six decimals where six decimals would give 1.000000. Also in this version: more precise texts on Cronbach's alpha, on measurement error, and on the estimated coefficients for *n* = 4.
@@ -175,7 +182,7 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 4.6) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 5.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
