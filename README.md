@@ -12,7 +12,7 @@ Interactive tool for exact confidence intervals, p-values, and required sample s
 - **Weights:** how many people have to rank ten weights for a given correlation with the order by weight (Spearman–Brown).
 - **True and false positives:** the share of significant findings that are true.
 
-The first four topics have a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages give the required sample size, the power for a chosen sample size, and the smallest effect that reaches the chosen power. The analyses of correlations, means and regression show example data with exactly the entered statistics, which can be saved as a CSV file. Worked examples are available under “Tutorial”. Most power pages list typical effect sizes from published overviews.
+The first four topics have a separate analysis for the observed values (confidence interval and p-value) and for assumed population values (power analysis). Each page shows the question with its input on the left and the answer on the right. For the *t* test, a third analysis gives the p-value if the two confidence intervals touch, a fourth compares the power of a between-subjects and a within-subjects design, and a fifth compares the number of participants with the number of trials per participant. The power pages give the required sample size, the power for a chosen sample size, and the smallest effect that reaches the chosen power. The analyses of correlations, means and regression show example data with exactly the entered statistics, which can be saved as a CSV file. Worked examples are available under “Tutorial”. Most power pages list typical effect sizes from published overviews.
 
 ## Pearson correlation: one correlation
 - **Exact interval:** inverts the exact sampling distribution of *r* for bivariate normal data (**Hotelling, 1953**). The lower limit is the population correlation for which a sample correlation of *r* or higher has probability α/2. The upper limit is the population correlation for which a sample correlation of *r* or lower has probability α/2.
@@ -37,7 +37,7 @@ The power analysis gives the smallest sample size for 80%, 90%, 95%, or 99% powe
 - **Two correlations:** the power for the chosen N1 and N2, and the required N for equal sample sizes. If the box N1 = N2 is not ticked, also the required N2 for the chosen N1, and the required N1 for the chosen N2. Example: population correlations 0.50 and 0.30, α = 0.05, 80% power → N1 = N2 = **276**, N2 = **437** for N1 = 200, and N1 = **254** for N2 = 300.
 
 ## t test: confidence intervals and p-value
-The input is either Cohen's *d* with the numbers of participants, or the means, the SDs, and the numbers of participants.
+The input is Cohen's *d* or the observed *t* with the numbers of participants, or the means, the SDs, and the numbers of participants.
 
 **Cohen's d**
 - **Exact confidence interval of the population value:** from the noncentral *t* distribution (**Johnson & Welch, 1940**). The lower limit is the population *d* for which an observed *d* of this size or higher has probability α/2. The upper limit is the population *d* for which an observed *d* of this size or lower has probability α/2.
@@ -51,6 +51,8 @@ Example (within-subjects): *d*z = 0.70, 20 participants → 95% CI = **[0.201823
 
 **Means and SDs**
 - **Confidence intervals:** for each population mean and for the difference between the population means, from Student's *t* distribution, and for the population Cohen's *d*. A within-subjects design also needs the observed correlation between the two conditions.
+- **Hedges' *g*:** Cohen's *d* corrected for its bias in small samples, with the exact correction factor (**Hedges, 1981**).
+- **Probability that a person in group 1 scores higher than a person in group 2:** Φ(*d* / √2), with its exact confidence interval. For a within-subjects design, it is the probability that a person scores higher in condition 1 than in condition 2, Φ(*d*z) (**McGraw & Wong, 1992**).
 - **p-value:** two-sided, for the observed difference compared with a reference difference, which is 0 or any other value.
 - **Between-subjects:** *t* test with the pooled SD and n1 + n2 − 2 degrees of freedom. It assumes equal population SDs.
 - **Within-subjects:** paired *t* test with n − 1 degrees of freedom.
@@ -156,6 +158,7 @@ The tool shows the expected outcomes of 1,000 tested hypotheses, and the share o
 Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 false positives, so that a share of **0.246154** of the significant findings is true.
 
 ## Version history
+- **5.1 (2026):** each page has a question (input) and an answer (results). For the *t* tests: input of *t* and *n*, Hedges’ *g*, and the probability that a person in one group scores higher than a person in the other group, with its exact confidence interval. Each result can be shown as a sentence for a report.
 - **5.0 (2026):** power for a chosen sample size and smallest detectable effect, example data with CSV export, worked examples, and a new part: Weights (Spearman–Brown for a group of judges). Percentages have six decimals. Typical values without a published source were removed.
 - **4.6 (2026):** multiple regression rebuilt in two analyses, as for the other topics: confidence interval and p-value for observed correlations, with a 3D graph of the fitted regression plane, and a power analysis for assumed population correlations. The *F* test of the model, the distribution of the estimated coefficients, and measurement error in a predictor were removed. Correct confidence interval of a mean if the mean is entered with a thousands separator and decimals, such as 1,200.5.
 - **4.5 (2026):** a sample size with a comma or a space, such as 5,000 or 5 000, is read as 5000. Earlier versions read 5,000 as 5. A number that can be read in two ways gives a message. The page with true and false positives has its own significance level, so that its examples no longer change the level of the other pages. The text on Cronbach's alpha states that the input is raw alpha, which is negative if the average covariance between two items is negative. Power analyses with two groups and the 2 × 2 interaction give the total number of participants, and the typical values for reaction time give the required number of trials per condition and per participant. On a phone, the input comes directly after the first graph. Tables that were cut off on small screens now fit. A power above 99.99995% is shown as > 99.9999%.
@@ -182,7 +185,10 @@ Example: π = 0.02, power 0.80, α = 0.05, no bias → 16 true positives and 49 
 - No cookies, no server. Runs entirely client-side.
 
 ## How to cite this tool
-de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 5.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+de Winter, J. C. F. (2026). Exact statistics: correlation, t test, ANOVA, regression and reliability (Version 5.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/
+
+## Author
+Joost de Winter. Coding agents: Claude (Anthropic) and GPT (OpenAI).
 
 ## Contact
 Joost de Winter, j.c.f.dewinter@tudelft.nl
@@ -212,6 +218,8 @@ Hedge, C., Powell, G., & Sumner, P. (2018). The reliability paradox: Why robust 
 
 Henry, S., Thielmann, I., Booth, T., & Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. _PLoS ONE, 17_, e0262465. https://doi.org/10.1371/journal.pone.0262465
 
+Hedges, L. V. (1981). Distribution theory for Glass’s estimator of effect size and related estimators. _Journal of Educational Statistics, 6_, 107–128. https://doi.org/10.3102/10769986006002107
+
 Hotelling, H. (1953). New light on the correlation coefficient and its transforms. _Journal of the Royal Statistical Society. Series B (Methodological), 15_, 193–232. https://doi.org/10.1111/j.2517-6161.1953.tb00135.x
 
 Huynh, H., & Feldt, L. S. (1970). Conditions under which mean square ratios in repeated measurements designs have exact F-distributions. _Journal of the American Statistical Association, 65_, 1582–1589. https://doi.org/10.1080/01621459.1970.10481187
@@ -223,6 +231,8 @@ Johnson, N. L., & Welch, B. L. (1940). Applications of the non-central t-distrib
 Kristof, W. (1963). The statistical theory of stepped-up reliability coefficients when a test has been divided into several equivalent parts. _Psychometrika, 28_, 221–238. https://doi.org/10.1007/BF02289571
 
 Lovakov, A., & Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. _European Journal of Social Psychology, 51_, 485–504. https://doi.org/10.1002/ejsp.2752
+
+McGraw, K. O., & Wong, S. P. (1992). A common language effect size statistic. _Psychological Bulletin, 111_, 361–365. https://doi.org/10.1037/0033-2909.111.2.361
 
 Patnaik, P. B. (1949). The non-central χ²- and F-distributions and their applications. _Biometrika, 36_, 202–232. https://doi.org/10.1093/biomet/36.1-2.202
 

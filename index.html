@@ -285,7 +285,6 @@
       #plan .in { padding: 12px 10px; }
       #plan-answer .unit { display: block; }
     }
-    #input-mini { display: none; }
     #slope-table td { white-space: normal; }
     @media (max-width: 430px) {
       #slope-table thead th:first-child { display: none; }
@@ -298,9 +297,6 @@
       #pair-ci tbody td { border-top: 0; }
     }
     @media (max-width: 819px) {
-      .planning #input-heading { position: sticky; top: 0; z-index: 3; }
-      .planning #input-heading.pinned #input-heading-label { display:none; }
-      .planning #input-heading.pinned #input-mini { display:block; overflow-wrap:anywhere; }
       .planning .a-input input, .planning .a-input button, .planning .a-input summary { scroll-margin-block-start: 78px; }
     }
     #plan-why .limiter { margin-bottom: 4px; }
@@ -350,9 +346,6 @@
     .sb-view .a-input .row.items { border-bottom:1px solid var(--line); padding-bottom: 14px; margin-bottom:12px; }
     .sb-view #rank-card table { margin-top:8px; }
     @media (max-width:819px) {
-      .sb-view #input-heading { position:sticky; top:0; z-index:3; }
-      .sb-view #input-heading.pinned #input-heading-label { display:none; }
-      .sb-view #input-heading.pinned #input-mini { display:block; overflow-wrap:anywhere; }
       .sb-view .a-input :is(input,summary,button) { scroll-margin-block-start:78px; }
       .sb-view .work.cols { gap:14px; }
       .sb-view .tabs { margin-top:14px; }
@@ -377,7 +370,7 @@
     #length-study th { overflow-wrap:anywhere; }
     @media (max-width:510px) { }
     main:has(#tutorial:not([hidden])) #to-attenuation {display:none;}
-    /* Direct controls. Match the original ink, rules, slider and type. */
+    /* Page title, tabs and controls */
     main { padding-top:18px; }
     main .page-title { min-height:32px; }
     main .topics, main.sb-view .topics, main:has(#plan:not([hidden])) .topics { margin:14px 0 0; }
@@ -463,7 +456,7 @@
       main #options .many button:first-child { margin-left:0; }
       #options.many-options .many { display:grid; grid-template-columns:repeat(6,1fr); }
       #options.many-options .many button { grid-column:span 2; margin-bottom:-1px; }
-      #options.many-options .many button:nth-child(-n+3) { grid-column:span 3; }
+      #options.many-options .many button:nth-child(-n+4) { grid-column:span 3; }
     }
     @media (max-width:530px) {
       main,main:has(#plan:not([hidden])) { padding:9px 9px 38px; }
@@ -577,9 +570,46 @@
     #detect-method { margin-top:8px; }
     @media (max-width:380px) { #min-effect .nb { white-space:normal; overflow-wrap:anywhere; } }
 
+    /* The question is blue and the answer is black */
+    .a-input { border-color: var(--blue) !important; background: #f3f6ff; }
+    .a-input > h2 { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .answer { border: 2px solid var(--ink) !important; }
+    .answer > h2 { background: var(--ink); color: #fff; }
+    #question { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-weight: 700; }
+    .part:not([hidden]) ~ .part:not([hidden]) { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ink); }
+    .a-figure .part table { margin-top: 0; border-bottom: 0; }
+    .a-figure .part table + p { margin-top: 6px; }
+    .over { margin: 0 0 8px !important; }
+    .more { border-top: 1px solid var(--line); margin-top: 12px; }
+    .more[open] { padding-bottom: 4px; }
+    .more summary { padding: 8px 0 0; }
+    .more p { margin: 8px 0 0; }
+    .more table { margin: 10px 0 0; }
+    .part > .more { border-top: 0; margin-top: 0; } .part > .more summary { padding: 0; }
+    .a-input .more .typical:not(.needs) .num { width: 60px; }
+    .sizes tbody th { white-space: normal !important; }
+    .a-figure .sizes .num { width: 18%; }
+    .effects.sizes td { padding-left: 4px; }
+    #sources button { flex: 1 1 auto; padding: 0 4px; }
+    #plan { border-bottom: 0 !important; }
+    #plan-curve { border: 2px solid var(--ink) !important; border-top: 0 !important; }
+    #plan-curve .in { border-top: 1px solid var(--line); }
+    #observed-overlap, #assumed-overlap, #rank-model { margin: 0 !important; }
+    #plan-result #assumed-overlap { margin: 8px 0 !important; }
+    #rank-model { margin-top: 8px !important; }
+    #plan-name, #sb-question { margin: 0; }
+    #peek { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; min-height: 52px; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); border: 0; background: var(--ink); color: #fff; font: 16px/1.3 Arial, Helvetica, sans-serif; text-align: left; font-variant-numeric: tabular-nums; cursor: pointer; }
+    #peek sup, #peek sub { color: inherit; }
+    @media (max-width: 819px) {
+      .cols .a-input { order: 1 !important; } .cols .answer { order: 2 !important; } .cols .a-figure:not(.answer) { order: 3 !important; }
+      .planning .cols #plan-curve { order: 2 !important; margin-top: -12px; }
+      main { padding-bottom: 80px !important; }
+      main .topics #topic-pos { grid-column: 1 / -1; min-height: 34px; }
+    }
+
   </style>
 
-  <!-- (Optional) analytics; safe to remove if you don't use it -->
+  <!-- Visitor statistics -->
   <script defer data-domain="joostdewinter.github.io" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
@@ -594,13 +624,13 @@
     <button id="topic-anova" type="button" aria-pressed="false">ANOVA</button>
     <button id="topic-reg" type="button" aria-pressed="false" title="Multiple regression">Regression</button>
     <button id="topic-rel" type="button" aria-pressed="false" title="Items, trials, Cronbach’s alpha and ICC">Reliability</button>
-    <button id="sb-judges" data-sb="judges" type="button" aria-pressed="false" title="Spearman–Brown for groups of judges">Weights</button>
     <button id="topic-pos" type="button" aria-pressed="false">True and false positives</button>
   </div>
   <div id="options">
   <div class="tabs views many corr mean anova reg rel" role="group" aria-label="Analysis">
     <button id="view-pw" class="corr mean anova reg" type="button" aria-pressed="true"><span>What sample size do I need?</span></button>
     <button id="view-sb" class="rel" type="button" aria-pressed="false" hidden><span>Items or trials</span></button>
+    <button id="sb-judges" class="rel" data-sb="judges" type="button" aria-pressed="false" title="Spearman–Brown for groups of judges" hidden><span>Group of judges</span></button>
     <button id="view-ci" class="corr mean anova reg rel" type="button" aria-pressed="false"><span>CI and <span class="nb"><i>p</i>-value</span></span></button>
     <button id="view-touch" class="mean" type="button" aria-pressed="false" hidden><span>Touching CIs</span></button>
     <button id="view-cmp" class="mean" type="button" aria-pressed="false" hidden><span>Compare designs</span></button>
@@ -649,8 +679,9 @@
   <div class="work cols">
   <div class="col">
   <section class="a-input">
-  <h2 id="input-heading"><span id="input-heading-label">Input</span><span id="input-mini"></span></h2>
+  <h2 id="input-heading">Question</h2>
   <div class="in">
+  <p id="question"></p>
   <div class="pw" hidden>
     <div id="slope-options" class="slopes" hidden>
       <div class="choices" role="group" aria-label="How to specify the contribution of a predictor">
@@ -667,15 +698,8 @@
     </div>
   </div>
   <div class="row mean ci" id="source-row" style="grid-template-rows:auto" hidden>
-    <div class="choices" role="group" aria-label="Input" id="sources"><button type="button" data-source="d">Cohen’s <i>d</i></button><button type="button" data-source="raw">Means and SDs</button></div></div>
-  <p class="define within tr" hidden><b>Effect:</b> the mean score of a participant in condition 2 minus the mean score in condition 1, over an unlimited number of trials.</p>
-  <p class="define between tr" hidden><b>Mean score:</b> the mean of the scores of a participant over an unlimited number of trials.</p>
-  <p class="define anova ci" hidden><b>Partial <i>η</i><sup>2</sup>:</b> the sum of squares of the effect divided by the sum of squares of the effect plus that of the error. The population value is this ratio for an unlimited number of participants.</p>
-  <p class="define anova int" hidden><b>Interaction:</b> the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>2</sub>, minus the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>1</sub>.</p>
-  <div class="define slopes ci" hidden><p id="observed-overlap" class="result"></p><details class="plan-methods"><summary>Coefficients and multicollinearity</summary><p><b>Fitted regression model:</b> predicted outcome = <i>b</i><sub>1</sub> × predictor 1 + <i>b</i><sub>2</sub> × predictor 2. All three variables are standardized: observed mean 0 and observed SD 1.</p><p><b>Observed regression coefficient of a predictor (<i>b</i><sub>1</sub> or <i>b</i><sub>2</sub>):</b> the change in the predicted outcome for an increase of 1 in this predictor, with the other predictor held constant.</p><p><b>Partial correlation of a predictor:</b> its correlation with the outcome, with the other predictor held constant.</p><p><b>Multicollinearity</b> means that the predictors overlap strongly. There is less independent variation to estimate each coefficient, so small changes in the data can shift the estimates.</p></details></div>
-  <p class="define al ci" hidden><b>Cronbach’s alpha:</b> an estimate of the reliability of the mean score on the items. Reliability is the population correlation between this mean score and the mean score on <i>k</i> other items of the same kind. This meaning applies to an alpha from 0 to 1. The input is raw alpha, which is calculated from the variances and covariances of the items. It is negative if the average covariance between two items is negative.</p>
-  <p class="define icc3 ci" hidden><b>ICC(3,1):</b> intraclass correlation, an estimate of the population correlation between the scores of two raters. The same raters judge all participants. A difference between the mean scores of the raters does not count as error.</p>
-  <p class="define icc1 ci" hidden><b>ICC(1,1):</b> intraclass correlation, an estimate of the population correlation between two scores of the same participant. Each participant is judged by different raters. Differences between raters count as error.</p>
+    <div class="choices" role="group" aria-label="Input" id="sources"><button type="button" data-source="d">Cohen’s <i>d</i></button><button type="button" data-source="t"><i>t</i> and <i>n</i></button><button type="button" data-source="raw">Means and SDs</button></div></div>
+  <div class="define slopes ci" hidden><details class="plan-methods"><summary>Coefficients and multicollinearity</summary><p><b>Fitted regression model:</b> predicted outcome = <i>b</i><sub>1</sub> × predictor 1 + <i>b</i><sub>2</sub> × predictor 2. All three variables are standardized: observed mean 0 and observed SD 1.</p><p><b>Observed regression coefficient of a predictor (<i>b</i><sub>1</sub> or <i>b</i><sub>2</sub>):</b> the change in the predicted outcome for an increase of 1 in this predictor, with the other predictor held constant.</p><p><b>Partial correlation of a predictor:</b> its correlation with the outcome, with the other predictor held constant.</p><p><b>Multicollinearity</b> means that the predictors overlap strongly. There is less independent variation to estimate each coefficient, so small changes in the data can shift the estimates.</p></details></div>
   <div class="judges" hidden>
     <p>Each person ranks ten weights (16.0–17.6 g) from heaviest to lightest. The group averages the ranks.</p>
   </div>
@@ -697,8 +721,6 @@
     </div>
     <p id="attenuation-linked" class="result" hidden></p>
   </div>
-  <p class="define measures" hidden><b>Correlation without measurement error:</b> the population correlation between the mean scores on both measures over an unlimited number of items (or trials).</p>
-  <div class="define tests" hidden><p><b>Pre-study probability <i>π</i>:</b> the share of the tested hypotheses for which the effect exists.</p><p><b>Bias <i>u</i>:</b> the share of the non-significant analyses that are reported as significant.</p></div>
   <div id="main-controls">
   <div id="rows"></div>
   <div id="power-check" class="pw" hidden>
@@ -706,7 +728,6 @@
     <div id="check-error" role="alert"></div>
   </div>
   </div>
-  <p id="assumed-overlap" class="result" hidden></p>
   <div id="other-fields"></div>
   <div class="judges" hidden>
     <div class="choices presets" aria-label="People in the group" role="group">
@@ -726,7 +747,6 @@
       <span id="rank-goal-text">Target correlation with the order by weight</span>
       <div class="choices" id="rank-goals" role="group" aria-labelledby="rank-goal-text"></div>
     </div>
-    <p id="rank-model" class="result"></p>
     <details class="sb-info">
       <summary>Why square the correlation?</summary>
       <p>Reliability describes how well two independent sets of judges agree. When each judge’s errors are independent and the mean assigned rank is linear in the rank by weight, the correlation between two judges equals the square of a judge’s correlation with the rank by weight.</p>
@@ -776,6 +796,15 @@
     <button class="small" type="button" id="sb-reset">Reset example</button>
   </div>
   <p id="error" role="alert" hidden></p>
+  <details class="more within tr" hidden><summary>What is the effect?</summary><p>The mean score of a participant in condition 2 minus the mean score in condition 1, over an unlimited number of trials.</p></details>
+  <details class="more between tr" hidden><summary>What is the mean score?</summary><p>The mean of the scores of a participant over an unlimited number of trials.</p></details>
+  <details class="more anova ci" hidden><summary>What is partial <i>η</i><sup>2</sup>?</summary><p>The sum of squares of the effect divided by the sum of squares of the effect plus that of the error. The population value is this ratio for an unlimited number of participants.</p></details>
+  <details class="more anova int" hidden><summary>What is the interaction?</summary><p>The difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>2</sub>, minus the difference between B<sub>2</sub> and B<sub>1</sub> in A<sub>1</sub>.</p></details>
+  <details class="more al ci" hidden><summary>What is Cronbach’s alpha?</summary><p>An estimate of the reliability of the mean score on the items. Reliability is the population correlation between this mean score and the mean score on <i>k</i> other items of the same kind. This meaning applies to an alpha from 0 to 1. The input is raw alpha, which is calculated from the variances and covariances of the items. It is negative if the average covariance between two items is negative.</p></details>
+  <details class="more icc3 ci" hidden><summary>What is ICC(3,1)?</summary><p>Intraclass correlation, an estimate of the population correlation between the scores of two raters. The same raters judge all participants. A difference between the mean scores of the raters does not count as error.</p></details>
+  <details class="more icc1 ci" hidden><summary>What is ICC(1,1)?</summary><p>Intraclass correlation, an estimate of the population correlation between two scores of the same participant. Each participant is judged by different raters. Differences between raters count as error.</p></details>
+  <details class="more measures" hidden><summary>What is the correlation without measurement error?</summary><p>The population correlation between the mean scores on both measures over an unlimited number of items (or trials).</p></details>
+  <details class="more tests" hidden><summary>What are <i>π</i> and <i>u</i>?</summary><p><b>Pre-study probability <i>π</i>:</b> the share of the tested hypotheses for which the effect exists.</p><p><b>Bias <i>u</i>:</b> the share of the non-significant analyses that are reported as significant.</p></details>
     <div id="plan-guide" class="pw" hidden>
       <details id="plan-help">
         <summary id="hint-title">How do I choose an effect?</summary>
@@ -786,21 +815,239 @@
     </div>
   <details class="pw plan-methods" id="plan-assumptions" hidden>
     <summary>What is the detectable effect?</summary>
-    <p id="detect-method">The detectable effect is the smallest magnitude at the displayed precision that reaches the target power for the selected sample size. The app checks this value and the one just below it using the same power calculation. Clicking the value keeps the sign of the assumed effect.</p>
+    <p id="detect-method">The detectable effect is the smallest magnitude at the displayed precision that reaches the target power for the selected sample size. Click the value to use it as the assumed effect.</p>
   </details>
+  <details class="a-typical more anova pw" hidden><summary>Typical values of <i>f</i><sub>pop</sub></summary><table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Conventions for a small, medium and large effect (Cohen, 1988)</th><td class="num"><button type="button" class="pick" data-set="pf=0.10">0.10</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.25">0.25</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.40">0.40</button></td></tr>
+      <tr><th scope="row">Two levels, social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pf=0.08">0.08</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.18">0.18</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.33">0.33</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more one pw" hidden><summary>Typical values of <i>r</i><sub>pop</sub></summary><table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th><td class="num"><button type="button" class="pick" data-set="pr=0.15">0.15</button></td><td class="num"></td><td class="num"><button type="button" class="pick" data-set="pr=0.50">0.50</button></td></tr>
+      <tr><th scope="row">An item, a facet and a domain of a questionnaire, on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="pr=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.88">0.88</button></td></tr>
+      <tr><th scope="row">Self-report and behavior (Dang et al., 2020)</th><td class="num">0</td><td class="num"></td><td class="num"><button type="button" class="pick" data-set="pr=0.20">0.20</button></td></tr>
+      <tr><th scope="row">Individual differences in general (Gignac &amp; Szodorai, 2016)</th><td class="num"><button type="button" class="pick" data-set="pr=0.11">0.11</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.19">0.19</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.29">0.29</button></td></tr>
+      <tr><th scope="row">Social psychology in general (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pr=0.12">0.12</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.24">0.24</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.41">0.41</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more between pw" id="typical-d-b" hidden><summary>Typical values of <i>d</i><sub>pop</sub></summary><table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
+      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
+      <tr><th scope="row">Preregistered studies in psychology (Schäfer &amp; Schwarz, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.08">0.08</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.24">0.24</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.63">0.63</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more within pw" id="typical-d-w" hidden><summary>Typical values of <i>d</i><sub>pop</sub></summary><table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
+      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more cmp" hidden><summary>Typical values of <i>d</i><sub>pop</sub></summary><table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
+      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more within tr" hidden><summary>Typical values</summary><table class="typical">
+    <thead><tr><td></td><th scope="col" class="num"><i>Δ</i></th><th scope="col" class="num"><i>τ</i></th><th scope="col" class="num"><i>σ</i></th><td></td></tr></thead>
+    <tbody>
+      <tr class="group"><th colspan="5" scope="rowgroup">Reaction time in ms (Rouder et al., 2023)</th></tr>
+      <tr><th scope="row">Stroop</th><td class="num">69</td><td class="num">36</td><td class="num">198</td><td class="num"><button type="button" class="pick" data-set="td=69;tw=36;ts=198">Fill in</button></td></tr>
+      <tr><th scope="row">Simon</th><td class="num">66.5</td><td class="num">23</td><td class="num">193.5</td><td class="num"><button type="button" class="pick" data-set="td=66.5;tw=23;ts=193.5">Fill in</button></td></tr>
+      <tr><th scope="row">Flanker</th><td class="num">36</td><td class="num">15</td><td class="num">152</td><td class="num"><button type="button" class="pick" data-set="td=36;tw=15;ts=152">Fill in</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more items" id="sb-examples" hidden><summary>Typical values of <i>r</i><sub>pop</sub>, and required <i>k</i> for a reliability of <span id="typical-goal"></span></summary><table class="typical needs">
+    <tbody>
+      <tr class="group"><th colspan="4" scope="rowgroup">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th></tr>
+      <tr class="heads"><td></td><td class="one-k"></td><th scope="col" class="num">Items <i>k</i></th><th scope="col" class="num"><i>r</i><sub>pop</sub></th></tr>
+      <tr><th scope="row">Low</th><td class="num one-k"></td><td class="num"><span data-need="0.15"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.15">0.15</button></td></tr>
+      <tr><th scope="row">High</th><td class="num one-k"></td><td class="num"><span data-need="0.50"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.50">0.50</button></td></tr>
+      <tr class="group"><th colspan="4" scope="rowgroup">Difference in reaction time between two conditions, with one trial per condition (Rouder et al., 2023)</th></tr>
+      <tr class="heads"><td></td><th scope="col" class="num one-k">Trials per condition <i>k</i></th><th scope="col" class="num">Trials per participant</th><th scope="col" class="num"><i>r</i><sub>pop</sub></th></tr>
+      <tr><th scope="row">Flanker</th><td class="num one-k"><span data-need="0.0048457"></span></td><td class="num"><span data-need="0.0048457" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0048457">0.0048457</button></td></tr>
+      <tr><th scope="row">Simon</th><td class="num one-k"><span data-need="0.0070147"></span></td><td class="num"><span data-need="0.0070147" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0070147">0.0070147</button></td></tr>
+      <tr><th scope="row">Stroop</th><td class="num one-k"><span data-need="0.0162602"></span></td><td class="num"><span data-need="0.0162602" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0162602">0.0162602</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more measures" hidden><summary>Typical reliabilities</summary><table class="typical">
+    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
+    <tbody>
+      <tr class="group"><th colspan="4" scope="rowgroup">Measure 1</th></tr>
+      <tr><th scope="row">An item, a facet and a domain of a questionnaire, on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="a1=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.88">0.88</button></td></tr>
+      <tr class="group"><th colspan="4" scope="rowgroup">Measure 2</th></tr>
+      <tr><th scope="row">Difference in reaction time between two conditions, on two occasions: SNARC, flanker and Stroop (Hedge et al., 2018)</th><td class="num"><button type="button" class="pick" data-set="a2=0.22">0.22</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.40">0.40</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.60">0.60</button></td></tr>
+    </tbody>
+  </table></details>
+  <details class="a-typical more tests" hidden><summary>Examples for <i>α</i> = 0.05 (Ioannidis, 2005)</summary><table class="typical study">
+    <thead><tr><td></td><th scope="col" class="num">Power</th><th scope="col" class="num"><i>π</i></th><th scope="col" class="num"><i>u</i></th><th scope="col" class="num">Share true</th><td></td></tr></thead>
+    <tbody>
+      <tr><th scope="row">Randomized controlled trial, adequate power</th><td class="num">0.80</td><td class="num">0.50</td><td class="num">0.10</td><td class="num">0.85</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.50;bu=0.10;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Meta-analysis of good randomized controlled trials</th><td class="num">0.95</td><td class="num">0.667</td><td class="num">0.30</td><td class="num">0.85</td><td class="num"><button type="button" class="pick" data-set="po=0.95;pi=0.667;bu=0.30;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Meta-analysis of small, inconclusive studies</th><td class="num">0.80</td><td class="num">0.25</td><td class="num">0.40</td><td class="num">0.41</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.25;bu=0.40;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Small randomized controlled trial, performed well</th><td class="num">0.20</td><td class="num">0.167</td><td class="num">0.20</td><td class="num">0.23</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.167;bu=0.20;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Small randomized controlled trial, performed poorly</th><td class="num">0.20</td><td class="num">0.167</td><td class="num">0.80</td><td class="num">0.17</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.167;bu=0.80;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Exploratory epidemiological study, adequate power</th><td class="num">0.80</td><td class="num">0.0909</td><td class="num">0.30</td><td class="num">0.20</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.0909;bu=0.30;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Exploratory epidemiological study, low power</th><td class="num">0.20</td><td class="num">0.0909</td><td class="num">0.30</td><td class="num">0.12</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.0909;bu=0.30;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Search among very many associations</th><td class="num">0.20</td><td class="num">0.001</td><td class="num">0.80</td><td class="num">0.0010</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.001;bu=0.80;sig=0.05">Fill in</button></td></tr>
+      <tr><th scope="row">Search among very many associations, with less bias</th><td class="num">0.20</td><td class="num">0.001</td><td class="num">0.20</td><td class="num">0.0015</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.001;bu=0.20;sig=0.05">Fill in</button></td></tr>
+    </tbody>
+  </table></details>
   </div>
   </section>
 
   </div>
 
   <div class="col">
-  <section id="plan" class="a-figure pw" hidden>
-    <h2 class="example-heading"><span>Minimum for <span class="target"></span>% power</span><button class="small" type="button" id="check-target" hidden>Use minimum</button></h2>
+  <section class="a-figure answer ci touch cmp tr int att ppv" id="answer" hidden>
+    <h2>Answer</h2>
+    <div class="in">
+      <div class="part one ci" hidden><table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="level"></span>% confidence interval for <i>r</i><sub>pop</sub></th><td class="num" id="lower"></td><td class="num" id="upper"></td></tr>
+      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i></th><td class="num" id="f-lower"></td><td class="num" id="f-upper"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part one ci" hidden><table class="result">
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row">Two-sided <i>p</i>-value, compared with the reference correlation</th><td class="num wide" id="p-one"></td></tr>
+      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat-one"></span></th><td class="num wide" id="p-one-fisher"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part two ci" hidden><table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr class="main"><th scope="row"><span class="level"></span>% confidence interval for <i>r</i><sub>pop,1</sub></th><td class="num" id="l1"></td><td class="num" id="u1"></td></tr>
+      <tr class="main"><th scope="row"><span class="level"></span>% confidence interval for <i>r</i><sub>pop,2</sub></th><td class="num" id="l2"></td><td class="num" id="u2"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part two ci" hidden><table class="result">
+    <tbody>
+      <tr><th scope="row">Observed difference <i>r</i><sub>1</sub> − <i>r</i><sub>2</sub></th><td class="num wide" id="raw"></td></tr>
+      <tr><th scope="row">Observed scaled difference</th><td class="num wide" id="scaled"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row">Exact two-sided <i>p</i>-value</th><td class="num wide" id="p"></td></tr>
+      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat"></span></th><td class="num wide" id="p-fisher"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part mean ci" hidden><p class="over">Effect size, with the <span class="level"></span>% confidence interval for the population value</p><table class="result effects errors sizes"><thead><tr><td></td><th scope="col" class="num">Observed</th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead><tbody aria-live="polite"><tr class="byraw" hidden><th scope="row">Difference between the means</th><td class="num" id="d-raw"></td><td class="num need-num" id="dl"></td><td class="num need-num" id="du"></td></tr><tr><th scope="row">Cohen’s <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span></th><td class="num" id="es-d"></td><td class="num need-num" id="e-lower"></td><td class="num need-num" id="e-upper"></td></tr><tr><th scope="row">Hedges’ <span class="between"><i>g</i></span><span class="within" hidden><i>g<sub>z</sub></i></span>, corrected for bias</th><td class="num" id="es-g"></td><td class="num need-num"></td><td class="num need-num"></td></tr><tr><th scope="row"><span class="between">Probability that a person in group 1 scores higher than a person in group 2</span><span class="within" hidden>Probability that a person scores higher in condition 1 than in condition 2</span></th><td class="num" id="es-c"></td><td class="num need-num" id="es-cl"></td><td class="num need-num" id="es-cu"></td></tr><tr class="byraw" hidden><th scope="row">Mean of <span class="between">group</span><span class="within" hidden>condition</span> 1</th><td class="num"></td><td class="num need-num" id="ml1"></td><td class="num need-num" id="mu1"></td></tr><tr class="byraw" hidden><th scope="row">Mean of <span class="between">group</span><span class="within" hidden>condition</span> 2</th><td class="num"></td><td class="num need-num" id="ml2"></td><td class="num need-num" id="mu2"></td></tr></tbody></table></div>
+      <div class="part mean ci byraw" hidden><table class="result">
+    <tbody>
+      <tr><th scope="row"><i>t</i>, with <span id="d-df"></span> degrees of freedom</th><td class="num wide" id="d-t"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row">Two-sided <i>p</i>-value, compared with the reference difference</th><td class="num wide" id="d-p"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part mean ci byd" hidden><table class="result">
+    <tbody>
+      <tr><th scope="row"><i>t</i>, with <span id="e-df"></span> degrees of freedom</th><td class="num wide" id="e-t"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row">Two-sided <i>p</i>-value, compared with the reference <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span></th><td class="num wide" id="e-p"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part mean touch" hidden><table class="result"><tbody>
+    <tr class="main" aria-live="polite"><th scope="row">Median <i>p</i>-value</th><td class="num range" id="median"></td></tr>
+    <tr><th scope="row">2.5th to 97.5th percentile</th><td class="num range" id="range"></td></tr>
+  </tbody></table></div>
+      <div class="part cmp" hidden><table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Participants</th><th scope="col" class="num">Power</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Between-subjects</th><td class="num" id="c-total-b"></td><td class="num" id="c-between"></td></tr>
+      <tr><th scope="row">Within-subjects</th><td class="num" id="c-total-w"></td><td class="num" id="c-within"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row" colspan="2">Difference in power (percentage points)</th><td class="num" id="c-diff"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part cmp" hidden><table class="result">
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>r</i><sub>pop</sub> with equal power in both designs</th><td class="num wide" id="c-equal"></td></tr></tbody>
+  </table></div>
+      <div class="part tr" hidden><table class="result">
+    <tbody>
+      <tr class="group"><th colspan="2" scope="rowgroup">Combination with the least total time</th></tr>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="within">Trials per condition <i>m</i></span><span class="between" hidden>Trials per participant <i>m</i></span></th><td class="num wide" id="tr-m"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="within">Participants <i>n</i></span><span class="between" hidden>Participants per group <i>n</i></span></th><td class="num wide" id="tr-n"></td></tr>
+      <tr><th scope="row">Total time (hours)</th><td class="num wide" id="tr-h"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part anova ci" hidden><table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody><tr class="main" aria-live="polite"><th scope="row"><span class="level"></span>% confidence interval for the population partial <i>η</i><sup>2</sup></th><td class="num" id="fe-lower"></td><td class="num" id="fe-upper"></td></tr></tbody>
+  </table></div>
+      <div class="part anova ci" hidden><table class="result">
+    <tbody>
+      <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="fp-df"></td></tr>
+      <tr><th scope="row">Observed partial <i>η</i><sup>2</sup></th><td class="num wide" id="fp-eta"></td></tr>
+      <tr class="main" aria-live="polite"><th scope="row">Exact <i>p</i>-value</th><td class="num wide" id="fp-p"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part anova int" hidden><table class="result effects">
+    <thead><tr><td></td><th scope="col" class="num">Difference</th><th scope="col" class="num">Power for <span class="nb"><i>n</i> = <span id="int-n"></span></span></th><th scope="col" class="num"><i>n</i> for <span class="nb"><span class="target"></span>% power</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Main effect A</th><td class="num" id="int-dA"></td><td class="num" id="int-pA"></td><td class="num need-num" id="int-nA"></td></tr>
+      <tr><th scope="row">Main effect B</th><td class="num" id="int-dB"></td><td class="num" id="int-pB"></td><td class="num need-num" id="int-nB"></td></tr>
+      <tr><th scope="row">Interaction <span class="nb">A × B</span></th><td class="num" id="int-dAB"></td><td class="num" id="int-pAB"></td><td class="num need-num" id="int-nAB"></td></tr>
+    </tbody>
+  </table><p class="groups mixed">Total number of participants: <span class="groups">4</span><span class="mixed" hidden>2</span><i>n</i> = <span id="int-t"></span> for <i>n</i> = <span id="int-n2"></span>.</p></div>
+      <div class="part slopes ci" hidden><table class="result pairs">
+    <thead><tr><td></td><th scope="col" class="num wide">Observed regression coefficient</th><th scope="col" class="num wide">Two-sided <i>p</i>-value, compared with 0</th></tr></thead>
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row"><i>b</i><sub>1</sub></th><td class="num wide" id="fit-b0"></td><td class="num wide" id="fit-p0"></td></tr>
+      <tr class="main"><th scope="row"><i>b</i><sub>2</sub></th><td class="num wide" id="fit-b1"></td><td class="num wide" id="fit-p1"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part slopes ci" hidden><p id="observed-overlap" class="result"></p></div>
+      <div class="part slopes ci" hidden><p class="over"><span class="level"></span>% confidence intervals for the population partial correlations</p><table class="result effects">
+    <thead><tr><td></td><th scope="col" class="num">Observed partial correlation</th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Predictor 1</th><td class="num" id="fit-q0"></td><td class="num need-num" id="fit-l0"></td><td class="num need-num" id="fit-u0"></td></tr>
+      <tr><th scope="row">Predictor 2</th><td class="num" id="fit-q1"></td><td class="num need-num" id="fit-l1"></td><td class="num need-num" id="fit-u1"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part slopes ci" hidden><details id="pair-ci" class="more"><summary>Confidence intervals of the three correlations</summary><table class="result">
+        <thead><tr><th scope="col">Variables</th><th scope="col" class="num">Observed <i>r</i></th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Predictors 1 and 2</th><td class="num" id="pair-r0"></td><td class="num need-num" id="pair-l0"></td><td class="num need-num" id="pair-u0"></td></tr>
+          <tr><th scope="row">Predictor 1 and outcome</th><td class="num" id="pair-r1"></td><td class="num need-num" id="pair-l1"></td><td class="num need-num" id="pair-u1"></td></tr>
+          <tr><th scope="row">Predictor 2 and outcome</th><td class="num" id="pair-r2"></td><td class="num need-num" id="pair-l2"></td><td class="num need-num" id="pair-u2"></td></tr>
+        </tbody>
+      </table></details></div>
+      <div class="part rel ci" hidden><table class="result">
+    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
+    <tbody>
+      <tr class="main" aria-live="polite"><th scope="row"><span class="al"><span class="level"></span>% confidence interval for the population alpha</span><span class="icc3" hidden><span class="level"></span>% confidence interval for the population ICC(3,1), one rater</span><span class="icc1" hidden><span class="level"></span>% confidence interval for the population ICC(1,1), one rater</span></th><td class="num" id="rc-lower"></td><td class="num" id="rc-upper"></td></tr>
+      <tr class="icc3 icc1" hidden><th scope="row"><span class="icc3">Population ICC(3,<i>k</i>)</span><span class="icc1" hidden>Population ICC(1,<i>k</i>)</span>, mean of <span class="nb"><i>k</i> = <span id="rc-k"></span></span> raters</th><td class="num" id="rk-lower"></td><td class="num" id="rk-upper"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part rel ci" hidden><table class="result">
+    <tbody><tr class="main" aria-live="polite"><th scope="row">Two-sided <i>p</i>-value, compared with the reference <span class="al">alpha</span><span class="icc3 icc1" hidden>ICC</span></th><td class="num wide" id="rp-p"></td></tr></tbody>
+  </table></div>
+      <div class="part measures" hidden><table class="result effects errors">
+    <thead><tr><td></td><th scope="col" class="num"><i>r</i><sub>pop</sub></th><th scope="col" class="num">Power for <span class="nb"><i>N</i> = <span id="at-n"></span></span></th><th scope="col" class="num"><i>N</i> for <span class="nb"><span class="target"></span>% power</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Without measurement error</th><td class="num" id="at-r0"></td><td class="num" id="at-p0"></td><td class="num need-num" id="at-n0"></td></tr>
+      <tr><th scope="row">With measurement error</th><td class="num" id="at-r1"></td><td class="num" id="at-p1"></td><td class="num need-num" id="at-n1"></td></tr>
+    </tbody>
+  </table></div>
+      <div class="part tests" hidden><table class="result">
+    <tbody><tr class="main" aria-live="polite"><th scope="row">Share of significant findings that are true</th><td class="num wide" id="po-share"></td></tr></tbody>
+  </table></div>
+      <details class="more" id="report"><summary>How do I report this result?</summary><p id="report-text" class="result"></p></details>
+    </div>
+  </section>
+  <section id="plan" class="a-figure answer pw" hidden>
+    <h2 class="example-heading"><span>Answer</span><button class="small" type="button" id="check-target" hidden>Use minimum</button></h2>
     <div class="in">
       <p id="plan-error" role="alert"></p>
       <div id="plan-result" aria-live="polite" aria-atomic="true">
+        <p id="plan-name">Minimum for <span class="target"></span>% power</p>
         <div id="plan-answer"></div>
         <div id="check-result"></div>
+        <p id="assumed-overlap" class="result" hidden></p>
         <table class="effects" id="slope-table" hidden>
           <thead><tr><th scope="col">Predictor</th><th scope="col" class="num">Coefficient</th><th scope="col" class="num">Partial <i>r</i></th><th scope="col" class="num">Required <i>n</i></th></tr></thead>
           <tbody>
@@ -824,134 +1071,75 @@
   </section>
 
   <section class="a-figure one ci">
-  <h2><span class="level"></span>% confidence interval for the population correlation <i>r</i><sub>pop</sub></h2>
+  <h2>Graph of the confidence interval</h2>
   <div class="in">
   <svg id="plot" class="result" role="img" aria-labelledby="caption"></svg>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody>
-      <tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num" id="lower"></td><td class="num" id="upper"></td></tr>
-      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i></th><td class="num" id="f-lower"></td><td class="num" id="f-upper"></td></tr>
-    </tbody>
-  </table>
   <p id="caption" class="result"></p>
   </div>
   </section>
 
   <section class="a-figure one ci">
-  <h2>Two-sided <i>p</i>-value, compared with the reference correlation</h2>
+  <h2>Graph of the <i>p</i>-value</h2>
   <div class="in">
   <svg id="plot-ref" class="result" role="img" aria-labelledby="caption-ref"></svg>
-  <table class="result">
-    <tbody>
-      <tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num wide" id="p-one"></td></tr>
-      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat-one"></span></th><td class="num wide" id="p-one-fisher"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-ref" class="result"></p>
   </div>
   </section>
 
   <section class="a-figure two ci" hidden>
-  <h2>Exact <span class="level"></span>% confidence intervals for the population correlations</h2>
+  <h2>Graph of the confidence intervals</h2>
   <div class="in">
   <svg id="plot-1" class="result" role="img" aria-labelledby="caption-r"></svg>
   <div class="next"><svg id="plot-2" class="result" role="img" aria-labelledby="caption-r"></svg></div>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody>
-      <tr class="main"><th scope="row"><i>r</i><sub>pop,1</sub></th><td class="num" id="l1"></td><td class="num" id="u1"></td></tr>
-      <tr class="main"><th scope="row"><i>r</i><sub>pop,2</sub></th><td class="num" id="l2"></td><td class="num" id="u2"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-r" class="result"></p>
   </div>
   </section>
 
   <section class="a-figure two ci" hidden>
-  <h2>Difference between the correlations</h2>
+  <h2>Graph of the difference between the correlations</h2>
   <div class="in">
   <svg id="plot-d" class="result" role="img" aria-labelledby="caption-d"></svg>
-  <table class="result">
-    <tbody>
-      <tr><th scope="row">Observed difference <i>r</i><sub>1</sub> − <i>r</i><sub>2</sub></th><td class="num wide" id="raw"></td></tr>
-      <tr><th scope="row">Observed scaled difference</th><td class="num wide" id="scaled"></td></tr>
-      <tr class="main" aria-live="polite"><th scope="row">Exact two-sided <i>p</i>-value</th><td class="num wide" id="p"></td></tr>
-      <tr class="approx"><th scope="row">Approximation: Fisher <i>z</i><span id="stat"></span></th><td class="num wide" id="p-fisher"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-d" class="result"></p>
   </div>
   </section>
 
   <section class="a-figure mean ci byraw" hidden>
-  <h2><span class="level"></span>% confidence intervals for the population means</h2>
+  <h2>Graph of the means</h2>
   <div class="in">
   <svg id="plot-m1" class="result" role="img" aria-labelledby="caption-m"></svg>
   <div class="next"><svg id="plot-m2" class="result" role="img" aria-labelledby="caption-m"></svg></div>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody>
-      <tr class="main"><th scope="row"><i>M</i><sub>pop,1</sub></th><td class="num" id="ml1"></td><td class="num" id="mu1"></td></tr>
-      <tr class="main"><th scope="row"><i>M</i><sub>pop,2</sub></th><td class="num" id="ml2"></td><td class="num" id="mu2"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-m" class="result">Student’s <i>t</i> distributions around the limits of both confidence intervals, scaled with the observed standard errors. Each shaded area is <span class="tail"></span>%.</p>
   </div>
   </section>
 
   <section class="a-figure mean ci byraw" hidden>
-  <h2><span class="level"></span>% confidence interval for the difference between the population means</h2>
+  <h2>Graph of the difference between the means</h2>
   <div class="in">
   <svg id="plot-dc" class="result" role="img" aria-labelledby="caption-dc"></svg>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>M</i><sub>pop,1</sub> − <i>M</i><sub>pop,2</sub></th><td class="num" id="dl"></td><td class="num" id="du"></td></tr></tbody>
-  </table>
   <p id="caption-dc" class="result">Student’s <i>t</i> distributions around the limits of the confidence interval, scaled with the observed standard error. Each shaded area is <span class="tail"></span>%.</p>
   </div>
   </section>
 
   <section class="a-figure mean ci" hidden>
-  <h2><span class="level"></span>% confidence interval for the population Cohen’s <span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span></h2>
+  <h2>Graph of Cohen’s <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span></h2>
   <div class="in">
   <svg id="plot-e" class="result" role="img" aria-labelledby="caption-e"></svg>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody><tr class="main" aria-live="polite"><th scope="row"><span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span></th><td class="num" id="e-lower"></td><td class="num" id="e-upper"></td></tr></tbody>
-  </table>
   <p id="caption-e" class="result">Exact distributions of <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span> if <span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span> equals a limit of the confidence interval. Each shaded area is <span class="tail"></span>%.</p>
   </div>
   </section>
 
   <section class="a-figure mean ci byraw" hidden>
-  <h2>Two-sided <i>p</i>-value, compared with the reference difference</h2>
+  <h2>Graph of the <i>p</i>-value</h2>
   <div class="in">
   <svg id="plot-dp" class="result" role="img" aria-labelledby="caption-dp"></svg>
-  <table class="result">
-    <tbody>
-      <tr><th scope="row">Observed difference <i>M</i><sub>1</sub> − <i>M</i><sub>2</sub></th><td class="num wide" id="d-raw"></td></tr>
-      <tr><th scope="row">Observed Cohen’s <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span></th><td class="num wide" id="d-size"></td></tr>
-      <tr><th scope="row"><i>t</i></th><td class="num wide" id="d-t"></td></tr>
-      <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="d-df"></td></tr>
-      <tr class="main" aria-live="polite"><th scope="row"><i>p</i>-value</th><td class="num wide" id="d-p"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-dp" class="result">Student’s <i>t</i> distribution around the reference difference, scaled with the observed standard error. The shaded area is the <i>p</i>-value.</p>
   </div>
   </section>
 
   <section class="a-figure mean ci byd" hidden>
-  <h2>Two-sided <i>p</i>-value, compared with the reference <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span></h2>
+  <h2>Graph of the <i>p</i>-value</h2>
   <div class="in">
   <svg id="plot-ep" class="result" role="img" aria-labelledby="caption-ep"></svg>
-  <table class="result">
-    <tbody>
-      <tr><th scope="row"><i>t</i></th><td class="num wide" id="e-t"></td></tr>
-      <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="e-df"></td></tr>
-      <tr class="main" aria-live="polite"><th scope="row"><i>p</i>-value</th><td class="num wide" id="e-p"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-ep" class="result">Exact distribution of <span class="between"><i>d</i></span><span class="within" hidden><i>d<sub>z</sub></i></span> if <span class="between"><i>d</i><sub>pop</sub></span><span class="within" hidden><i>d</i><sub><i>z</i>,pop</sub></span> equals the reference. The shaded area is the <i>p</i>-value.</p>
   </div>
   </section>
@@ -980,16 +1168,12 @@
   </section>
 
   <section class="a-figure mean touch" hidden>
-  <h2><i>p</i>-value if the two <span class="level"></span>% confidence intervals touch</h2>
+  <h2>Graph of the <i>p</i>-value</h2>
   <div class="in">
   <svg id="picture" class="result" role="img" aria-label="Two confidence intervals that touch"></svg>
   </div>
   <div class="in">
   <svg id="plot-t" class="result" role="img" aria-labelledby="caption-t"></svg>
-  <table class="result"><tbody>
-    <tr class="main" aria-live="polite"><th scope="row">Median <i>p</i>-value</th><td class="num range" id="median"></td></tr>
-    <tr><th scope="row">2.5th to 97.5th percentile</th><td class="num range" id="range"></td></tr>
-  </tbody></table>
   <p id="caption-t" class="result">Exact distribution of the <i>p</i>-value among experiments in which the two intervals touch. The height shows how often <i>p</i>-values of that size occur.</p>
   <p class="between">The <i>p</i>-value differs between experiments because the two sample SDs differ by chance.</p>
   <p class="within">The <i>p</i>-value differs between experiments because the sample correlation and the sample SDs differ by chance. It depends strongly on the correlation between the two measurements, which the intervals do not show. If the correlation is unknown, only <span class="nb"><i>p</i> ≤ <span id="touch-alpha"></span></span> is certain.</p>
@@ -1000,14 +1184,6 @@
   <h2>Power for different numbers of participants</h2>
   <div class="in">
   <svg id="plot-cn" class="result" role="img" aria-label="Power of both designs for 2 to 10,000 participants per condition"></svg>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Participants</th><th scope="col" class="num">Power</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Between-subjects</th><td class="num" id="c-total-b"></td><td class="num" id="c-between"></td></tr>
-      <tr><th scope="row">Within-subjects</th><td class="num" id="c-total-w"></td><td class="num" id="c-within"></td></tr>
-      <tr class="main" aria-live="polite"><th scope="row" colspan="2">Difference in power (percentage points)</th><td class="num" id="c-diff"></td></tr>
-    </tbody>
-  </table>
   </div>
   </section>
 
@@ -1015,9 +1191,6 @@
   <h2>Power for different population correlations</h2>
   <div class="in">
   <svg id="plot-cr" class="result" role="img" aria-label="Power of both designs for population correlations from -1 to 1"></svg>
-  <table class="result">
-    <tbody><tr class="main" aria-live="polite"><th scope="row"><i>r</i><sub>pop</sub> with equal power in both designs</th><td class="num wide" id="c-equal"></td></tr></tbody>
-  </table>
   </div>
   </section>
 
@@ -1030,28 +1203,17 @@
   </section>
 
   <section class="a-figure anova ci" hidden>
-  <h2>Exact <span class="level"></span>% confidence interval for the population partial <i>η</i><sup>2</sup></h2>
+  <h2>Graph of the confidence interval</h2>
   <div class="in">
   <svg id="plot-fe" class="result" role="img" aria-labelledby="caption-fe"></svg>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody><tr class="main" aria-live="polite"><th scope="row">Population partial <i>η</i><sup>2</sup></th><td class="num" id="fe-lower"></td><td class="num" id="fe-upper"></td></tr></tbody>
-  </table>
   <p id="caption-fe" class="result"></p>
   </div>
   </section>
 
   <section class="a-figure anova ci" hidden>
-  <h2><i>p</i>-value</h2>
+  <h2>Graph of the <i>p</i>-value</h2>
   <div class="in">
   <svg id="plot-fp" class="result" role="img" aria-labelledby="caption-fp"></svg>
-  <table class="result">
-    <tbody>
-      <tr><th scope="row">Degrees of freedom</th><td class="num wide" id="fp-df"></td></tr>
-      <tr><th scope="row">Observed partial <i>η</i><sup>2</sup></th><td class="num wide" id="fp-eta"></td></tr>
-      <tr class="main" aria-live="polite"><th scope="row">Exact <i>p</i>-value</th><td class="num wide" id="fp-p"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-fp" class="result"></p>
   </div>
   </section>
@@ -1067,15 +1229,6 @@
   <h2>Power for the main effects A and B, and the interaction A × B</h2>
   <div class="in">
   <svg id="plot-ip" class="result" role="img" aria-label="Power for both main effects and the interaction, for each number of participants"></svg>
-  <table class="result effects">
-    <thead><tr><td></td><th scope="col" class="num">Difference</th><th scope="col" class="num">Power for <span class="nb"><i>n</i> = <span id="int-n"></span></span></th><th scope="col" class="num"><i>n</i> for <span class="nb"><span class="target"></span>% power</span></th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Main effect A</th><td class="num" id="int-dA"></td><td class="num" id="int-pA"></td><td class="num need-num" id="int-nA"></td></tr>
-      <tr><th scope="row">Main effect B</th><td class="num" id="int-dB"></td><td class="num" id="int-pB"></td><td class="num need-num" id="int-nB"></td></tr>
-      <tr><th scope="row">Interaction <span class="nb">A × B</span></th><td class="num" id="int-dAB"></td><td class="num" id="int-pAB"></td><td class="num need-num" id="int-nAB"></td></tr>
-    </tbody>
-  </table>
-  <p class="groups mixed">Total number of participants: <span class="groups">4</span><span class="mixed" hidden>2</span><i>n</i> = <span id="int-t"></span> for <i>n</i> = <span id="int-n2"></span>.</p>
   </div>
   </section>
 
@@ -1083,14 +1236,6 @@
   <h2>Participants and trials for <span class="target"></span>% power</h2>
   <div class="in">
   <svg id="plot-tn" class="result" role="img" aria-label="Required number of participants for each number of trials"></svg>
-  <table class="result">
-    <tbody>
-      <tr class="group"><th colspan="2" scope="rowgroup">Combination with the least total time</th></tr>
-      <tr class="main" aria-live="polite"><th scope="row"><span class="within">Trials per condition <i>m</i></span><span class="between" hidden>Trials per participant <i>m</i></span></th><td class="num wide" id="tr-m"></td></tr>
-      <tr class="main" aria-live="polite"><th scope="row"><span class="within">Participants <i>n</i></span><span class="between" hidden>Participants per group <i>n</i></span></th><td class="num wide" id="tr-n"></td></tr>
-      <tr><th scope="row">Total time (hours)</th><td class="num wide" id="tr-h"></td></tr>
-    </tbody>
-  </table>
   </div>
   </section>
 
@@ -1102,19 +1247,12 @@
   </section>
 
   <section class="a-figure slopes ci" hidden>
-  <h2 class="example-heading">Fitted regression plane and coefficients<button class="small" type="button" id="fit-shuffle" aria-controls="plot-3d" title="Draw new example scores with the same three correlations">Shuffle</button></h2>
+  <h2 class="example-heading">Graph of the regression plane<button class="small" type="button" id="fit-shuffle" aria-controls="plot-3d" title="Draw new example scores with the same three correlations">Shuffle</button></h2>
   <div class="in">
   <div class="observation-plot">
   <canvas class="result" id="plot-3d-points" aria-hidden="true" hidden></canvas>
   <svg id="plot-3d" class="result" role="img" tabindex="0" aria-label="Three-dimensional graph of predictor 1, predictor 2 and the outcome, with example data and the fitted regression plane. The arrow keys turn the graph."></svg>
   </div>
-  <table class="result pairs">
-    <thead><tr><td></td><th scope="col" class="num wide">Observed regression coefficient</th><th scope="col" class="num wide">Two-sided <i>p</i>-value, compared with 0</th></tr></thead>
-    <tbody>
-      <tr class="main" aria-live="polite"><th scope="row"><i>b</i><sub>1</sub></th><td class="num wide" id="fit-b0"></td><td class="num wide" id="fit-p0"></td></tr>
-      <tr class="main"><th scope="row"><i>b</i><sub>2</sub></th><td class="num wide" id="fit-b1"></td><td class="num wide" id="fit-p1"></td></tr>
-    </tbody>
-  </table>
   <p class="result">The <span id="fit-m"></span> black points are constructed to match the observed correlations. The gray points show the same participants’ scores on the predictors. Drag the graph to turn it.<span id="fit-limit"></span></p>
   <div class="sample-actions">
     <button class="small" type="button" id="fit-csv">Save CSV</button>
@@ -1122,72 +1260,43 @@
   </div>
   </section>
 
-  <section class="a-figure slopes ci" id="pair-ci" hidden>
-    <h2>Exact <span class="level"></span>% confidence intervals for the population correlations</h2>
-    <div class="in">
-      <table class="result">
-        <thead><tr><th scope="col">Variables</th><th scope="col" class="num">Observed <i>r</i></th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Predictors 1 and 2</th><td class="num" id="pair-r0"></td><td class="num need-num" id="pair-l0"></td><td class="num need-num" id="pair-u0"></td></tr>
-          <tr><th scope="row">Predictor 1 and outcome</th><td class="num" id="pair-r1"></td><td class="num need-num" id="pair-l1"></td><td class="num need-num" id="pair-u1"></td></tr>
-          <tr><th scope="row">Predictor 2 and outcome</th><td class="num" id="pair-r2"></td><td class="num need-num" id="pair-l2"></td><td class="num need-num" id="pair-u2"></td></tr>
-        </tbody>
-      </table>
-      <p>Each interval applies to one pair of variables. Keep the observed correlations fixed and change the sample size from 100 to 10. The first interval shows how precisely the correlation between predictors was estimated.</p>
-    </div>
-  </section>
 
   <section class="a-figure slopes ci" hidden>
-  <h2>Exact <span class="level"></span>% confidence intervals for the population partial correlations</h2>
+  <h2>Graph of the partial correlations</h2>
   <div class="in">
   <svg id="plot-q0" class="result" role="img" aria-labelledby="caption-q"></svg>
   <div class="next"><svg id="plot-q1" class="result" role="img" aria-labelledby="caption-q"></svg></div>
-  <table class="result effects">
-    <thead><tr><td></td><th scope="col" class="num">Observed partial correlation</th><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Predictor 1</th><td class="num" id="fit-q0"></td><td class="num need-num" id="fit-l0"></td><td class="num need-num" id="fit-u0"></td></tr>
-      <tr><th scope="row">Predictor 2</th><td class="num" id="fit-q1"></td><td class="num need-num" id="fit-l1"></td><td class="num need-num" id="fit-u1"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-q" class="result"></p>
   </div>
   </section>
 
   <section class="a-figure rel ci" hidden>
-  <h2>Exact <span class="level"></span>% confidence interval for the population <span class="al">alpha</span><span class="icc3 icc1" hidden>ICC</span></h2>
+  <h2>Graph of the confidence interval</h2>
   <div class="in">
   <svg id="plot-rc" class="result" role="img" aria-labelledby="caption-rc"></svg>
-  <table class="result">
-    <thead><tr><td></td><th scope="col" class="num">Lower</th><th scope="col" class="num">Upper</th></tr></thead>
-    <tbody>
-      <tr class="main" aria-live="polite"><th scope="row"><span class="al">Population alpha</span><span class="icc3" hidden>Population ICC(3,1), one rater</span><span class="icc1" hidden>Population ICC(1,1), one rater</span></th><td class="num" id="rc-lower"></td><td class="num" id="rc-upper"></td></tr>
-      <tr class="icc3 icc1" hidden><th scope="row"><span class="icc3">Population ICC(3,<i>k</i>)</span><span class="icc1" hidden>Population ICC(1,<i>k</i>)</span>, mean of <span class="nb"><i>k</i> = <span id="rc-k"></span></span> raters</th><td class="num" id="rk-lower"></td><td class="num" id="rk-upper"></td></tr>
-    </tbody>
-  </table>
   <p id="caption-rc" class="result"></p>
   </div>
   </section>
 
   <section class="a-figure rel ci" hidden>
-  <h2>Two-sided <i>p</i>-value, compared with the reference <span class="al">alpha</span><span class="icc3 icc1" hidden>ICC</span></h2>
+  <h2>Graph of the <i>p</i>-value</h2>
   <div class="in">
   <svg id="plot-rp" class="result" role="img" aria-labelledby="caption-rp"></svg>
-  <table class="result">
-    <tbody><tr class="main" aria-live="polite"><th scope="row">Exact</th><td class="num wide" id="rp-p"></td></tr></tbody>
-  </table>
   <p id="caption-rp" class="result"></p>
   </div>
   </section>
 
-  <section class="a-figure sb" id="sb-answer" hidden>
-    <h2 id="sb-question">Spearman–Brown</h2>
+  <section class="a-figure answer sb" id="sb-answer" hidden>
+    <h2>Answer</h2>
     <div class="in">
+      <p id="sb-question"></p>
       <p role="alert" id="sb-warning" hidden></p>
       <div id="sb-output" aria-live="polite" aria-atomic="true">
         <div class="sb-head"><div id="sb-min"></div>
     <button class="small" type="button" id="sb-apply">Use minimum</button>
         </div>
         <p id="sb-context"></p>
+        <p id="rank-model" class="result judges" hidden></p>
         <dl id="sb-bounds"></dl>
       </div>
     </div>
@@ -1229,13 +1338,6 @@
   <h2>Power with and without measurement error</h2>
   <div class="in">
   <svg id="plot-at" class="result" role="img" aria-label="Power for each sample size, with and without measurement error"></svg>
-  <table class="result effects errors">
-    <thead><tr><td></td><th scope="col" class="num"><i>r</i><sub>pop</sub></th><th scope="col" class="num">Power for <span class="nb"><i>N</i> = <span id="at-n"></span></span></th><th scope="col" class="num"><i>N</i> for <span class="nb"><span class="target"></span>% power</span></th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Without measurement error</th><td class="num" id="at-r0"></td><td class="num" id="at-p0"></td><td class="num need-num" id="at-n0"></td></tr>
-      <tr><th scope="row">With measurement error</th><td class="num" id="at-r1"></td><td class="num" id="at-p1"></td><td class="num need-num" id="at-n1"></td></tr>
-    </tbody>
-  </table>
   </div>
   </section>
 
@@ -1253,9 +1355,6 @@
   <h2>Expected outcomes of 1,000 tested hypotheses</h2>
   <div class="in">
   <svg id="plot-pie" class="result" role="img" aria-label="Expected numbers of true positives, false positives, true negatives and false negatives"></svg>
-  <table class="result">
-    <tbody><tr class="main" aria-live="polite"><th scope="row">Share of significant findings that are true</th><td class="num wide" id="po-share"></td></tr></tbody>
-  </table>
   </div>
   </section>
 
@@ -1266,135 +1365,6 @@
   </div>
   </section>
 
-  <section class="a-typical anova pw" hidden>
-  <h2>Typical values of <i>f</i><sub>pop</sub></h2>
-  <div class="in">
-  <table class="typical">
-    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Conventions for a small, medium and large effect (Cohen, 1988)</th><td class="num"><button type="button" class="pick" data-set="pf=0.10">0.10</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.25">0.25</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.40">0.40</button></td></tr>
-      <tr><th scope="row">Two levels, social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pf=0.08">0.08</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.18">0.18</button></td><td class="num"><button type="button" class="pick" data-set="pf=0.33">0.33</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical one pw" hidden>
-  <h2>Typical values of <i>r</i><sub>pop</sub></h2>
-  <div class="in">
-  <table class="typical">
-    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th><td class="num"><button type="button" class="pick" data-set="pr=0.15">0.15</button></td><td class="num"></td><td class="num"><button type="button" class="pick" data-set="pr=0.50">0.50</button></td></tr>
-      <tr><th scope="row">An item, a facet and a domain of a questionnaire, on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="pr=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.88">0.88</button></td></tr>
-      <tr><th scope="row">Self-report and behavior (Dang et al., 2020)</th><td class="num">0</td><td class="num"></td><td class="num"><button type="button" class="pick" data-set="pr=0.20">0.20</button></td></tr>
-      <tr><th scope="row">Individual differences in general (Gignac &amp; Szodorai, 2016)</th><td class="num"><button type="button" class="pick" data-set="pr=0.11">0.11</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.19">0.19</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.29">0.29</button></td></tr>
-      <tr><th scope="row">Social psychology in general (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pr=0.12">0.12</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.24">0.24</button></td><td class="num"><button type="button" class="pick" data-set="pr=0.41">0.41</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical between pw" id="typical-d-b" hidden>
-  <h2>Typical values of <i>d</i><sub>pop</sub></h2>
-  <div class="in">
-  <table class="typical">
-    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
-      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
-      <tr><th scope="row">Preregistered studies in psychology (Schäfer &amp; Schwarz, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.08">0.08</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.24">0.24</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.63">0.63</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical within pw" id="typical-d-w" hidden>
-  <h2>Typical values of <i>d</i><sub>pop</sub></h2>
-  <div class="in">
-  <table class="typical">
-    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
-      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical cmp" hidden>
-  <h2>Typical values of <i>d</i><sub>pop</sub></h2>
-  <div class="in">
-  <table class="typical">
-    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Social psychology (Lovakov &amp; Agadullina, 2021)</th><td class="num"><button type="button" class="pick" data-set="pd=0.15">0.15</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.36">0.36</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.65">0.65</button></td></tr>
-      <tr><th scope="row">Gerontology (Brydges, 2019)</th><td class="num"><button type="button" class="pick" data-set="pd=0.16">0.16</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.38">0.38</button></td><td class="num"><button type="button" class="pick" data-set="pd=0.76">0.76</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical within tr" hidden>
-  <h2>Typical values</h2>
-  <div class="in">
-  <table class="typical">
-    <thead><tr><td></td><th scope="col" class="num"><i>Δ</i></th><th scope="col" class="num"><i>τ</i></th><th scope="col" class="num"><i>σ</i></th><td></td></tr></thead>
-    <tbody>
-      <tr class="group"><th colspan="5" scope="rowgroup">Reaction time in ms (Rouder et al., 2023)</th></tr>
-      <tr><th scope="row">Stroop</th><td class="num">69</td><td class="num">36</td><td class="num">198</td><td class="num"><button type="button" class="pick" data-set="td=69;tw=36;ts=198">Fill in</button></td></tr>
-      <tr><th scope="row">Simon</th><td class="num">66.5</td><td class="num">23</td><td class="num">193.5</td><td class="num"><button type="button" class="pick" data-set="td=66.5;tw=23;ts=193.5">Fill in</button></td></tr>
-      <tr><th scope="row">Flanker</th><td class="num">36</td><td class="num">15</td><td class="num">152</td><td class="num"><button type="button" class="pick" data-set="td=36;tw=15;ts=152">Fill in</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical items" id="sb-examples" hidden>
-  <h2>Typical values of <i>r</i><sub>pop</sub>, and required <i>k</i> for a reliability of <span id="typical-goal"></span></h2>
-  <div class="in">
-  <table class="typical needs">
-    <tbody>
-      <tr class="group"><th colspan="4" scope="rowgroup">Two items of the same questionnaire scale (Clark &amp; Watson, 1995)</th></tr>
-      <tr class="heads"><td></td><td class="one-k"></td><th scope="col" class="num">Items <i>k</i></th><th scope="col" class="num"><i>r</i><sub>pop</sub></th></tr>
-      <tr><th scope="row">Low</th><td class="num one-k"></td><td class="num"><span data-need="0.15"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.15">0.15</button></td></tr>
-      <tr><th scope="row">High</th><td class="num one-k"></td><td class="num"><span data-need="0.50"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.50">0.50</button></td></tr>
-      <tr class="group"><th colspan="4" scope="rowgroup">Difference in reaction time between two conditions, with one trial per condition (Rouder et al., 2023)</th></tr>
-      <tr class="heads"><td></td><th scope="col" class="num one-k">Trials per condition <i>k</i></th><th scope="col" class="num">Trials per participant</th><th scope="col" class="num"><i>r</i><sub>pop</sub></th></tr>
-      <tr><th scope="row">Flanker</th><td class="num one-k"><span data-need="0.0048457"></span></td><td class="num"><span data-need="0.0048457" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0048457">0.0048457</button></td></tr>
-      <tr><th scope="row">Simon</th><td class="num one-k"><span data-need="0.0070147"></span></td><td class="num"><span data-need="0.0070147" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0070147">0.0070147</button></td></tr>
-      <tr><th scope="row">Stroop</th><td class="num one-k"><span data-need="0.0162602"></span></td><td class="num"><span data-need="0.0162602" data-times="2"></span></td><td class="num"><button type="button" class="pick" data-set="ir=0.0162602">0.0162602</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical measures" hidden>
-  <h2>Typical reliabilities</h2>
-  <div class="in">
-  <table class="typical">
-    <thead><tr><td></td><th scope="col" class="num">Low</th><th scope="col" class="num">Middle</th><th scope="col" class="num">High</th></tr></thead>
-    <tbody>
-      <tr class="group"><th colspan="4" scope="rowgroup">Measure 1</th></tr>
-      <tr><th scope="row">An item, a facet and a domain of a questionnaire, on two occasions (Henry et al., 2022)</th><td class="num"><button type="button" class="pick" data-set="a1=0.65">0.65</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.81">0.81</button></td><td class="num"><button type="button" class="pick" data-set="a1=0.88">0.88</button></td></tr>
-      <tr class="group"><th colspan="4" scope="rowgroup">Measure 2</th></tr>
-      <tr><th scope="row">Difference in reaction time between two conditions, on two occasions: SNARC, flanker and Stroop (Hedge et al., 2018)</th><td class="num"><button type="button" class="pick" data-set="a2=0.22">0.22</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.40">0.40</button></td><td class="num"><button type="button" class="pick" data-set="a2=0.60">0.60</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
-  <section class="a-typical tests" hidden>
-  <h2>Examples for <i>α</i> = 0.05 (Ioannidis, 2005)</h2>
-  <div class="in">
-  <table class="typical study">
-    <thead><tr><td></td><th scope="col" class="num">Power</th><th scope="col" class="num"><i>π</i></th><th scope="col" class="num"><i>u</i></th><th scope="col" class="num">Share true</th><td></td></tr></thead>
-    <tbody>
-      <tr><th scope="row">Randomized controlled trial, adequate power</th><td class="num">0.80</td><td class="num">0.50</td><td class="num">0.10</td><td class="num">0.85</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.50;bu=0.10;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Meta-analysis of good randomized controlled trials</th><td class="num">0.95</td><td class="num">0.667</td><td class="num">0.30</td><td class="num">0.85</td><td class="num"><button type="button" class="pick" data-set="po=0.95;pi=0.667;bu=0.30;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Meta-analysis of small, inconclusive studies</th><td class="num">0.80</td><td class="num">0.25</td><td class="num">0.40</td><td class="num">0.41</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.25;bu=0.40;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Small randomized controlled trial, performed well</th><td class="num">0.20</td><td class="num">0.167</td><td class="num">0.20</td><td class="num">0.23</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.167;bu=0.20;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Small randomized controlled trial, performed poorly</th><td class="num">0.20</td><td class="num">0.167</td><td class="num">0.80</td><td class="num">0.17</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.167;bu=0.80;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Exploratory epidemiological study, adequate power</th><td class="num">0.80</td><td class="num">0.0909</td><td class="num">0.30</td><td class="num">0.20</td><td class="num"><button type="button" class="pick" data-set="po=0.80;pi=0.0909;bu=0.30;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Exploratory epidemiological study, low power</th><td class="num">0.20</td><td class="num">0.0909</td><td class="num">0.30</td><td class="num">0.12</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.0909;bu=0.30;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Search among very many associations</th><td class="num">0.20</td><td class="num">0.001</td><td class="num">0.80</td><td class="num">0.0010</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.001;bu=0.80;sig=0.05">Fill in</button></td></tr>
-      <tr><th scope="row">Search among very many associations, with less bias</th><td class="num">0.20</td><td class="num">0.001</td><td class="num">0.20</td><td class="num">0.0015</td><td class="num"><button type="button" class="pick" data-set="po=0.20;pi=0.001;bu=0.20;sig=0.05">Fill in</button></td></tr>
-    </tbody>
-  </table>
-  </div>
-  </section>
   </div>
   </div>
 
@@ -1658,6 +1628,18 @@
     <p>Here, <i>T</i> has a noncentral <i>t</i> distribution with <i>ν</i> degrees of freedom, and <i>α</i> is 1 minus the confidence level. The limits are divided by the square root in the equation of <i>δ</i>.</p>
   </div>
   <div class="between ci byd" hidden>
+    <p>If <i>t</i> is entered, <i>d</i> = <i>t</i> √(1/<i>n</i><sub>1</sub> + 1/<i>n</i><sub>2</sub>).</p>
+  </div>
+  <div class="within ci byd" hidden>
+    <p>If <i>t</i> is entered, <i>d<sub>z</sub></i> = <i>t</i> / √<i>n</i>.</p>
+  </div>
+  <div class="mean ci" hidden>
+    <p>In small samples, the expected value of <span class="between"><i>d</i> is larger than <i>d</i><sub>pop</sub></span><span class="within" hidden><i>d<sub>z</sub></i> is larger than <i>d</i><sub><i>z</i>,pop</sub></span>, apart from the sign. Hedges’ <i>g</i> removes this bias (Hedges, 1981). The estimate is multiplied by a factor <i>J</i>, with <i>ν</i> degrees of freedom:</p>
+    <div class="eq"><math displaystyle="true"><mrow><mi>J</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">Γ</mi><mo stretchy="false">(</mo><mi>ν</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><mi>ν</mi><mo>/</mo><mn>2</mn></mrow></msqrt><mspace width="0.2em"/><mi mathvariant="normal">Γ</mi><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>ν</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
+    <p class="between">The probability that a random person in group 1 scores higher than a random person in group 2 is Φ(<i>d</i><sub>pop</sub> / √2), where Φ is the distribution function of the standard normal distribution (McGraw &amp; Wong, 1992). The observed value uses <i>d</i>. The limits use the limits of <i>d</i><sub>pop</sub>. They are exact, because the probability increases with <i>d</i><sub>pop</sub>.</p>
+    <p class="within" hidden>The probability that a random person scores higher in condition 1 than in condition 2 is Φ(<i>d</i><sub><i>z</i>,pop</sub>), where Φ is the distribution function of the standard normal distribution (McGraw &amp; Wong, 1992). The observed value uses <i>d<sub>z</sub></i>. The limits use the limits of <i>d</i><sub><i>z</i>,pop</sub>. They are exact, because the probability increases with <i>d</i><sub><i>z</i>,pop</sub>.</p>
+  </div>
+  <div class="between ci byd" hidden>
     <p>The two-sided <i>p</i>-value is twice the smaller of the two tail probabilities <i>P</i>(<i>T</i> ≥ <i>t</i>) and <i>P</i>(<i>T</i> ≤ <i>t</i>), if <i>d</i><sub>pop</sub> equals the reference. It is below <i>α</i> if the reference lies outside the confidence interval. For a reference of 0, it is the <i>p</i>-value of the <i>t</i> test (Fisher, 1925).</p>
   </div>
   <div class="within ci byd" hidden>
@@ -1904,6 +1886,7 @@
     <p class="judges" hidden>Gordon, K. (1924). Group judgments in the field of lifted weights. <i>Journal of Experimental Psychology, 7</i>, 398–400.</p>
     <p class="measures" hidden>Hedge, C., Powell, G., &amp; Sumner, P. (2018). The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences. <i>Behavior Research Methods, 50</i>, 1166–1186. <a href="https://doi.org/10.3758/s13428-017-0935-1">https://doi.org/10.3758/s13428-017-0935-1</a></p>
     <p class="one measures pw att" hidden>Henry, S., Thielmann, I., Booth, T., &amp; Mõttus, R. (2022). Test-retest reliability of the HEXACO-100—And the value of multiple measurements for assessing reliability. <i>PLoS ONE, 17</i>, e0262465. <a href="https://doi.org/10.1371/journal.pone.0262465">https://doi.org/10.1371/journal.pone.0262465</a></p>
+    <p class="mean ci" hidden>Hedges, L. V. (1981). Distribution theory for Glass’s estimator of effect size and related estimators. <i>Journal of Educational Statistics, 6</i>, 107–128. <a href="https://doi.org/10.3102/10769986006002107">https://doi.org/10.3102/10769986006002107</a></p>
     <p class="one two measures slopes">Hotelling, H. (1953). New light on the correlation coefficient and its transforms. <i>Journal of the Royal Statistical Society. Series B (Methodological), 15</i>, 193–232. <a href="https://doi.org/10.1111/j.2517-6161.1953.tb00135.x">https://doi.org/10.1111/j.2517-6161.1953.tb00135.x</a></p>
     <p class="repeated mixed ci pw" hidden>Huynh, H., &amp; Feldt, L. S. (1970). Conditions under which mean square ratios in repeated measurements designs have exact <i>F</i>-distributions. <i>Journal of the American Statistical Association, 65</i>, 1582–1589. <a href="https://doi.org/10.1080/01621459.1970.10481187">https://doi.org/10.1080/01621459.1970.10481187</a></p>
     <p class="tests" hidden>Ioannidis, J. P. A. (2005). Why most published research findings are false. <i>PLoS Medicine, 2</i>, e124. <a href="https://doi.org/10.1371/journal.pmed.0020124">https://doi.org/10.1371/journal.pmed.0020124</a></p>
@@ -1911,6 +1894,7 @@
     <p class="anova int" hidden>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central <i>t</i>-distribution. <i>Biometrika, 31</i>, 362–389. <a href="https://doi.org/10.1093/biomet/31.3-4.362">https://doi.org/10.1093/biomet/31.3-4.362</a></p>
     <p class="al ci" hidden>Kristof, W. (1963). The statistical theory of stepped-up reliability coefficients when a test has been divided into several equivalent parts. <i>Psychometrika, 28</i>, 221–238. <a href="https://doi.org/10.1007/BF02289571">https://doi.org/10.1007/BF02289571</a></p>
     <p class="one between within both groups repeated mixed pw cmp" hidden>Lovakov, A., &amp; Agadullina, E. R. (2021). Empirically derived guidelines for effect size interpretation in social psychology. <i>European Journal of Social Psychology, 51</i>, 485–504. <a href="https://doi.org/10.1002/ejsp.2752">https://doi.org/10.1002/ejsp.2752</a></p>
+    <p class="mean ci" hidden>McGraw, K. O., &amp; Wong, S. P. (1992). A common language effect size statistic. <i>Psychological Bulletin, 111</i>, 361–365. <a href="https://doi.org/10.1037/0033-2909.111.2.361">https://doi.org/10.1037/0033-2909.111.2.361</a></p>
     <p class="anova ci pw" hidden>Patnaik, P. B. (1949). The non-central <i>χ</i><sup>2</sup>- and <i>F</i>-distributions and their applications. <i>Biometrika, 36</i>, 202–232. <a href="https://doi.org/10.1093/biomet/36.1-2.202">https://doi.org/10.1093/biomet/36.1-2.202</a></p>
     <p class="within items tr sb" hidden>Rouder, J. N., Kumar, A., &amp; Haaf, J. M. (2023). Why many studies of individual differences with inhibition tasks may not localize correlations. <i>Psychonomic Bulletin &amp; Review, 30</i>, 2049–2066. <a href="https://doi.org/10.3758/s13423-023-02293-3">https://doi.org/10.3758/s13423-023-02293-3</a></p>
     <p class="between pw" hidden>Schäfer, T., &amp; Schwarz, M. A. (2019). The meaningfulness of effect sizes in psychological research: Differences between sub-disciplines and the impact of potential biases. <i>Frontiers in Psychology, 10</i>, 813. <a href="https://doi.org/10.3389/fpsyg.2019.00813">https://doi.org/10.3389/fpsyg.2019.00813</a></p>
@@ -1928,12 +1912,14 @@
   <section class="box">
   <h2>Citation of this tool</h2>
   <div class="in">
-  <p>de Winter, J. C. F. (2026). <i>Exact statistics: correlation, t test, ANOVA, regression and reliability</i> (Version 5.0) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
+  <p>de Winter, J. C. F. (2026). <i>Exact statistics: correlation, t test, ANOVA, regression and reliability</i> (Version 5.1) [Web application]. https://joostdewinter.github.io/pearson-r-ci/</p>
   <p><a href="https://github.com/JoostdeWinter/pearson-r-ci">Source code</a> &nbsp; <img alt="Number of page views" style="vertical-align:middle" src="https://hits.sh/joostdewinter.github.io/pearson-r-ci.svg?label=views"></p>
-  <p>This tool comes without any warranty. The author is not liable for errors or for the consequences of its use (<a href="https://github.com/JoostdeWinter/pearson-r-ci/blob/main/LICENSE">MIT License</a>).</p>
+  <p>Author: Joost de Winter. Coding agents: Claude (Anthropic) and GPT (OpenAI).</p>
+  <p style="font-size:13px">This tool comes without any warranty. The author is not liable for errors or for the consequences of its use (<a href="https://github.com/JoostdeWinter/pearson-r-ci/blob/main/LICENSE">MIT License</a>).</p>
   </div>
   </section>
 </main>
+<button type="button" id="peek" hidden><b>Answer</b><span id="peek-text"></span></button>
 
 <script>
     // ===== Exact sampling distribution of r (Hotelling, 1953) =====
@@ -2741,6 +2727,7 @@
       pn1:   { type: "n", value: "200",  label: "Sample size <i>N</i><sub>1</sub>" },
       pn2:   { type: "n", value: "200",  label: "Sample size <i>N</i><sub>2</sub>" },
       // t test
+      ot:    { type: "E", value: "2.50", label: "Observed <i>t</i>" },
       od:    { type: "c", value: "0.70", label: "Observed Cohen’s <i>d</i>" },
       oz:    { type: "c", value: "0.70", label: "Observed Cohen’s <i>d<sub>z</sub></i>" },
       m1:    { type: "m", value: "60",   label: "Observed mean <i>M</i><sub>1</sub>" },
@@ -2825,7 +2812,7 @@
       al: { ci: ["oa", "ik", "la", "ra"] }, icc3: { ci: ["oi", "rk", "li", "ri"] }, icc1: { ci: ["oi", "rk", "li", "ri"] },
       judges: { sb: ["wacc","wk"] }, items: { sb: ["ir", "jk"] }, measures: { att: ["rc", "a1", "a2", "an1"] }, slopes: { ci: ["y1", "y2", "x12", "yn"], pw: ["py1", "py2", "px12"] }, tests: { ppv: ["pi", "po", "bu"] }
     };
-    const DIRECT = { between: ["od", "k1", "k2", "dd"], within: ["oz", "kn", "dz"] }; // with Cohen's d as input
+    const DIRECT = { between: ["od", "k1", "k2", "dd"], within: ["oz", "kn", "dz"] }; // with Cohen's d or t as input
     let source = "d"; // input of the confidence interval of the t test: Cohen's d, or means and SDs
     // Each planning route retains its own inputs. None is estimated from the example points.
     let slopeInput = "partial";
@@ -2834,11 +2821,11 @@
     const byThree = () => topic === "reg" && view === "pw" && slopeInput === "three";
     const byDifference = () => topic === "mean" && view === "pw" && meanInput[mode] === "raw";
     const byChange = () => mode === "within" && view === "pw" && meanInput.within !== "d";
-    const direct = () => topic === "mean" && view === "ci" && source === "d";
+    const direct = () => topic === "mean" && view === "ci" && source !== "raw";
     function fieldsNow() {
       if (mode==="measures" && view==="att" && linkedLength) return [...(basisMode==="whole"?["oldk","oldrel"]:["ir"]),"jk","rc","a2","an1"];
       if (mode==="items" && view==="sb" && basisMode==="whole") return ["oldk","oldrel","jk"];
-      if (direct()) return DIRECT[mode];
+      if (direct()) return source === "t" ? ["ot", ...DIRECT[mode].slice(1)] : DIRECT[mode];
       if (byPartial()) return ["pq"];
       if (byDifference()) return ["pdelta", mode === "between" ? "psd" : "psdiff"];
       if (byChange()) return ["pdz"];
@@ -2852,7 +2839,7 @@
       one: [
         "Choose the weakest correlation worth detecting.",
         "How do I choose a correlation?",
-        "Try 0.20 and 0.30. If both are plausible and 0.20 would still matter, plan for 0.20. The example values below are drawn from published summaries. A single observed correlation is an uncertain estimate."
+        "Try 0.20 and 0.30. If both are plausible and 0.20 would still matter, plan for 0.20. The typical values are from published summaries. A single observed correlation is an uncertain estimate."
       ],
       two: [
         "Enter the two population correlations you want to distinguish in independent samples.",
@@ -2952,7 +2939,7 @@
     }
     function sliderRange(f) {
       if (listed(f)) return [0, SIZES[f.type].length - 1, 1];
-      if (f.type === "B") return [0,.08,.001];
+      if (f.type === "E") return [-10, 10, 0.05];
       if (f.type === "g") return [0, 0.99, 0.01];
       if (f.type === "q") return [0.01, 1, 0.01];
       if (f.type === "p") return [0, 1, 0.01];
@@ -3018,7 +3005,7 @@
       row.className = "row"; row.id = "row-" + id;
       const zero = ["ref", "dd", "dz", "dref", "ra", "ri"].includes(id), first = Object.keys(PAIRS).find(a => PAIRS[a] === id), letter = f.type === "n" ? "N" : "n";
       const button = zero ? `<button type="button" class="small">Set to ${Number(f.value) ? f.value : 0}</button>` : first ? `<label class="tick"><input type="checkbox" /><span><i>${letter}</i><sub>1</sub> = <i>${letter}</i><sub>2</sub></span></label>` : "";
-      row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "g" || f.type === "r" || f.type === "o" || f.type === "c" || f.type === "m" || f.type === "d" ? "text" : isCount(f) ? "numeric" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
+      row.innerHTML = (button ? `<span class="named"><label for="${id}">${f.label}</label>${button}</span>` : `<label for="${id}">${f.label}</label>`) + `<input id="${id}" type="text" inputmode="${f.type === "g" || f.type === "r" || f.type === "o" || f.type === "c" || f.type === "E" || f.type === "m" || f.type === "d" ? "text" : isCount(f) ? "numeric" : "decimal"}" autocomplete="off" spellcheck="false" value="${f.value}" />` +
         `<div class="slide"><div class="bar"></div><div class="done"></div><div class="knob"></div><input id="s-${id}" type="range" min="${min}" max="${max}" step="${step}" aria-label="Slider" /></div>`;
       $(checkIds.includes(id) ? "check-fields" : "rows").append(row);
       f.input = $(id); f.slider = $("s-" + id);
@@ -3114,6 +3101,7 @@
       s: { ok: x => x >= 1e-9 && x <= 1e12, text: () => "Enter the SD as a number above 0." },
       d: { ok: x => Math.abs(x) <= 1e12, text: () => "Enter the reference difference as a number." },
       c: { ok: x => Math.abs(x) <= 100, text: () => "Enter Cohen’s d as a number from −100 to 100." },
+      E: { ok: x => Math.abs(x) <= 1e6, text: () => "Enter t as a number." },
       e: { ok: x => x >= 0 && x <= 100, text: () => "Enter Cohen’s d as a number from 0 to 100." },
       x: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter Δ as a number from 0." },
       y: { ok: x => x >= 0 && x <= 1e12, text: () => "Enter τ as a number from 0." },
@@ -3128,7 +3116,6 @@
       q: { ok: x => x > 0 && x <= 1, text: () => "Enter a reliability above 0 and at most 1." },
       t: { ok: x => x > 0 && x < 1, text: () => "Enter a correlation above 0 and below 1." },
       p: { ok: x => x >= 0 && x <= 1, text: () => "Enter a number from 0 to 1." },
-      B: { ok:x=>x>=0 && x<=1, text:()=>"Enter a mean difference between 0 and 1." },
       J: whole(1,1e6,"people"), D: whole(1,1e6,"seconds per condition"),
       K: whole(4, 1e9, "participants"),
       R: whole(4, 1e6, "participants"), w: whole(3, 1e6, "participants"), l: whole(2, 1000, "items or raters"), j: whole(1, 1e6, "items or trials")
@@ -3162,6 +3149,10 @@
         if (!RULES[f.type].ok(x)) { bad.push(id); text = text || (unclear ? `Enter “${f.input.value.trim()}” as ${unclear[0]} or as ${unclear[1]}.` : RULES[f.type].text()); continue; }
         const place = listed(f) ? sizeIndex(f.type, x) : x;
         moveSlider(f, place);
+      }
+      if (!bad.length && "ot" in v) { // Cohen's d follows from t and the numbers of participants
+        v.od = v.oz = v.ot * (mode === "within" ? 1 / Math.sqrt(v.kn) : Math.sqrt(1 / v.k1 + 1 / v.k2));
+        if (Math.abs(v.od) > 100) { bad.push("ot"); text = "With this t and n, Cohen’s d is outside the range from −100 to 100."; }
       }
       if (!bad.length && "ro" in v) {
         if (v.kn === 2 && Math.abs(v.ro) !== 1) { bad.push("ro"); text = "With two participants, the observed correlation is always −1 or 1."; }
@@ -3206,14 +3197,13 @@
       changeScale();
       if (view === "tr") respan();
       for (const id in FIELDS) $("row-" + id).hidden = !fieldsNow().includes(id);
-      const groups = [[Object.keys(TOPICS), topic], [VIEWS, view], [DESIGNS, mode], [["byd", "byraw"], source === "d" ? "byd" : "byraw"]];
+      const groups = [[Object.keys(TOPICS), topic], [VIEWS, view], [DESIGNS, mode], [["byd", "byraw"], source === "raw" ? "byraw" : "byd"]];
       for (const e of all(PARTS))
         e.hidden = groups.some(([names, now]) => names.some(c => e.classList.contains(c)) && !e.classList.contains(now));
       document.querySelector("main").classList.toggle("planning", view === "pw");
-      put("input-heading-label", view === "pw" ? "Power analysis" : "Input");
       if ((topic === "anova" && view !== "pw") || (topic==="corr" && mode==="two" && view==="ci") || (topic==="rel" && view!=="sb")) $("tutor-open").hidden = true;
       if (view === "sb") $("alpha-row").hidden = $("power-options").hidden = true;
-      planLayout(); reliabilityLayout();
+      planLayout(); reliabilityLayout(); showQuestion();
       const figures = [...all(".a-figure")], lead = figures.find(e => !e.hidden);
       for (const e of figures) e.classList.toggle("lead", e === lead);
       for (const id of fieldsNow()) FIELDS[id].slider.setAttribute("aria-label", [...$("row-" + id).querySelector("label").childNodes].filter(e => !e.hidden).map(e => e.textContent).join(""));
@@ -3230,16 +3220,18 @@
     }
 
     // ===== Result =====
+    let lastInput = null, answerBelow = false; // the values that were read last, and whether the answer is below the screen
     let counted = false, frame = 0, stale = false;
     const drawn = {}; // a figure is drawn again only if its values change
     const changed = (id, ...values) => { const key = [figureWidth(id), ...values].join(","); return drawn[id] === key ? false : (drawn[id] = key, true); };
     const CUT = cut => cut ? " The highest part is cut off." : "";
-    function update(byUser) {
+    function update(byUser) { lastInput = null; calculate(byUser); showReport(lastInput); if (narrowPage.matches) answerBelow = answerBox().getBoundingClientRect().top > innerHeight - 70; showPeek(lastInput); }
+    function calculate(byUser) {
       if (byUser === true && !counted && window.plausible) { counted = true; plausible("compute_clicked"); }
       if (frame) { cancelAnimationFrame(frame); frame = 0; }
       if (view === "pw") showTarget();
       updateLinkedRows();
-      const v = read();
+      const v = lastInput = read();
       if (stale !== !v) { stale = !v; for (const e of all(".result")) e.classList.toggle("stale", stale); }
       if (topic === "reg" && view === "ci") {
         $("fit-shuffle").disabled = $("fit-csv").disabled = !v;
@@ -3589,7 +3581,6 @@
     function clearPlan() {
       activePlan = null;
       $("plan-result").hidden = $("plan-curve").hidden = true;
-      put("input-mini","Check your inputs");
       $("plan-error").textContent = $("error").textContent;
       updateCheck();
     }
@@ -3604,7 +3595,6 @@
       const n = activePlan.n;
       const brief = Number.isFinite(n) ? numberLabel(n,activePlan.unit) :
         Number.isNaN(n) ? "Target unattainable" : "Above the search limit";
-      put("input-mini", Number.isFinite(n) ? power + "% power · " + brief : brief);
     }
 
     // Retain meaningful digits at the boundaries, even when tanh(z) rounds to 1.
@@ -4020,7 +4010,7 @@
       showEffect(D / seD / root, root, df, alpha);
       for (const i of [0, 1]) { put("ml" + (i + 1), around("m" + (i + 1), half[i], -1, d)); put("mu" + (i + 1), around("m" + (i + 1), half[i], 1, d)); }
       put("dl", score(D - w, d)); put("du", score(D + w, d));
-      put("d-raw", score(D, 6)); put("d-size", score(within ? D / (seD * Math.sqrt(v.kn)) : D / pooled, 6)); put("d-t", score(t, 6)); put("d-df", df);
+      put("d-raw", score(D, 6)); put("d-t", score(t, 6)); put("d-df", df);
       put("d-p", pText(pStudent(t, df), alpha));
       describeInterval(-w,w,-exactSum(["m1","m2","dref"],[1,-1,-1]),v.dref);
       showTails(alpha);
@@ -4036,9 +4026,20 @@
     }
     // ===== Cohen's d: confidence interval and p-value =====
     // d = t / root, with root = sqrt(n1 n2 / (n1 + n2)) for different participants, and sqrt(n) for the same participants (d_z)
+    // Expected value of d is d_pop / J. J = Gamma(v/2) / (sqrt(v/2) Gamma((v-1)/2)), v degrees of freedom (Hedges, 1981)
+    function unbiased(v) {
+      if (v > 400) { const u = 1 / v; return 1 - u * (3 / 4 + u * (7 / 32 + u * (9 / 128 - u * (59 / 2048 + u * 483 / 8192)))); }
+      let k = v % 2 ? 3 : 2, g = v % 2 ? Math.sqrt(Math.PI) / 2 : 1 / Math.sqrt(Math.PI);
+      for (; k < v; k += 2) g *= k / (k - 1);
+      return g / Math.sqrt(v / 2);
+    }
+    const normalBelow = z => z < 0 ? pNormal(z) / 2 : 1 - pNormal(z) / 2;
     function showEffect(d, root, df, alpha) {
       const t = d * root, limits = noncentralInterval(t, df, alpha).map(x => x / root), k = mode === "within" ? "ₓ" : "", digits = widthDecimals(limits[1] - limits[0]);
       put("e-lower", exactly(limits[0], digits)); put("e-upper", exactly(limits[1], digits));
+      put("es-d", exactly(d, 6)); put("es-g", df > 1 ? exactly(d * unbiased(df), 6) : "not defined with 2 participants");
+      const chance = x => normalBelow(mode === "within" ? x : x / Math.SQRT2), size = c => c > 1 - 5e-7 ? "> 0.999999" : c < 5e-7 ? "< 0.000001" : c.toFixed(6);
+      put("es-c", size(chance(d))); put("es-cl", size(chance(limits[0]))); put("es-cu", size(chance(limits[1])));
       const high = effectAxis(Math.max(2, Math.abs(d)), root, df, alpha);
       if (changed("plot-e", d, root, df, alpha, k, high)) draw("plot-e", () => drawEffectLimits(d, limits, root, df, k, high));
       return limits;
@@ -4551,7 +4552,6 @@
       put("sb-question",sbTitles[mode]);
       const bounds=$("sb-bounds");
       $(mode==="items"?"plot-sb":"plot-judges").after(bounds);
-      put("input-heading-label","Spearman–Brown");
     }
     const ratioText = (value,d=6) => {
       if (value === 1 || value === 0) return fixed(value,d);
@@ -4640,7 +4640,7 @@
         }
         bounds += defRow(describe(count),sbValue(odds,count,truth,d));
       }
-      put("sb-min",heading);put("sb-bounds",bounds);put("input-mini",heading);
+      put("sb-min",heading);put("sb-bounds",bounds);
       sbMinimum=count && count<=1000000n ? Number(count) : null;
     }
     function renderReliability(v) {
@@ -4651,7 +4651,6 @@
       if (!v) {
         sbMinimum=null;
         $("sb-warning").textContent=$("error").textContent;
-        put("input-mini","Check your inputs");
       } else {
         if (mode==="judges") showJudges(v);
         else showItems(v);
@@ -4802,6 +4801,7 @@
     const maxExample = SIZES.n[SIZES.n.length - 1];
     const exampleSize = n => Math.min(n, maxExample);
     const shuffleSeed = old => (old + 1 + Math.floor(Math.random() * 4294967295)) >>> 0;
+    // Random numbers for the example points: Mulberry32 by Tommy Ettinger (public domain)
     function normalDraws(n, seed) {
       let s = seed | 0;
       function next() {
@@ -5654,7 +5654,7 @@
       return updateExample;
     })();
 
-    // ===== Optional tutorials in the existing analyses =====
+    // ===== Tutorials =====
     // Each step sets inputs. All numerical feedback comes from the same
     // result cells as in the main calculation, including adaptive precision.
     const tutorial = (() => {
@@ -6027,8 +6027,9 @@
     }
     function matchButtons() {
       const example=view==="sb" && mode!=="items";
-      $("options").hidden=topic==="pos"||example;
-      mark($("topic-rel"),"aria-pressed",topic==="rel"&&!example);
+      $("options").hidden=topic==="pos";
+      mark($("topic-rel"),"aria-pressed",topic==="rel");
+      if(example) mark($("view-sb"),"aria-pressed",false);
       for(const b of all("[data-sb]")) mark(b,"aria-pressed",view==="sb" && b.dataset.sb===mode);
       const paired=(mode==="both"?lastMean:mode)==="within";
       mark($("topic-mean"),"aria-pressed",topic==="mean"&&!paired);
@@ -6037,7 +6038,6 @@
       $("options").classList.toggle("many-options", means);
       document.querySelector("main").dataset.design=mode;
       document.querySelector("main").dataset.analysis=view;
-      if (view==="pw") put("input-heading-label",mode==="between"?"Independent groups":mode==="within"?"Paired observations":"Power analysis");
     }
     function updateLinkedRows() {
       for (const [a,b] of Object.entries(PAIRS)) {
@@ -6059,6 +6059,88 @@
 
 
     const narrowPage=matchMedia("(max-width:819px)");
+
+    // ===== Question, report and the answer at the bottom of a phone =====
+    const NEED = "What sample size is needed for detecting ";
+    const QUESTIONS = {
+      "pw one": NEED + "a correlation that is significantly different from 0?",
+      "pw two": NEED + "a significant difference between two correlations from different samples?",
+      "pw between": NEED + "a significant difference between the means of two groups?",
+      "pw within": NEED + "a significant difference between two conditions, if each participant does both?",
+      "pw groups": NEED + "a significant effect in an ANOVA with different participants in all conditions?",
+      "pw repeated": NEED + "a significant effect in an ANOVA with the same participants in all conditions?",
+      "pw mixed": NEED + "a significant effect in an ANOVA with groups and repeated measures?",
+      "pw partial": NEED + "that a predictor explains something that the other predictor does not explain?",
+      "pw three": NEED + "the contribution of each predictor, if the two predictors are correlated?",
+      "ci one": "What are the confidence interval and the <i>p</i>-value of an observed correlation?",
+      "ci two": "Are two correlations from different samples significantly different?",
+      "ci between": "How large is the difference between two groups, and is it significant?",
+      "ci within": "How large is the difference between two conditions, if each participant did both, and is it significant?",
+      "ci groups": "How large is an effect in an ANOVA with different participants in all conditions, and is it significant?",
+      "ci repeated": "How large is an effect in an ANOVA with the same participants in all conditions, and is it significant?",
+      "ci mixed": "How large is an effect in an ANOVA with groups and repeated measures, and is it significant?",
+      "ci slopes": "What does each predictor explain that the other predictor does not explain?",
+      "ci al": "How precise is an observed Cronbach’s alpha?",
+      "ci icc3": "How precise is an observed intraclass correlation, if the same raters judge all participants?",
+      "ci icc1": "How precise is an observed intraclass correlation, if different raters judge each participant?",
+      "touch between": "What is the <i>p</i>-value if the confidence intervals of two group means just touch?",
+      "touch within": "What is the <i>p</i>-value if the confidence intervals of two condition means just touch?",
+      "cmp both": "How much does the power differ between a within-subjects and a between-subjects design?",
+      "tr between": "Which numbers of participants and trials take the least time, with different participants in the two groups?",
+      "tr within": "Which numbers of participants and trials take the least time, if each participant does both conditions?",
+      "int groups": "What is the power for detecting an interaction in a 2 × 2 design with different participants in all conditions?",
+      "int repeated": "What is the power for detecting an interaction in a 2 × 2 design with the same participants in all conditions?",
+      "int mixed": "What is the power for detecting an interaction in a 2 × 2 design with two groups and two repeated measures?",
+      "sb items": "How many items or trials are needed for a reliable mean score?",
+      "sb judges": "How many people have to rank ten weights, so that their mean ranks agree with the order by weight?",
+      "att measures": "How does measurement error affect the power for detecting a correlation?",
+      "ppv tests": "Which share of the significant findings is true?"
+    };
+    const answerBox = () => $(view === "pw" ? "plan" : view === "sb" ? "sb-answer" : "answer");
+    const REPORTED = ["one", "two", "between", "within", "groups", "repeated", "mixed", "slopes", "al", "icc3", "icc1"];
+    function showQuestion() {
+      put("question", QUESTIONS[view + " " + (view === "pw" && topic === "reg" ? slopeInput : mode)]);
+      $("report").hidden = view !== "ci" || !REPORTED.includes(mode);
+    }
+    // Rounded as in an article: two decimals, and no 0 before the point of a number that cannot be above 1
+    const near = x => Number(String(x).replace(/<[^>]*>/g, "").replace("−", "-").replace(/[<>]\s*/, ""));
+    const two = x => fixed(near(x), 2), short = x => two(x).replace(/^(−?)0\./, "$1.");
+    const seen = id => $(id).textContent, seenP = id => { const t = seen(id), p = t.includes("×") || t.includes("<") ? 0 : Number(t); return p < 0.001 ? "<i>p</i> &lt; .001" : "<i>p</i> = " + p.toFixed(3).replace(/^0/, ""); };
+    const range = (lo, hi, f) => plain(level) + "% CI [" + f(seen(lo)) + ", " + f(seen(hi)) + "]";
+    function showReport(v) {
+      if (!v || view !== "ci" || !$("report").open) return;
+      const versus = (x, name) => x ? " (compared with " + name + " = " + two(x) + ")" : "", within = mode === "within";
+      let t = "";
+      if (mode === "one") t = `<i>r</i>(${v.n - 2}) = ${short(v.r)}, ${range("lower", "upper", short)}, ${seenP("p-one")}${versus(v.ref, "<i>r</i>")}`;
+      else if (mode === "two") t = `The correlations were ${short(v.r1)} (<i>n</i> = ${grouped(v.n1)}) and ${short(v.r2)} (<i>n</i> = ${grouped(v.n2)}), ${seenP("p")}`;
+      else if (topic === "mean") {
+        const name = within ? "<i>d<sub>z</sub></i>" : "<i>d</i>", size = `${name} = ${two(seen("es-d"))}, ${range("e-lower", "e-upper", two)}`;
+        t = direct() ? `<i>t</i>(${seen("e-df")}) = ${two(source === "t" ? v.ot : seen("e-t"))}, ${seenP("e-p")}${versus(within ? v.dz : v.dd, name)}, ${size}`
+          : `<i>M</i><sub>1</sub> = ${two(v.m1)} (SD = ${two(v.s1)}), <i>M</i><sub>2</sub> = ${two(v.m2)} (SD = ${two(v.s2)}), difference = ${two(seen("d-raw"))}, ${range("dl", "du", two)}, <i>t</i>(${seen("d-df")}) = ${two(seen("d-t"))}, ${seenP("d-p")}${versus(v.dref, "a difference")}, ${size}`;
+      } else if (topic === "anova") t = `<i>F</i>(${seen("fp-df")}) = ${two(v.af)}, ${seenP("fp-p")}, partial <i>η</i><sup>2</sup> = ${short(seen("fp-eta"))}, ${range("fe-lower", "fe-upper", short)}`;
+      else if (topic === "reg") t = [0, 1].map(i => `Predictor ${i + 1}: <i>b</i> = ${two(seen("fit-b" + i))}, ${seenP("fit-p" + i)}, partial <i>r</i> = ${short(seen("fit-q" + i))}, ${range("fit-l" + i, "fit-u" + i, short)}`).join(". ");
+      else t = `${mode === "al" ? "Cronbach’s alpha" : mode === "icc3" ? "ICC(3,1)" : "ICC(1,1)"} = ${short(mode === "al" ? v.oa : v.oi)}, ${range("rc-lower", "rc-upper", short)}, <i>n</i> = ${grouped(mode === "al" ? v.la : v.li)}`;
+      put("report-text", t + ".");
+    }
+    $("report").addEventListener("toggle", () => queueUpdate());
+    function showPeek(v) {
+      const bar = $("peek"), on = narrowPage.matches && answerBelow && !tutorialOpen();
+      if (bar.hidden === on) bar.hidden = !on;
+      if (!on) return;
+      const c = id => $(id).innerHTML, interval = (a, b) => plain(level) + "% CI " + c(a) + " to " + c(b);
+      put("peek-text", !v ? "Check the input" : view === "pw" ? c("plan-answer") : view === "sb" ? c("sb-min") : view === "touch" ? "Median <i>p</i> = " + c("median") : view === "cmp" ? "Difference in power: " + c("c-diff") :
+        view === "tr" ? c("tr-n") + " participants, " + c("tr-m") + " trials" : view === "int" ? "Power for A × B: " + c("int-pAB") : view === "att" ? "Power: " + c("at-p1") : view === "ppv" ? "Share true: " + c("po-share") :
+        mode === "one" ? interval("lower", "upper") : mode === "two" ? "<i>p</i> = " + c("p") : topic === "mean" ? "<i>d</i>: " + interval("e-lower", "e-upper") : topic === "anova" ? interval("fe-lower", "fe-upper") :
+        topic === "reg" ? "<i>b</i><sub>1</sub> = " + c("fit-b0") + ", <i>b</i><sub>2</sub> = " + c("fit-b1") : interval("rc-lower", "rc-upper"));
+    }
+    const tutorialOpen = () => !$("tutorial").hidden;
+    function watchAnswer() { // the line is shown while the answer is still below the screen
+      if (!narrowPage.matches) return;
+      const now = answerBox().getBoundingClientRect().top > innerHeight - 70;
+      if (now !== answerBelow) { answerBelow = now; showPeek(lastInput); }
+    }
+    addEventListener("scroll", watchAnswer, { passive: true });
+    $("peek").addEventListener("click", () => answerBox().scrollIntoView({ behavior: "smooth", block: "start" }));
     function prioritizeControls() {
       const current=fieldsNow(),inputs=$("rows"),extra=$("other-fields");
       let main=current, singleColumn=narrowPage.matches;
@@ -6069,6 +6151,7 @@
           between:direct()?["od","k1"]:["m2","k1"],within:direct()?["oz","kn"]:["ro","kn"],
           al:["oa","la"],icc3:["oi","li"],icc1:["oi","li"]};
         main=focus[mode]||["af","an"];
+        if(direct() && source==="t")main[0]="ot";
       }else if(view==="sb"){
         main=mode==="items"?[basisMode==="whole"?"oldrel":"ir","jk"]:["wacc","wk"];
       }else if(view==="ppv")main=["pi","po"];
@@ -6079,31 +6162,16 @@
       // Reuse the same inputs, values, and keyboard and pointer handlers.
       for(const id of main)inputs.append($("row-"+id));
       for(const id of current)if(!main.includes(id))extra.append($("row-"+id));
-      const box=$("main-controls");
-      const tutor=$("tutorial"), overlap=$("observed-overlap");
-      if(singleColumn && topic==="reg" && view==="ci")box.prepend(overlap);
-      else document.querySelector(".define.slopes.ci").prepend(overlap);
+      const tutor=$("tutorial");
+      
       if(singleColumn) $("options").after(tutor);
       else document.querySelector(".a-input .only-two").before(tutor);
-      if(singleColumn && view==="pw")$("plan").querySelector(".in").append(box);
-      else if(singleColumn && view==="sb")$("sb-answer").querySelector(".in").append(box);
-      else if(singleColumn && view==="ci" && (mode==="one"||topic==="mean"||topic==="reg")){
-        const first=topic==="reg"?$("plot-3d").closest(".observation-plot"):[...all(".a-figure")].find(e=>!e.hidden).querySelector("svg");
-        first.before(box);
-      }else $("assumed-overlap").before(box);
+
     }
     narrowPage.addEventListener("change",prioritizeControls);
 
     addEventListener("resize", () => { stick(); for (const id in widths) delete widths[id]; if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); });
     if (window.IntersectionObserver) {
-      const pin = new IntersectionObserver(([entry]) => {
-        if(view==="pw") $("input-heading").classList.toggle("pinned", entry.boundingClientRect.bottom < 0);
-      });
-      pin.observe($("plan"));
-      const sbPin = new IntersectionObserver(([entry])=>{
-        if(view==="sb") $("input-heading").classList.toggle("pinned",entry.boundingClientRect.bottom<0);
-      });
-      sbPin.observe($("sb-answer"));
       const watch = new IntersectionObserver(list => { for (const e of list) hiddenPart[e.isIntersecting ? "delete" : "add"](e.target.id); }, { rootMargin: "120px" });
       for (const e of all(".a-figure svg, #sizes, #correlations, #designs, #combos, #grid, #items-table, #measures-table")) watch.observe(e);
     }
